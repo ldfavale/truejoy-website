@@ -8,10 +8,28 @@ const PROTECTED_ROUTES = ["/perfil"]
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+  const pathname = request.nextUrl.pathname
+  const isProtected = PROTECTED_ROUTES.some((route) =>
+    pathname.startsWith(route)
+  )
+
+  // Si no están configuradas las variables de entorno de Supabase
+  if (!supabaseUrl || !supabaseKey) {
+    if (isProtected) {
+      const redirectUrl = new URL("/login", request.url)
+      redirectUrl.searchParams.set("next", pathname)
+      return NextResponse.redirect(redirectUrl)
+    }
+    return supabaseResponse
+  }
+
+  try {
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll()
@@ -26,22 +44,21 @@ export async function proxy(request: NextRequest) {
           )
         },
       },
+    })
+
+    // Refrescar la sesión para mantener las cookies actualizadas
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    // Si la ruta es protegida y no hay usuario, redirigir al login
+    if (isProtected && !user) {
+      const redirectUrl = new URL("/login", request.url)
+      redirectUrl.searchParams.set("next", pathname)
+      return NextResponse.redirect(redirectUrl)
     }
-  )
-
-  // Refrescar la sesión para mantener las cookies actualizadas
-  const { data: { user } } = await supabase.auth.getUser()
-
-  const pathname = request.nextUrl.pathname
-  const isProtected = PROTECTED_ROUTES.some((route) =>
-    pathname.startsWith(route)
-  )
-
-  // Si la ruta es protegida y no hay usuario, redirigir al login
-  if (isProtected && !user) {
-    const redirectUrl = new URL("/login", request.url)
-    redirectUrl.searchParams.set("next", pathname)
-    return NextResponse.redirect(redirectUrl)
+  } catch (error) {
+    console.error("Error en proxy de Supabase:", error)
   }
 
   return supabaseResponse

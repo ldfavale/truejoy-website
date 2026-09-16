@@ -22,25 +22,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const supabase = createClient()
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
-    // Cargar sesión inicial
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setUser(session?.user ?? null)
+    if (!supabaseUrl || !supabaseKey) {
       setIsLoading(false)
-    })
+      return
+    }
 
-    // Escuchar cambios de sesión en tiempo real
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+    try {
+      const supabase = createClient()
+
+      // Cargar sesión inicial
+      supabase.auth
+        .getSession()
+        .then(({ data: { session } }) => {
+          setSession(session)
+          setUser(session?.user ?? null)
+          setIsLoading(false)
+        })
+        .catch(() => {
+          setIsLoading(false)
+        })
+
+      // Escuchar cambios de sesión en tiempo real
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_event, session) => {
         setSession(session)
         setUser(session?.user ?? null)
         setIsLoading(false)
-      }
-    )
+      })
 
-    return () => subscription.unsubscribe()
+      return () => subscription.unsubscribe()
+    } catch {
+      setIsLoading(false)
+    }
   }, [])
 
   return (

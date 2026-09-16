@@ -6,13 +6,16 @@ import { TutorialsSection } from "@/components/tutorials-section"
 import { GozateSection } from "@/components/gozate-section"
 import { ContactSection } from "@/components/contact-section"
 import TestimonialCarousel from "@/components/testimonial-carousel"
+import { queryProducts } from "@/lib/products-query"
 
-export default function Home() {
+export default async function Home() {
+  const { products } = await queryProducts({ limit: 10 })
+
   return (
     <main>
       <Navbar />
       <HeroSection />
-      <CatalogSection />
+      <CatalogSection initialProducts={products} />
       <TutorialsSection />
       <AboutSection />
       <GozateSection />

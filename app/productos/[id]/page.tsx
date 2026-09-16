@@ -6,7 +6,6 @@ import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { createClient } from "@/lib/supabase/server"
 import { Product } from "@/lib/types"
-import { MOCK_PRODUCTS } from "@/lib/mock-data"
 import { AddToCartButton } from "./add-to-cart-button"
 import { WhatsAppProductButton } from "./whatsapp-product-button"
 
@@ -20,28 +19,23 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { id } = await params
   let product: Product | null = null
 
-  // Intentar cargar desde Supabase
+  // Cargar exclusivamente desde Supabase
   try {
     const supabase = await createClient()
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("products")
       .select("*")
       .eq("id", id)
       .single()
 
-    if (data) {
+    if (data && !error) {
       product = data as Product
     }
   } catch (error) {
-    console.warn("Error consultando producto en Supabase, buscando en mock data:", error)
+    console.warn("Error consultando producto en Supabase:", error)
   }
 
-  // Fallback a mock data si no se encontró en Supabase (ej: ID de prueba 1 a 5)
-  if (!product) {
-    product = MOCK_PRODUCTS.find((p) => p.id === id) || null
-  }
-
-  // Si no existe, error 404
+  // Si no existe en la base de datos, mostrar 404
   if (!product) {
     notFound()
   }
