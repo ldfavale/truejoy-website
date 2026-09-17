@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { CartProvider } from '@/context/cart-context'
 import { AuthProvider } from '@/context/auth-context'
+import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
 const manjari = Manjari({
@@ -86,6 +87,7 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             {children}
+            <Toaster position="top-center" richColors />
             {process.env.NODE_ENV === 'production' && <Analytics />}
           </CartProvider>
         </AuthProvider>

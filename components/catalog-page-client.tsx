@@ -8,6 +8,7 @@ import { Search, Eye, Play, X, SlidersHorizontal, ArrowUpDown, HelpCircle, Shopp
 import { Product } from "@/lib/types"
 import { ProductSortOption } from "@/lib/products-query"
 import { useCart } from "@/context/cart-context"
+import { formatPrice } from "@/lib/utils"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
 
@@ -130,13 +131,8 @@ export function CatalogPageClient() {
     { label: "12 - 120 años", value: "12 - 120" },
   ]
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("es-CL", {
-      style: "currency",
-      currency: "CLP",
-      minimumFractionDigits: 0,
-    }).format(price)
-  }
+  // Flag para activar/desactivar videos en tarjetas de catálogo mientras se preparan los tutoriales oficiales
+  const SHOW_CATALOG_VIDEO_PREVIEWS = false
 
   const resetFilters = () => {
     setSearchQuery("")
@@ -267,7 +263,7 @@ export function CatalogPageClient() {
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
 
-                    {product.video_url && (
+                    {SHOW_CATALOG_VIDEO_PREVIEWS && product.video_url && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation()

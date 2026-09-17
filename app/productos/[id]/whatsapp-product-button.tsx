@@ -1,25 +1,18 @@
 "use client"
 
 import { Product } from "@/lib/types"
+import { formatPrice } from "@/lib/utils"
 
 interface WhatsAppProductButtonProps {
   product: Product
 }
 
 export function WhatsAppProductButton({ product }: WhatsAppProductButtonProps) {
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("es-CL", {
-      style: "currency",
-      currency: "CLP",
-      minimumFractionDigits: 0
-    }).format(price)
-  }
-
   const handleWhatsAppClick = () => {
     const phoneNumber = "59891369739"
     const currentUrl = typeof window !== "undefined" ? window.location.href : ""
     
-    const message = `¡Hola! Me interesa consultar/solicitar el siguiente producto:\n\n*${product.name}*\nPrecio: ${formatPrice(product.price)}\n\nEnlace: ${currentUrl}`
+    const message = `¡Hola True Joy! 🎲 Me interesa consultar/solicitar el juego:\n\n*${product.name}*\nPrecio: ${formatPrice(product.price)}\n\nEnlace: ${currentUrl}`
     
     const encodedMessage = encodeURIComponent(message)
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`

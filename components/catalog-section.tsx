@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Plus } from "lucide-react"
+import { Plus, ArrowRight } from "lucide-react"
 import { StaggerContainer, StaggerItem } from "./scroll-reveal"
 import { CloudTitle } from "./cloud-title"
 import { Product } from "@/lib/types"
@@ -30,6 +30,30 @@ const ageCategories = [
   },
 ]
 
+// Lista hardcodeada de los 4 juegos destacados en portada
+const FEATURED_GAMES = [
+  {
+    name: "El juego del saber bíblico",
+    image: "/images/game-2.jpg",
+    keywords: ["saber bíblico", "saber biblico", "saber"],
+  },
+  {
+    name: "Quién Soy",
+    image: "/images/products/quien-soy.jpg",
+    keywords: ["quién soy", "quien soy"],
+  },
+  {
+    name: "PregunTA-TE-TI",
+    image: "/images/game-5.jpg",
+    keywords: ["pregunta-te-ti", "preguntateti", "tateti", "pregunta"],
+  },
+  {
+    name: "¿Recuerdas? Rey David",
+    image: "/images/products/recuerdas-rey-david.jpg",
+    keywords: ["rey david", "david"],
+  },
+]
+
 interface CatalogSectionProps {
   initialProducts?: Product[]
 }
@@ -48,7 +72,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
     let isMounted = true
     async function loadProducts() {
       try {
-        const res = await fetch("/api/products?limit=10")
+        const res = await fetch("/api/products?limit=20")
         if (res.ok) {
           const data = await res.json()
           if (isMounted) {
@@ -67,6 +91,19 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
       isMounted = false
     }
   }, [initialProducts])
+
+  // Obtener los 4 juegos mapeados con su ID real si existen en la BD
+  const featuredItems = FEATURED_GAMES.map((item) => {
+    const matchedProduct = products.find((p) =>
+      item.keywords.some((k) => p.name.toLowerCase().includes(k))
+    )
+
+    return {
+      name: item.name,
+      image_url: item.image,
+      href: matchedProduct ? `/productos/${matchedProduct.id}` : "/productos",
+    }
+  })
 
   return (
     <section id="catalogo" className="bg-true-beige">
@@ -118,57 +155,61 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
 
       <div className="px-6 py-12">
         <div className="mx-auto max-w-5xl">
-          {products.length > 0 ? (
-            <StaggerContainer
-              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6"
-              stagger={0.08}
-              delayChildren={0.05}
-            >
-              {products.map((game, index) => (
-                <StaggerItem
-                  key={game.id}
-                  variant={gameCardVariants[index % gameCardVariants.length]}
-                  className="flex w-full flex-col items-center group"
+          <StaggerContainer
+            className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6"
+            stagger={0.08}
+            delayChildren={0.05}
+          >
+            {/* Los 4 juegos destacados */}
+            {featuredItems.map((game, index) => (
+              <StaggerItem
+                key={game.name}
+                variant={gameCardVariants[index % gameCardVariants.length]}
+                className="flex w-full flex-col items-center group"
+              >
+                <Link
+                  href={game.href}
+                  className="w-full flex flex-col items-center"
                 >
-                  <Link
-                    href={`/productos/${game.id}`}
-                    className="w-full flex flex-col items-center"
-                  >
-                    <div className="relative w-full aspect-square bg-true-beige rounded-xl overflow-hidden border-2 border-true-beige-border">
-                      <Image
-                        src={game.image_url || "/images/placeholder.jpg"}
-                        alt={game.name}
-                        fill
-                        className="object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                    <p className="text-true-gray tracking-[0.1em] font-sans text-sm mt-3 text-center group-hover:text-true-orange transition-colors line-clamp-2">
-                      {game.name}
-                    </p>
-                  </Link>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          ) : !isLoading ? (
-            <div className="bg-white rounded-3xl p-8 text-center border border-true-beige-border/50 max-w-md mx-auto">
-              <p className="text-true-navy font-manjari font-bold text-xl mb-1">
-                No hay juegos disponibles en la base de datos
-              </p>
-              <p className="text-true-gray text-xs">
-                Ejecuta el seed en tu base de datos Supabase para visualizar el catálogo de productos.
-              </p>
-            </div>
-          ) : null}
+                  <div className="relative w-full aspect-square bg-true-beige rounded-2xl overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
+                    <Image
+                      src={game.image_url || "/images/placeholder.jpg"}
+                      alt={game.name}
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                      className="object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <p className="text-white font-sans font-bold tracking-[0.05em] text-sm mt-3 text-center group-hover:text-true-orange transition-colors line-clamp-2">
+                    {game.name}
+                  </p>
+                </Link>
+              </StaggerItem>
+            ))}
 
-          {/* Botón para ver catálogo completo */}
-          <div className="flex justify-center mt-12">
-            <Link
-              href="/productos"
-              className="inline-flex items-center gap-2 bg-true-orange hover:bg-true-orange-hover text-white font-manjari font-[1000] tracking-[0.05em] text-lg px-8 py-4 rounded-full transition-transform hover:scale-105 shadow-md hover:shadow-lg"
+            {/* Quinto elemento: Botón Ver todos */}
+            <StaggerItem
+              variant="pop"
+              className="flex w-full flex-col items-center group"
             >
-              Ver Catálogo Completo
-            </Link>
-          </div>
+              <Link
+                href="/productos"
+                className="w-full flex flex-col items-center h-full"
+              >
+                <div className="relative w-full aspect-square bg-true-blue hover:bg-true-blue-medium text-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col items-center justify-center p-4 text-center cursor-pointer group-hover:scale-105">
+                  <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center mb-2 group-hover:bg-white/30 transition-colors">
+                    <ArrowRight className="w-6 h-6 text-white transition-transform group-hover:translate-x-1" />
+                  </div>
+                  <span className="font-tt-milks text-2xl sm:text-3xl text-white leading-tight">
+                    Ver todos
+                  </span>
+                </div>
+                <p className="text-white font-sans font-bold tracking-[0.05em] text-sm mt-3 text-center group-hover:text-true-orange transition-colors">
+                  Catálogo
+                </p>
+              </Link>
+            </StaggerItem>
+          </StaggerContainer>
         </div>
       </div>
     </section>

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "seed": "node scripts/seed-db.mjs"
+    "seed": "node scripts/seed-db.mjs",
+    "update-previews": "python scripts/generate-previews.py"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

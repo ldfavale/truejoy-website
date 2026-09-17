@@ -6,6 +6,7 @@ import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { createClient } from "@/lib/supabase/server"
 import { Product } from "@/lib/types"
+import { formatPrice } from "@/lib/utils"
 import { AddToCartButton } from "./add-to-cart-button"
 import { WhatsAppProductButton } from "./whatsapp-product-button"
 
@@ -40,13 +41,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound()
   }
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("es-CL", {
-      style: "currency",
-      currency: "CLP",
-      minimumFractionDigits: 0
-    }).format(price)
-  }
+  const hasOfficialVideo = Boolean(
+    product.video_url &&
+    !product.video_url.includes("dQw4w9WgXcQ") &&
+    product.video_url.trim().length > 0
+  )
 
   return (
     <div className="min-h-screen bg-true-cream flex flex-col">
@@ -127,11 +126,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 <div className="flex flex-col gap-3 mb-8">
                   <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
                     <Truck className="w-5 h-5 text-true-orange" />
-                    <span>Envío a todo Chile (físico)</span>
+                    <span>Envíos a todo Uruguay (DAC, Mirtrans, Correo Uruguayo)</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
                     <ShieldCheck className="w-5 h-5 text-true-blue" />
-                    <span>Pago seguro garantizado</span>
+                    <span>Compra segura y atención personalizada</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
                     <Sparkles className="w-5 h-5 text-true-orange-medium" />
@@ -149,7 +148,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </div>
 
           {/* Video Section if available */}
-          {product.video_url && (
+          {hasOfficialVideo && (
             <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-true-beige-border/50">
               <h2 className="text-2xl md:text-3xl font-manjari font-bold text-true-navy mb-6 flex items-center gap-2">
                 <Play className="w-6 h-6 text-true-orange fill-true-orange" />
@@ -157,7 +156,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </h2>
               <div className="aspect-video w-full max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-inner border-2 border-true-beige">
                 <iframe
-                  src={product.video_url}
+                  src={product.video_url ?? undefined}
                   title={`Video tutorial de ${product.name}`}
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

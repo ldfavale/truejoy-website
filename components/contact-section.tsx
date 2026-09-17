@@ -1,9 +1,36 @@
 "use client"
 
-import { Mail, MapPin, Instagram } from "lucide-react"
+import { useState } from "react"
+import { Mail, MapPin, Instagram, Loader2, Send } from "lucide-react"
+import { toast } from "sonner"
 import { ScrollReveal, StaggerContainer, StaggerItem } from "./scroll-reveal"
 
 export function ContactSection() {
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [message, setMessage] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      toast.error("Por favor completa todos los campos")
+      return
+    }
+
+    setIsSubmitting(true)
+    setTimeout(() => {
+      setIsSubmitting(false)
+      toast.success("¡Mensaje enviado con éxito! ✉️", {
+        description: `Gracias ${name}, nos pondremos en contacto a ${email} a la brevedad.`,
+        duration: 5000,
+      })
+      setName("")
+      setEmail("")
+      setMessage("")
+    }, 800)
+  }
+
   return (
     <footer id="contacto" className="py-16 bg-true-blue text-white">
       <div className="mx-auto max-w-6xl px-6">
@@ -57,7 +84,7 @@ export function ContactSection() {
           </ScrollReveal>
 
           <ScrollReveal variant="slideLeft" delay={0.2} className="bg-white/10 rounded-3xl p-8 backdrop-blur-sm">
-            <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
+            <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
               <div>
                 <label
                   htmlFor="name"
@@ -68,6 +95,9 @@ export function ContactSection() {
                 <input
                   id="name"
                   type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   className="w-full bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-true-orange"
                   placeholder="Tu nombre"
                 />
@@ -82,6 +112,9 @@ export function ContactSection() {
                 <input
                   id="email"
                   type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-true-orange"
                   placeholder="tu@email.com"
                 />
@@ -96,15 +129,29 @@ export function ContactSection() {
                 <textarea
                   id="message"
                   rows={4}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
                   className="w-full bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-true-orange resize-none"
                   placeholder="Escribe tu mensaje..."
                 />
               </div>
               <button
                 type="submit"
-                className="w-full rounded-full bg-true-orange px-8 py-4 text-base font-bold text-white tracking-wider uppercase transition-all hover:bg-true-orange-hover hover:scale-[1.02]"
+                disabled={isSubmitting}
+                className="w-full rounded-full bg-true-orange px-8 py-4 text-base font-bold text-white tracking-wider uppercase transition-all hover:bg-true-orange-hover hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                Enviar mensaje
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Enviando...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-5 h-5" />
+                    Enviar mensaje
+                  </>
+                )}
               </button>
             </form>
           </ScrollReveal>

@@ -14,14 +14,7 @@ import { useEffect } from "react"
 import Image from "next/image"
 import { X, Trash2, ShoppingCart, Plus, Minus, Lock } from "lucide-react"
 import { useCart } from "@/context/cart-context"
-
-function formatPrice(price: number) {
-  return new Intl.NumberFormat("es-CL", {
-    style: "currency",
-    currency: "CLP",
-    minimumFractionDigits: 0,
-  }).format(price)
-}
+import { formatPrice } from "@/lib/utils"
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, total, itemCount } =
@@ -31,10 +24,10 @@ export function CartDrawer() {
     const phoneNumber = "59891369739"
     let itemsText = ""
     items.forEach(({ product, quantity }) => {
-      itemsText += `- ${quantity}x *${product.name}* (${formatPrice(product.price * quantity)})\n`
+      itemsText += `• ${quantity}x *${product.name}* (${formatPrice(product.price * quantity)})\n`
     })
 
-    const message = `¡Hola! Me interesa solicitar los siguientes artículos de mi carrito de compras:\n\n${itemsText}\n*Total:* ${formatPrice(total)}\n\n¿Me podrían indicar cómo proceder con el pedido?`
+    const message = `¡Hola True Joy! 🎲 Me interesa encargar los siguientes juegos:\n\n${itemsText}\n*Total:* ${formatPrice(total)}\n\n¿Me indican cómo coordinar el pago (Transferencia / Mercado Pago) y el envío en Uruguay?`
     const encodedMessage = encodeURIComponent(message)
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`
     
