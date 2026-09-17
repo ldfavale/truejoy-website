@@ -23,6 +23,29 @@ export interface ProductsQueryResult {
 
 const DEFAULT_LIMIT = 12
 
+export function buildAccentInsensitiveRegex(term: string): string {
+  // Quitar comas para preservar la sintaxis de PostgREST .or()
+  const sanitized = term.replace(/,/g, " ").trim()
+
+  // Dividir por palabras para permitir coincidencias flexibles
+  const words = sanitized.split(/\s+/).filter(Boolean)
+  if (words.length === 0) return ""
+
+  const regexWords = words.map((word) => {
+    return word
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/[aáàâä]/gi, "[aáàâä]")
+      .replace(/[eéèêë]/gi, "[eéèêë]")
+      .replace(/[iíìîï]/gi, "[iíìîï]")
+      .replace(/[oóòôö]/gi, "[oóòôö]")
+      .replace(/[uúùûü]/gi, "[uúùûü]")
+      .replace(/[nñ]/gi, "[nñ]")
+      .replace(/[cç]/gi, "[cç]")
+  })
+
+  return regexWords.join(".*")
+}
+
 function getCategoriesFromRows(rows: { category: string | null }[]): string[] {
   const allCategories = rows.map((p) => p.category).filter(Boolean) as string[]
   return ["Todos", ...Array.from(new Set(allCategories))]
@@ -42,7 +65,10 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
     let query = supabase.from("products").select("*", { count: "exact" })
 
     if (search) {
-      query = query.or(`name.ilike.%${search}%,description.ilike.%${search}%`)
+      const regexPattern = buildAccentInsensitiveRegex(search)
+      if (regexPattern) {
+        query = query.or(`name.imatch.${regexPattern},description.imatch.${regexPattern}`)
+      }
     }
 
     if (category && category !== "Todos") {
