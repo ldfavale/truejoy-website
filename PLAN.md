@@ -23,10 +23,10 @@ Este plan detalla el desarrollo paso a paso del e-commerce para Truejoy utilizan
 ---
 
 ### [x] Fase 3: Autenticación de Usuarios
-* **Entregable**: Login y Registro de usuarios (incluir iniciar session con google) para poder realizar compras, barra de navegación adaptativa, página de perfil del usuario.
+* **Entregable**: Login y Registro de usuarios (inicio de sesión con Google: **pendiente**, aún no implementado) para poder realizar compras, barra de navegación adaptativa, página de perfil del usuario.
 * **Conceptos clave a aprender**:
   * **Supabase Auth**: Autenticación por email/contraseña, manejo de sesiones (JWT) y cookies automáticas.
-  * **Next.js**: Middleware (interceptar rutas para protegerlas, ej: `/perfil` solo para logueados), y Server Actions (funciones del servidor ejecutadas desde formularios cliente).
+  * **Next.js**: Proxy (`proxy.ts`, el reemplazo de Middleware en Next 16; intercepta rutas para protegerlas, ej: `/perfil` solo para logueados), y Server Actions (funciones del servidor ejecutadas desde formularios cliente).
 
 ---
 
