@@ -6,9 +6,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       # Placeholders: the build must not depend on reaching the real database.
       NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
