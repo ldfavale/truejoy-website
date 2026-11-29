@@ -49,14 +49,19 @@ Behavior examples (each one becomes a test, verbatim)
 - S38 Assumptions (not confirmed by the user; challenge them if the code contradicts): Rollout order: user applies the additive SQL (schema, RLS, Storage, backfill) first, then the deploy goes out, then the drop-`video_url` SQL. Product page `generateMetadata` uses the main photo as `og:image` and the slug as canonical URL. Cart items keyed by product id keep working; no cart migration needed. Catalog cards keep showing a single image (the main photo); the carousel is only on the product page. `npm run seed` / `scripts/seed-db.mjs` get updated to the new fields so the source of truth stays consistent.
 
 ## Tasks (all inline: sequential dependencies, no writer reason)
-- [ ] T1 Pure product rules + tests (slug, YouTube, zod schema, photo rules, route access, zoom math) — S1, S9, S10, S12, S14, S18, S19, S21-S27, S29 — inline
-- [ ] T2 SQL files (additive, drop), RLS/Storage/save function, admin instructions — S1-S5, S11, S13, S17, S20, S22, S24, S28, S35 — inline
-- [ ] T3 Public data layer: types, queries, slug pages, 301, /admin gate, home featured, tutorial_url, seed — S4, S8, S9, S16-S18, S21, S22, S30-S32, S34 — inline
-- [ ] T4 Gallery carousel, hover zoom, lightbox — S6, S19, S33, S36 — inline
-- [ ] T5 Admin list, form, upload, save action, menu link — S2, S7, S10, S12-S16, S24-S28, S35 — inline
-- [ ] T6 Verification: tests, typecheck, lint, build, runtime check, independent verifier (high-risk items 1, 2, 3, 5)
+- [x] T1 Pure product rules + tests (slug, YouTube, zod schema, photo rules, route access, zoom math) — S1, S9, S10, S12, S14, S18, S19, S21-S27, S29 — inline (203e538, RED then 30/30)
+- [x] T2 SQL files (additive, drop), RLS/Storage/save function, admin instructions — S1-S5, S11, S13, S17, S20, S22, S24, S28, S35 — inline (0cf5330 + f6262f5, PGlite 14/14)
+- [x] T3 Public data layer: types, queries, slug pages, 301, /admin gate, home featured, tutorial_url, seed — S4, S8, S9, S16-S18, S21, S22, S30-S32, S34 — inline (88ce687 + f6262f5)
+- [x] T4 Gallery carousel, hover zoom, lightbox — S6, S19, S33, S36 — inline (68de5e8 + e750338)
+- [x] T5 Admin list, form, upload, save action, menu link — S2, S7, S10, S12-S16, S24-S28, S35 — inline (d337783 + f6262f5)
+- [x] T6 Verification: tests, typecheck, lint, build, runtime check, independent verifier (high-risk items 1, 2, 3, 5) (see L4-L6)
 
 ## Log
 - L1 (2026-11-29) Original request: "Implement feature: Product admin (create/edit) + e-commerce photo carousel with zoom". Its goal, D1-D20, E1-E15, edge cases, out of scope and assumptions are copied verbatim in Specs. It also carried a "Verified context (snapshot at 0076358; starting points, confirm before relying on them)".
 - L2 Snapshot verification, contradictions: (a) `components/catalog-section.tsx` renders 4 hardcoded games and uses the 10 queried products only to match ids, so S8/S32 require rendering DB products. (b) No "relevance" sort exists; default is `name-asc`. (c) `permanentRedirect` emits 308, so the 301 of S9/S31 lives in `proxy.ts`. (d) No test runner. (e) Production may hold `dQw4w9WgXcQ` placeholders; the backfill must not copy them since S18 removes the filter.
 - L3 Assumptions taken: relevance = featured, then name A-Z (keeps today's order for the rest); home = featured, then newest. `/embed/ID` is also accepted as tutorial input so edits round-trip. Public SELECT policy hides archived rows (defense in depth).
+- L4 Runtime check against a local fake Supabase (PGlite running the real SQL, stubbed Auth/Storage; production never contacted): 24/24 browser checks. It found lost focus after closing the lightbox (fixed in e750338). SQL checks: 14/14. Harness lives in the session scratchpad and is not committed (needs dev dependencies, ask first). Not verified against real Supabase.
+- L5 Independent verifier: 2 blockers (empty "Nueva categoría…" erased the category; catalog revived an old page). Both reproduced RED, fixed in f6262f5, GREEN 2/2 in a parent-run recheck, then 24/24, 14/14, typecheck, changed-file lint, 30/30 tests and build with placeholder env.
+- L6 gentle-ai assess of 0076358..e750338 (untracked excluded): medium, review_due=false (under_budget). No native review run.
+- L7 Advisories left open: remove/move/drag stay active during uploads (photo-limit count can go stale); `videoseries` playlist embed accepted as an id; cached 301 can point to an old slug after a slug change; formatPrice hides decimals; carts keep URLs of removed photos; arrow keys on a focused slide leave focus on a hidden slide; NOT VALID constraints apply when a legacy violating row is updated; video_url edits after the first SQL are not recopied; the always-mounted cart drawer exposes role=dialog (pre-existing).
+- L8 Choices to confirm: home "Ver todos" tile wraps alone to a third row; new public fields (players, duration, contents, SKU) are not shown on the product page and the struck-through price is not on catalog cards (not requested). CLAUDE.md updated for the new browser-client exception and the test command. Delivery: no push or PR; chain strategy to be asked before a PR (about 2,900 changed lines).
