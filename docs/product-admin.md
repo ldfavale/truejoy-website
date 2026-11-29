@@ -27,7 +27,7 @@ The order matters. The new code needs the new columns, including on **preview de
 
 ### Check for extra policies
 
-Postgres combines permissive policies with OR. Any other policy that allows `insert`, `update`, `delete` or `all` on `products`, or writes to `product-images` in `storage.objects` (including a policy that does not filter by `bucket_id`), would let non-admins write. After step 2, re-run the second query: the only write policies on `products` must be `products_admin_insert` and `products_admin_update`. Remove any other one you did not intend to keep.
+Postgres combines permissive policies with OR. Any other policy that allows `insert`, `update`, `delete` or `all` on `products`, or writes to `product-images` in `storage.objects` (including a policy that does not filter by `bucket_id`), would let non-admins write. After step 2, re-run the second query: the only write policies on `products` must be `products_admin_insert` and `products_admin_update`. Remove any other one you did not intend to keep. The same applies to reads: an extra `select` or `all` policy on `products` would expose archived products to anyone calling the API directly, so the only read policy must be `products_select`.
 
 ## Make a user an admin
 
