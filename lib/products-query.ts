@@ -183,3 +183,46 @@ export async function getPublicProductBySlug(slug: string): Promise<ProductWithM
     return null
   }
 }
+
+const ADMIN_LIST_LIMIT = 500
+
+/** Listado del panel: incluye archivados. RLS solo se los muestra a un admin. null = error. */
+export async function queryAdminProducts(search: string): Promise<Product[] | null> {
+  const supabase = await createClient()
+  let query = supabase.from("products").select("*")
+
+  const regexPattern = buildAccentInsensitiveRegex(search)
+  if (regexPattern) {
+    query = query.or(`name.imatch.${regexPattern},slug.imatch.${regexPattern}`)
+  }
+
+  const { data, error } = await query.order("name", { ascending: true }).limit(ADMIN_LIST_LIMIT)
+  if (error) {
+    console.warn("Supabase query error:", error.message)
+    return null
+  }
+  return data as Product[]
+}
+
+export async function getAdminProduct(id: string): Promise<ProductWithMedia | null> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("products")
+    .select("*, media:product_media(*)")
+    .eq("id", id)
+    .order("position", { referencedTable: "product_media" })
+    .maybeSingle()
+
+  // Un error de consulta no es un 404: mostrar el formulario vacío sería engañoso
+  if (error) throw new Error(error.message)
+  return data as ProductWithMedia | null
+}
+
+export async function listAdminCategories(): Promise<string[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.from("products").select("category").not("category", "is", null)
+  if (error) throw new Error(error.message)
+
+  const names = data.map((row) => String(row.category).trim()).filter(Boolean)
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b, "es"))
+}
