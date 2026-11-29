@@ -143,6 +143,8 @@ interface ProductLightboxProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onIndexChange: (index: number) => void
+  /** Devuelve el foco a la foto: sin DialogTrigger, Radix no sabe dónde dejarlo. */
+  onRestoreFocus: () => void
 }
 
 export function ProductLightbox({
@@ -152,6 +154,7 @@ export function ProductLightbox({
   open,
   onOpenChange,
   onIndexChange,
+  onRestoreFocus,
 }: ProductLightboxProps) {
   const hasMany = photos.length > 1
   const go = (step: 1 | -1) => {
@@ -166,6 +169,10 @@ export function ProductLightbox({
       <DialogContent
         showCloseButton={false}
         className="block h-dvh w-screen max-w-none rounded-none border-0 bg-black/95 p-0 sm:max-w-none"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          onRestoreFocus()
+        }}
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft") go(-1)
           if (event.key === "ArrowRight") go(1)
