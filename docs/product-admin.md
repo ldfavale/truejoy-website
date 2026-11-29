@@ -1,0 +1,65 @@
+# Product admin: rollout and operation
+
+All SQL is applied **by hand** in the Supabase SQL Editor. There is a single database and it is production.
+
+## Rollout order
+
+The order matters. The new code needs the new columns, including on **preview deployments**, which use the same database: until step 2 is done, a preview shows an empty catalog.
+
+1. **Check before applying** (read-only). Back up the `products` table (Table Editor, export as CSV), then run:
+
+   ```sql
+   -- Must return no rows. Duplicate names would produce duplicate slugs and abort the script.
+   select name, count(*) from public.products group by name having count(*) > 1;
+
+   -- Existing write policies. See "Check for extra policies" below.
+   select schemaname, tablename, policyname, cmd, roles, qual, with_check
+   from pg_policies
+   where (schemaname = 'public' and tablename = 'products')
+      or (schemaname = 'storage' and tablename = 'objects');
+   ```
+
+2. **Apply** `supabase/2026-11-product-admin.sql`. It runs in one transaction: if it fails, nothing changes. The old code keeps working afterwards.
+3. **Give yourself the admin role** (next section).
+4. **Deploy** the code.
+5. **Verify in production**: the catalog lists the products, an old `/productos/<uuid>` link redirects, and you can edit a product and upload a photo.
+6. **Only then** apply `supabase/2026-11-drop-video-url.sql`. It is irreversible, and rolling back to the previous deploy after it loses the tutorials there.
+
+### Check for extra policies
+
+Postgres combines permissive policies with OR. Any other policy that allows `insert`, `update`, `delete` or `all` on `products`, or writes to `product-images` in `storage.objects` (including a policy that does not filter by `bucket_id`), would let non-admins write. After step 2, re-run the second query: the only write policies on `products` must be `products_admin_insert` and `products_admin_update`. Remove any other one you did not intend to keep.
+
+## Make a user an admin
+
+The role lives in `app_metadata`, which users cannot edit themselves. `user_metadata` grants nothing.
+
+1. The person registers on the site and confirms their email.
+2. In the Supabase dashboard, open **SQL Editor** and run, replacing the email:
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin"}'::jsonb
+   where email = 'admin@example.com';
+   ```
+
+   Check that it reports **1 row** updated.
+3. The person **signs out and signs in again**. The role travels inside the session token, so an existing session does not have it yet.
+
+To remove the role:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data - 'role'
+where email = 'admin@example.com';
+```
+
+A token that was already issued keeps the role until it expires (one hour by default). To cut access immediately, also revoke that user's sessions.
+
+## Using the panel
+
+- Open **Panel admin** from the user menu, or go to `/admin/productos`.
+- Products are never deleted. Turn **Publicado** off to archive one: it leaves the store and its page returns 404.
+- Changing a slug breaks links that use the previous slug. Only old `/productos/<uuid>` links are redirected.
+- The first photo is the main one (catalog, cart and social preview). Publishing needs at least one.
+- Photos uploaded and then not saved stay in Storage. This is expected for now; their paths are `products/<product_id>/<uuid>.<ext>`, so a later cleanup can compare the bucket with `product_media`.
+- If a Storage file cannot be deleted after a save, the product is still saved and the file is left behind as one more orphan; the server logs the path.
