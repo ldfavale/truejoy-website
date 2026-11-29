@@ -73,6 +73,10 @@ export function CatalogPageClient() {
 
   // La página vuelve a 1 cuando cambia algún filtro
   const filters = JSON.stringify([debouncedSearch, selectedCategory, selectedAge, sortBy])
+  // Se guarda el reinicio: volver a un filtro anterior no debe revivir su página
+  if (pageState.filters !== filters) {
+    setPageState({ filters, page: 1 })
+  }
   const currentPage = pageState.filters === filters ? pageState.page : 1
   const setCurrentPage = (page: number) => setPageState({ filters, page })
 

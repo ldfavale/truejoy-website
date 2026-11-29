@@ -10,6 +10,7 @@ export const adminMessages = {
     stale: "Este producto fue modificado por otra persona. Recargá para ver los cambios.",
     youtube: "Pegá un link de YouTube válido",
     nameRequired: "Ingresá un nombre",
+    newCategoryRequired: "Ingresá el nombre de la nueva categoría",
     nameTooLong: "El nombre puede tener hasta 120 caracteres",
     slugFormat: "Usá solo minúsculas, números y guiones (por ejemplo: quien-soy)",
     price: "Ingresá un precio mayor a 0, con hasta 2 decimales",

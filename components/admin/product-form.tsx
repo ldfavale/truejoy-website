@@ -128,7 +128,13 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 
     const input: ProductFormInput = { ...values, id: productId, media: photos }
     const parsed = parseProductInput(input)
-    if (!parsed.success) return showFailure(parsed.errors, parsed.message)
+    // Vacía se confundiría con "Sin categoría" y borraría la actual
+    const categoryError =
+      addingCategory && !values.category.trim()
+        ? { category: adminMessages.errors.newCategoryRequired }
+        : null
+    if (!parsed.success) return showFailure({ ...parsed.errors, ...categoryError }, parsed.message)
+    if (categoryError) return showFailure(categoryError, undefined)
 
     inFlight.current = true
     setSubmitting(true)

@@ -52,7 +52,8 @@ update public.products
 set slug = btrim(
   regexp_replace(
     translate(
-      lower(name),
+      -- NFC: un acento guardado como carácter aparte se compone antes de traducir
+      lower(normalize(name, NFC)),
       'áàäâãéèëêíìïîóòöôõúùüûñçÁÀÄÂÃÉÈËÊÍÌÏÎÓÒÖÔÕÚÙÜÛÑÇ',
       'aaaaaeeeeiiiiooooouuuuncaaaaaeeeeiiiiooooouuuunc'
     ),
