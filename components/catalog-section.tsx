@@ -30,59 +30,31 @@ const ageCategories = [
   },
 ]
 
-// Lista hardcodeada de los 4 juegos destacados en portada
-const FEATURED_GAMES = [
-  {
-    name: "El juego del saber bíblico",
-    image: "/images/game-2.jpg",
-    keywords: ["saber bíblico", "saber biblico", "saber"],
-  },
-  {
-    name: "Quién Soy",
-    image: "/images/products/quien-soy.jpg",
-    keywords: ["quién soy", "quien soy"],
-  },
-  {
-    name: "PregunTA-TE-TI",
-    image: "/images/game-5.jpg",
-    keywords: ["pregunta-te-ti", "preguntateti", "tateti", "pregunta"],
-  },
-  {
-    name: "¿Recuerdas? Rey David",
-    image: "/images/products/recuerdas-rey-david.jpg",
-    keywords: ["rey david", "david"],
-  },
-]
+const HOME_PRODUCTS_LIMIT = 10
 
 interface CatalogSectionProps {
   initialProducts?: Product[]
 }
 
 export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
-  const [products, setProducts] = useState<Product[]>(initialProducts)
-  const [isLoading, setIsLoading] = useState(initialProducts.length === 0)
+  const [fetchedProducts, setFetchedProducts] = useState<Product[]>([])
+  const hasInitialProducts = initialProducts.length > 0
+  const products = hasInitialProducts ? initialProducts : fetchedProducts
 
+  // Reintento desde el cliente si el servidor no pudo cargar productos
   useEffect(() => {
-    if (initialProducts.length > 0) {
-      setProducts(initialProducts)
-      setIsLoading(false)
-      return
-    }
+    if (hasInitialProducts) return
 
     let isMounted = true
     async function loadProducts() {
       try {
-        const res = await fetch("/api/products?limit=20")
+        const res = await fetch(`/api/products?limit=${HOME_PRODUCTS_LIMIT}&sort=featured-newest`)
         if (res.ok) {
           const data = await res.json()
-          if (isMounted) {
-            setProducts(data.products || [])
-          }
+          if (isMounted) setFetchedProducts(data.products || [])
         }
       } catch (err) {
         console.warn("No se pudieron cargar productos en la portada:", err)
-      } finally {
-        if (isMounted) setIsLoading(false)
       }
     }
 
@@ -90,20 +62,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
     return () => {
       isMounted = false
     }
-  }, [initialProducts])
-
-  // Obtener los 4 juegos mapeados con su ID real si existen en la BD
-  const featuredItems = FEATURED_GAMES.map((item) => {
-    const matchedProduct = products.find((p) =>
-      item.keywords.some((k) => p.name.toLowerCase().includes(k))
-    )
-
-    return {
-      name: item.name,
-      image_url: item.image,
-      href: matchedProduct ? `/productos/${matchedProduct.id}` : "/productos",
-    }
-  })
+  }, [hasInitialProducts])
 
   return (
     <section id="catalogo" className="bg-true-beige">
@@ -160,34 +119,34 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
             stagger={0.08}
             delayChildren={0.05}
           >
-            {/* Los 4 juegos destacados */}
-            {featuredItems.map((game, index) => (
+            {/* Destacados primero y después los más nuevos */}
+            {products.slice(0, HOME_PRODUCTS_LIMIT).map((product, index) => (
               <StaggerItem
-                key={game.name}
+                key={product.id}
                 variant={gameCardVariants[index % gameCardVariants.length]}
                 className="flex w-full flex-col items-center group"
               >
                 <Link
-                  href={game.href}
+                  href={`/productos/${product.slug}`}
                   className="w-full flex flex-col items-center"
                 >
                   <div className="relative w-full aspect-square bg-true-beige rounded-2xl overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
                     <Image
-                      src={game.image_url || "/images/placeholder.jpg"}
-                      alt={game.name}
+                      src={product.image_url || "/images/placeholder.jpg"}
+                      alt={product.name}
                       fill
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                       className="object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                   <p className="text-white font-sans font-bold tracking-[0.05em] text-sm mt-3 text-center group-hover:text-true-orange transition-colors line-clamp-2">
-                    {game.name}
+                    {product.name}
                   </p>
                 </Link>
               </StaggerItem>
             ))}
 
-            {/* Quinto elemento: Botón Ver todos */}
+            {/* Último elemento: botón Ver todos */}
             <StaggerItem
               variant="pop"
               className="flex w-full flex-col items-center group"

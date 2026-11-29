@@ -1,12 +1,13 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Search, Eye, Play, X, SlidersHorizontal, ArrowUpDown, HelpCircle, ShoppingCart } from "lucide-react"
 import { Product } from "@/lib/types"
 import { ProductSortOption } from "@/lib/products-query"
+import { storefrontMessages } from "@/lib/storefront-messages"
 import { useCart } from "@/context/cart-context"
 import { formatPrice } from "@/lib/utils"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
@@ -26,6 +27,32 @@ function useDebouncedValue<T>(value: T, delay: number): T {
   return debouncedValue
 }
 
+/** Estado editable que vuelve a tomar el valor de la URL cuando el parámetro cambia. */
+function useStateFromParam(param: string | null, fallback: string) {
+  const [state, setState] = useState({ param, value: param || fallback })
+  if (state.param !== param) {
+    setState({ param, value: param || fallback })
+  }
+  const setValue = (value: string) => setState({ param, value })
+  return [state.value, setValue] as const
+}
+
+interface CatalogResult {
+  query: string | null
+  products: Product[]
+  total: number
+  totalPages: number
+  categories: string[]
+}
+
+const EMPTY_RESULT: CatalogResult = {
+  query: null,
+  products: [],
+  total: 0,
+  totalPages: 1,
+  categories: ["Todos"],
+}
+
 export function CatalogPageClient() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -33,88 +60,65 @@ export function CatalogPageClient() {
   const ageParam = searchParams.get("age")
   const searchParam = searchParams.get("search")
 
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState("Todos")
-  const [selectedAge, setSelectedAge] = useState("Todos")
-  const [sortBy, setSortBy] = useState<ProductSortOption>("name-asc")
-  const [currentPage, setCurrentPage] = useState(1)
-  const [products, setProducts] = useState<Product[]>([])
-  const [categories, setCategories] = useState<string[]>(["Todos"])
-  const [totalCount, setTotalCount] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
-  const [isLoading, setIsLoading] = useState(true)
+  const [searchQuery, setSearchQuery] = useStateFromParam(searchParam, "")
+  const [selectedCategory, setSelectedCategory] = useStateFromParam(categoryParam, "Todos")
+  const [selectedAge, setSelectedAge] = useStateFromParam(ageParam, "Todos")
+  const [sortBy, setSortBy] = useState<ProductSortOption>("relevance")
+  const [pageState, setPageState] = useState({ filters: "", page: 1 })
+  const [result, setResult] = useState<CatalogResult>(EMPTY_RESULT)
   const { addItem } = useCart()
 
   const debouncedSearch = useDebouncedValue(searchQuery, SEARCH_DEBOUNCE_MS)
   const gridRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (categoryParam) {
-      setSelectedCategory(categoryParam)
-    } else {
-      setSelectedCategory("Todos")
-    }
-  }, [categoryParam])
+  // La página vuelve a 1 cuando cambia algún filtro
+  const filters = JSON.stringify([debouncedSearch, selectedCategory, selectedAge, sortBy])
+  const currentPage = pageState.filters === filters ? pageState.page : 1
+  const setCurrentPage = (page: number) => setPageState({ filters, page })
+
+  const params = new URLSearchParams({
+    page: String(currentPage),
+    limit: String(PAGE_SIZE),
+    sort: sortBy,
+  })
+  if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim())
+  if (selectedCategory !== "Todos") params.set("category", selectedCategory)
+  if (selectedAge !== "Todos") params.set("age", selectedAge)
+  const query = params.toString()
 
   useEffect(() => {
-    if (ageParam) {
-      setSelectedAge(ageParam)
-    } else {
-      setSelectedAge("Todos")
-    }
-  }, [ageParam])
+    let isCurrent = true
 
-  useEffect(() => {
-    setSearchQuery(searchParam ?? "")
-  }, [searchParam])
+    async function fetchProducts() {
+      try {
+        const response = await fetch(`/api/products?${query}`)
+        if (!response.ok) throw new Error("Error al cargar productos")
 
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [debouncedSearch, selectedCategory, selectedAge, sortBy])
-
-  const fetchProducts = useCallback(async () => {
-    setIsLoading(true)
-
-    const params = new URLSearchParams({
-      page: String(currentPage),
-      limit: String(PAGE_SIZE),
-      sort: sortBy,
-    })
-
-    if (debouncedSearch.trim()) {
-      params.set("search", debouncedSearch.trim())
-    }
-    if (selectedCategory !== "Todos") {
-      params.set("category", selectedCategory)
-    }
-    if (selectedAge !== "Todos") {
-      params.set("age", selectedAge)
-    }
-
-    try {
-      const response = await fetch(`/api/products?${params.toString()}`)
-      if (!response.ok) throw new Error("Error al cargar productos")
-
-      const data = await response.json()
-      setProducts(data.products)
-      setTotalCount(data.total)
-      setTotalPages(data.totalPages)
-      if (data.categories?.length) {
-        setCategories(data.categories)
+        const data = await response.json()
+        // Una respuesta vieja no debe pisar a la de la búsqueda actual
+        if (!isCurrent) return
+        setResult((previous) => ({
+          query,
+          products: data.products,
+          total: data.total,
+          totalPages: data.totalPages,
+          categories: data.categories?.length ? data.categories : previous.categories,
+        }))
+      } catch (error) {
+        console.error("Failed to fetch products:", error)
+        if (!isCurrent) return
+        setResult((previous) => ({ ...EMPTY_RESULT, query, categories: previous.categories }))
       }
-    } catch (error) {
-      console.error("Failed to fetch products:", error)
-      setProducts([])
-      setTotalCount(0)
-      setTotalPages(1)
-    } finally {
-      setIsLoading(false)
     }
-  }, [currentPage, debouncedSearch, selectedCategory, selectedAge, sortBy])
 
-  useEffect(() => {
     fetchProducts()
-  }, [fetchProducts])
+    return () => {
+      isCurrent = false
+    }
+  }, [query])
+
+  const { products, total: totalCount, totalPages, categories } = result
+  const isLoading = result.query !== query
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page)
@@ -138,8 +142,8 @@ export function CatalogPageClient() {
     setSearchQuery("")
     setSelectedCategory("Todos")
     setSelectedAge("Todos")
-    setSortBy("name-asc")
-    setCurrentPage(1)
+    setSortBy("relevance")
+    setPageState({ filters: "", page: 1 })
   }
 
   const showEmptyState = !isLoading && products.length === 0
@@ -169,6 +173,7 @@ export function CatalogPageClient() {
               onChange={(e) => setSortBy(e.target.value as ProductSortOption)}
               className="bg-true-beige-light border border-true-beige text-true-navy py-2.5 px-4 rounded-xl focus:outline-none focus:ring-1 focus:ring-true-orange w-full md:w-48 text-sm font-semibold cursor-pointer"
             >
+              <option value="relevance">{storefrontMessages.sortRelevance}</option>
               <option value="name-asc">Nombre (A-Z)</option>
               <option value="price-asc">Menor precio</option>
               <option value="price-desc">Mayor precio</option>
@@ -252,7 +257,7 @@ export function CatalogPageClient() {
                 <div
                   key={product.id}
                   className="bg-white rounded-3xl overflow-hidden border border-true-beige-border/50 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex flex-col justify-between group cursor-pointer"
-                  onClick={() => router.push(`/productos/${product.id}`)}
+                  onClick={() => router.push(`/productos/${product.slug}`)}
                 >
                   <div className="relative aspect-square w-full bg-true-beige-light border-b border-true-neutral/50 overflow-hidden">
                     <Image
@@ -263,7 +268,7 @@ export function CatalogPageClient() {
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
 
-                    {SHOW_CATALOG_VIDEO_PREVIEWS && product.video_url && (
+                    {SHOW_CATALOG_VIDEO_PREVIEWS && product.tutorial_url && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation()
@@ -315,7 +320,7 @@ export function CatalogPageClient() {
 
                       <div className="flex gap-2">
                         <Link
-                          href={`/productos/${product.id}`}
+                          href={`/productos/${product.slug}`}
                           onClick={(e) => e.stopPropagation()}
                           className="flex-1 text-center bg-true-beige-light hover:bg-true-beige/35 text-true-navy text-xs font-bold py-2.5 rounded-xl border border-true-beige-border transition-colors"
                         >
@@ -390,7 +395,7 @@ export function CatalogPageClient() {
                 </div>
                 <p className="text-true-gray text-sm mb-4 leading-relaxed">{modalProduct.description}</p>
                 <div className="flex gap-2">
-                  {modalProduct.video_url && (
+                  {modalProduct.tutorial_url && (
                     <button
                       onClick={() => setModalType("video")}
                       className="flex items-center gap-2 bg-true-orange text-white px-5 py-2.5 rounded-full hover:bg-true-orange-hover transition-colors text-xs font-bold"
@@ -400,7 +405,7 @@ export function CatalogPageClient() {
                     </button>
                   )}
                   <Link
-                    href={`/productos/${modalProduct.id}`}
+                    href={`/productos/${modalProduct.slug}`}
                     className="flex items-center gap-2 bg-true-blue text-white px-5 py-2.5 rounded-full hover:bg-true-blue/95 transition-colors text-xs font-bold"
                     onClick={() => {
                       setModalProduct(null)
@@ -416,7 +421,7 @@ export function CatalogPageClient() {
               <div className="p-6">
                 <div className="aspect-video w-full mb-4 rounded-xl overflow-hidden">
                   <iframe
-                    src={modalProduct.video_url || ""}
+                    src={modalProduct.tutorial_url || ""}
                     title={`Video tutorial de ${modalProduct.name}`}
                     className="w-full h-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -431,7 +436,7 @@ export function CatalogPageClient() {
                 </div>
                 <p className="text-true-gray text-sm mb-4 leading-relaxed">{modalProduct.description}</p>
                 <Link
-                  href={`/productos/${modalProduct.id}`}
+                  href={`/productos/${modalProduct.slug}`}
                   className="inline-flex items-center gap-2 bg-true-blue text-white px-5 py-2.5 rounded-full hover:bg-true-blue/95 transition-colors text-xs font-bold"
                   onClick={() => {
                     setModalProduct(null)

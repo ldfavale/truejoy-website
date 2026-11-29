@@ -4,9 +4,30 @@ export interface Product {
   description: string | null
   price: number
   image_url: string | null
-  video_url: string | null
+  tutorial_url: string | null
   stock: number
   category: string | null
   age_range: string | null
   created_at: string
+  slug: string
+  is_active: boolean
+  players_min: number | null
+  players_max: number | null
+  duration_minutes: number | null
+  compare_at_price: number | null
+  sku: string | null
+  contents: string | null
+  featured: boolean
+  updated_at: string
 }
+
+export interface ProductMedia {
+  id: string
+  product_id: string
+  type: "image"
+  url: string
+  alt: string | null
+  position: number
+}
+
+export type ProductWithMedia = Product & { media: ProductMedia[] }
