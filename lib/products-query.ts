@@ -1,7 +1,13 @@
 import { createClient } from "@/lib/supabase/server"
-import { Product } from "@/lib/types"
+import { Product, ProductMedia, ProductWithMedia } from "@/lib/types"
 
-export type ProductSortOption = "name-asc" | "price-asc" | "price-desc" | "newest"
+export type ProductSortOption =
+  | "relevance"
+  | "featured-newest"
+  | "name-asc"
+  | "price-asc"
+  | "price-desc"
+  | "newest"
 
 export interface ProductsQueryParams {
   page?: number
@@ -54,7 +60,7 @@ function getCategoriesFromRows(rows: { category: string | null }[]): string[] {
 export async function queryProducts(params: ProductsQueryParams): Promise<ProductsQueryResult> {
   const page = Math.max(1, params.page ?? 1)
   const limit = Math.max(1, Math.min(params.limit ?? DEFAULT_LIMIT, 48))
-  const sort = params.sort ?? "name-asc"
+  const sort = params.sort ?? "relevance"
   const search = params.search?.trim() ?? ""
   const category = params.category
   const age = params.age
@@ -62,7 +68,11 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
   try {
     const supabase = await createClient()
 
-    let query = supabase.from("products").select("*", { count: "exact" })
+    // El filtro es explícito: con sesión de admin, RLS también devuelve los archivados
+    let query = supabase
+      .from("products")
+      .select("*", { count: "exact" })
+      .eq("is_active", true)
 
     if (search) {
       const regexPattern = buildAccentInsensitiveRegex(search)
@@ -79,7 +89,15 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
       query = query.eq("age_range", age)
     }
 
-    if (sort === "name-asc") {
+    if (sort === "relevance") {
+      query = query.order("featured", { ascending: false }).order("name", { ascending: true })
+    } else if (sort === "featured-newest") {
+      // Orden de la portada: destacados y después los más nuevos
+      query = query
+        .order("featured", { ascending: false })
+        .order("created_at", { ascending: false })
+        .order("name", { ascending: true })
+    } else if (sort === "name-asc") {
       query = query.order("name", { ascending: true })
     } else if (sort === "price-asc") {
       query = query.order("price", { ascending: true })
@@ -88,6 +106,9 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
     } else if (sort === "newest") {
       query = query.order("created_at", { ascending: false })
     }
+
+    // Desempate estable para que la paginación no repita ni saltee productos
+    query = query.order("id", { ascending: true })
 
     const from = (page - 1) * limit
     const to = from + limit - 1
@@ -110,6 +131,7 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
     const { data: categoryRows } = await supabase
       .from("products")
       .select("category")
+      .eq("is_active", true)
       .not("category", "is", null)
 
     const categories = getCategoriesFromRows(categoryRows ?? [])
@@ -133,5 +155,31 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
       totalPages: 1,
       categories: ["Todos"],
     }
+  }
+}
+
+/** Ficha pública: un producto archivado no existe para la tienda. */
+export async function getPublicProductBySlug(slug: string): Promise<ProductWithMedia | null> {
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+      .from("products")
+      .select("*, media:product_media(*)")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .order("position", { referencedTable: "product_media" })
+      .maybeSingle()
+
+    if (error) {
+      console.warn("Supabase query error:", error.message)
+      return null
+    }
+    if (!data) return null
+
+    const product = data as Product & { media: ProductMedia[] | null }
+    return { ...product, media: product.media ?? [] }
+  } catch (error) {
+    console.warn("Error consultando producto en Supabase:", error)
+    return null
   }
 }

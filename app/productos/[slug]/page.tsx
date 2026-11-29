@@ -1,51 +1,59 @@
+import { cache } from "react"
+import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Play, ShieldCheck, Truck, Check, Sparkles } from "lucide-react"
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
-import { createClient } from "@/lib/supabase/server"
-import { Product } from "@/lib/types"
+import { getPublicProductBySlug } from "@/lib/products-query"
+import { storefrontMessages } from "@/lib/storefront-messages"
 import { formatPrice } from "@/lib/utils"
 import { AddToCartButton } from "./add-to-cart-button"
 import { WhatsAppProductButton } from "./whatsapp-product-button"
 
 interface ProductPageProps {
   params: Promise<{
-    id: string
+    slug: string
   }>
 }
 
-export default async function ProductDetailPage({ params }: ProductPageProps) {
-  const { id } = await params
-  let product: Product | null = null
+// Una sola consulta por request, compartida entre la metadata y la página
+const getProduct = cache(getPublicProductBySlug)
 
-  // Cargar exclusivamente desde Supabase
-  try {
-    const supabase = await createClient()
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .eq("id", id)
-      .single()
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const product = await getProduct(slug)
+  if (!product) return {}
 
-    if (data && !error) {
-      product = data as Product
-    }
-  } catch (error) {
-    console.warn("Error consultando producto en Supabase:", error)
+  const url = `/productos/${product.slug}`
+  const description = product.description?.slice(0, 160)
+  return {
+    title: `${product.name} - True Joy`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: product.name,
+      description,
+      url,
+      images: product.image_url ? [product.image_url] : undefined,
+    },
   }
+}
 
-  // Si no existe en la base de datos, mostrar 404
+export default async function ProductDetailPage({ params }: ProductPageProps) {
+  const { slug } = await params
+  const product = await getProduct(slug)
+
+  // No existe o está archivado
   if (!product) {
     notFound()
   }
 
-  const hasOfficialVideo = Boolean(
-    product.video_url &&
-    !product.video_url.includes("dQw4w9WgXcQ") &&
-    product.video_url.trim().length > 0
-  )
+  const compareAtPrice =
+    product.compare_at_price !== null && product.compare_at_price > product.price
+      ? product.compare_at_price
+      : null
 
   return (
     <div className="min-h-screen bg-true-cream flex flex-col">
@@ -98,8 +106,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   {product.name}
                 </h1>
                 
-                <p className="text-3xl font-sans font-[1000] text-true-orange-medium mb-6">
-                  {formatPrice(product.price)}
+                <p className="flex flex-wrap items-baseline gap-3 mb-6">
+                  {compareAtPrice !== null && (
+                    <span className="text-xl font-sans font-bold text-true-gray">
+                      <span className="sr-only">{storefrontMessages.previousPrice} </span>
+                      <s>{formatPrice(compareAtPrice)}</s>
+                    </span>
+                  )}
+                  <span className="text-3xl font-sans font-[1000] text-true-orange-medium">
+                    {compareAtPrice !== null && (
+                      <span className="sr-only">{storefrontMessages.currentPrice} </span>
+                    )}
+                    {formatPrice(product.price)}
+                  </span>
                 </p>
 
                 {/* Stock Status Badge */}
@@ -148,7 +167,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </div>
 
           {/* Video Section if available */}
-          {hasOfficialVideo && (
+          {product.tutorial_url && (
             <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-true-beige-border/50">
               <h2 className="text-2xl md:text-3xl font-manjari font-bold text-true-navy mb-6 flex items-center gap-2">
                 <Play className="w-6 h-6 text-true-orange fill-true-orange" />
@@ -156,7 +175,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </h2>
               <div className="aspect-video w-full max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-inner border-2 border-true-beige">
                 <iframe
-                  src={product.video_url ?? undefined}
+                  src={product.tutorial_url}
                   title={`Video tutorial de ${product.name}`}
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

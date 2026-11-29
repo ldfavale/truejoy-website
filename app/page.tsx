@@ -9,7 +9,7 @@ import TestimonialCarousel from "@/components/testimonial-carousel"
 import { queryProducts } from "@/lib/products-query"
 
 export default async function Home() {
-  const { products } = await queryProducts({ limit: 10 })
+  const { products } = await queryProducts({ limit: 10, sort: "featured-newest" })
 
   return (
     <main>
