@@ -1,10 +1,10 @@
 import { cache } from "react"
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Play, ShieldCheck, Truck, Check, Sparkles } from "lucide-react"
 import { Navbar } from "@/components/navbar"
+import { ProductGallery } from "@/components/product-gallery"
 import { Footer } from "@/components/footer"
 import { getPublicProductBySlug } from "@/lib/products-query"
 import { storefrontMessages } from "@/lib/storefront-messages"
@@ -55,6 +55,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       ? product.compare_at_price
       : null
 
+  // Sin filas en product_media se usa la imagen principal
+  const photos =
+    product.media.length > 0
+      ? product.media.map(({ url, alt }) => ({ url, alt }))
+      : [{ url: product.image_url || "/images/placeholder.jpg", alt: null }]
+
   return (
     <div className="min-h-screen bg-true-cream flex flex-col">
       <Navbar />
@@ -72,17 +78,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
           {/* Product Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-true-beige-border/50 mb-12">
-            {/* Left Column: Image & Video link */}
-            <div className="flex flex-col gap-6">
-              <div className="relative w-full aspect-square bg-true-beige rounded-2xl overflow-hidden border border-true-beige-border">
-                <Image
-                  src={product.image_url || "/images/placeholder.jpg"}
-                  alt={product.name}
-                  fill
-                  priority
-                  className="object-cover"
-                />
-              </div>
+            {/* Left Column: Gallery and tags */}
+            <div className="flex min-w-0 flex-col gap-6">
+              <ProductGallery productName={product.name} photos={photos} />
 
               {/* Badges and tags */}
               <div className="flex flex-wrap gap-2">
