@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
 import { ProductImage } from "@/components/product-image"
@@ -62,6 +62,7 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
   const [api, setApi] = useState<CarouselApi>()
   const [selected, setSelected] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const slideRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const items = photos.map((photo, index) => ({
     url: photo.url,
@@ -99,6 +100,9 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
             {items.map((photo, index) => (
               <CarouselItem key={photo.url} className="pl-0">
                 <button
+                  ref={(element) => {
+                    slideRefs.current[index] = element
+                  }}
                   type="button"
                   className="relative block aspect-square w-full cursor-zoom-in"
                   onClick={() => setLightboxOpen(true)}
@@ -171,6 +175,8 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
         open={lightboxOpen}
         onOpenChange={setLightboxOpen}
         onIndexChange={selectFromLightbox}
+        // preventScroll: el foco no tiene que mover el carrusel
+        onRestoreFocus={() => slideRefs.current[selected]?.focus({ preventScroll: true })}
       />
     </div>
   )
