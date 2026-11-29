@@ -4,11 +4,13 @@ import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
-import { Menu, X, Search, User, ShoppingCart, LogOut, UserCircle } from "lucide-react"
+import { Menu, X, Search, User, ShoppingCart, LogOut, UserCircle, Settings } from "lucide-react"
 import { useCart } from "@/context/cart-context"
 import { useAuth } from "@/context/auth-context"
 import { CartDrawer } from "@/components/cart-drawer"
 import { logout } from "@/app/auth/actions"
+import { adminMessages } from "@/lib/admin/messages"
+import { isAdmin } from "@/lib/product-rules"
 
 const navLinks = [
   { label: "Inicio", href: "/#inicio" },
@@ -109,6 +111,18 @@ function NavbarUserButton() {
             Mi perfil
           </Link>
 
+          {/* Solo oculta el link: el acceso lo controlan proxy.ts y RLS */}
+          {isAdmin(user) && (
+            <Link
+              href="/admin/productos"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <Settings className="w-4 h-4 text-true-orange" />
+              {adminMessages.nav.panel}
+            </Link>
+          )}
+
           <form action={logout}>
             <button
               type="submit"
@@ -149,6 +163,14 @@ function MobileUserLink() {
       >
         Mi perfil
       </Link>
+      {isAdmin(user) && (
+        <Link
+          href="/admin/productos"
+          className="text-true-gray hover:text-true-orange transition-colors font-sans text-sm tracking-[0.2em]"
+        >
+          {adminMessages.nav.panel}
+        </Link>
+      )}
       <form action={logout}>
         <button
           type="submit"

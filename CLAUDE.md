@@ -8,7 +8,8 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 - Read the version-matched docs in `node_modules/next/dist/docs/` before writing Next.js code.
 - `next dev` (16.3+) upserts a `<!-- BEGIN:nextjs-agent-rules -->` block into this file; keep project rules outside it and commit the block when it appears.
 - `proxy.ts` is Next 16's middleware: refreshes the session and protects `/perfil`. There is no `middleware.ts`.
-- Supabase clients: `lib/supabase/server.ts` for Server Components, route handlers and server actions; `lib/supabase/client.ts` only inside `context/auth-context.tsx`.
+- Supabase clients: `lib/supabase/server.ts` for Server Components, route handlers and server actions; `lib/supabase/client.ts` only inside `context/auth-context.tsx` and `lib/admin/upload-photo.ts` (photos upload browser → Storage).
+- Admin panel (`app/admin/`): role is `app_metadata.role = 'admin'`, enforced by RLS, `proxy.ts` and `requireAdmin`; writes go through the `save_product` RPC. See `docs/product-admin.md`.
 - Products: server code calls `queryProducts` (`lib/products-query.ts`) directly; client components fetch `/api/products`, which wraps it. Reuse its accent-insensitive search; do not write a second query path.
 - Cart is client-only (localStorage, `context/cart-context.tsx`); there is no orders table yet.
 - `app/globals.css` is the live stylesheet; `styles/globals.css` is an unused v0 leftover.
@@ -44,10 +45,10 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 - Never: push to `main` unless explicitly asked (it deploys to production); commit `.env*`; use `SUPABASE_SERVICE_ROLE_KEY` outside `scripts/`.
 
 ## Verification
-- Typecheck: `npm run typecheck` · Tests: none yet · Lint: `npx eslint <touched files>` · Build: `npm run build` on every task
+- Typecheck: `npm run typecheck` · Tests: `npm test` · Lint: `npx eslint <touched files>` · Build: `npm run build` on every task
 - Manual check in `npm run dev` when UI or a user flow changed
 - E2E: none yet
-- Tests live in: none yet
+- Tests live in: `tests/` (pure rules only, `node --test`)
 - CI (`.github/workflows/ci.yml`, pull requests): typecheck, lint of changed files, build with placeholder Supabase env, report-only `npm audit`
 - Known baseline failures (not regressions): full `npm run lint` fails with 13 errors, mostly `react-hooks/set-state-in-effect`, in `components/catalog-page-client.tsx`, `components/catalog-section.tsx`, `context/*`, `hooks/use-mobile.ts`, `components/ui/*`, `app/perfil/page.tsx`; `npm audit` reports a critical `next` advisory plus high `sharp` and `source-map-js`
 - Noisy commands: run through `node ~/.claude/harness/bin/run-quiet.mjs --label <name> -- <cmd>`
@@ -59,4 +60,4 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 - `proxy.ts`, `app/auth/actions.ts`, `context/auth-context.tsx`, `lib/supabase/*`: auth and session, item 2.
 - `SUPABASE_SERVICE_ROLE_KEY`: seed only, never in app code or `NEXT_PUBLIC_*`, item 2.
 - `next.config.mjs`, `package.json`, `.github/workflows/*`: build and delivery, item 5.
-- No automated tests: logic changes in `lib/products-query.ts` and `context/cart-context.tsx` are item 6.
+- Tests cover only pure rules (not run in CI yet): logic changes in `lib/products-query.ts` and `context/cart-context.tsx` are item 6.
