@@ -7,9 +7,10 @@ import { GozateSection } from "@/components/gozate-section"
 import { ContactSection } from "@/components/contact-section"
 import TestimonialCarousel from "@/components/testimonial-carousel"
 import { queryProducts } from "@/lib/products-query"
+import { HOME_PRODUCTS_QUERY } from "@/lib/storefront-rules"
 
 export default async function Home() {
-  const { products } = await queryProducts({ limit: 10, sort: "featured-newest" })
+  const { products } = await queryProducts(HOME_PRODUCTS_QUERY)
 
   return (
     <main>

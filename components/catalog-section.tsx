@@ -6,6 +6,8 @@ import Link from "next/link"
 import { Plus, ArrowRight } from "lucide-react"
 import { StaggerContainer, StaggerItem } from "./scroll-reveal"
 import { CloudTitle } from "./cloud-title"
+import { storefrontMessages } from "@/lib/storefront-messages"
+import { HOME_PRODUCTS_QUERY, homeProductsApiPath } from "@/lib/storefront-rules"
 import { Product } from "@/lib/types"
 
 const ageCardVariants = ["rotateIn", "bounce", "slideLeft"] as const
@@ -30,8 +32,6 @@ const ageCategories = [
   },
 ]
 
-const HOME_PRODUCTS_LIMIT = 10
-
 interface CatalogSectionProps {
   initialProducts?: Product[]
 }
@@ -48,7 +48,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
     let isMounted = true
     async function loadProducts() {
       try {
-        const res = await fetch(`/api/products?limit=${HOME_PRODUCTS_LIMIT}&sort=featured-newest`)
+        const res = await fetch(homeProductsApiPath())
         if (res.ok) {
           const data = await res.json()
           if (isMounted) setFetchedProducts(data.products || [])
@@ -113,62 +113,49 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
       </div>
 
       <div className="px-6 py-12">
-        <div className="mx-auto max-w-5xl">
-          <StaggerContainer
-            className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6"
-            stagger={0.08}
-            delayChildren={0.05}
-          >
-            {/* Destacados primero y después los más nuevos */}
-            {products.slice(0, HOME_PRODUCTS_LIMIT).map((product, index) => (
-              <StaggerItem
-                key={product.id}
-                variant={gameCardVariants[index % gameCardVariants.length]}
-                className="flex w-full flex-col items-center group"
-              >
-                <Link
-                  href={`/productos/${product.slug}`}
-                  className="w-full flex flex-col items-center"
-                >
-                  <div className="relative w-full aspect-square bg-true-beige rounded-2xl overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
-                    <Image
-                      src={product.image_url || "/images/placeholder.jpg"}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                      className="object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                  <p className="text-white font-sans font-bold tracking-[0.05em] text-sm mt-3 text-center group-hover:text-true-orange transition-colors line-clamp-2">
-                    {product.name}
-                  </p>
-                </Link>
-              </StaggerItem>
-            ))}
-
-            {/* Último elemento: botón Ver todos */}
-            <StaggerItem
-              variant="pop"
-              className="flex w-full flex-col items-center group"
+        <div className="mx-auto max-w-5xl flex flex-col items-center gap-10">
+          {products.length > 0 && (
+            <StaggerContainer
+              className="flex w-full flex-wrap justify-center gap-4 md:gap-6"
+              stagger={0.08}
+              delayChildren={0.05}
             >
-              <Link
-                href="/productos"
-                className="w-full flex flex-col items-center h-full"
-              >
-                <div className="relative w-full aspect-square bg-true-blue hover:bg-true-blue-medium text-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col items-center justify-center p-4 text-center cursor-pointer group-hover:scale-105">
-                  <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center mb-2 group-hover:bg-white/30 transition-colors">
-                    <ArrowRight className="w-6 h-6 text-white transition-transform group-hover:translate-x-1" />
-                  </div>
-                  <span className="font-tt-milks text-2xl sm:text-3xl text-white leading-tight">
-                    Ver todos
-                  </span>
-                </div>
-                <p className="text-white font-sans font-bold tracking-[0.05em] text-sm mt-3 text-center group-hover:text-true-orange transition-colors">
-                  Catálogo
-                </p>
-              </Link>
-            </StaggerItem>
-          </StaggerContainer>
+              {/* Solo destacados */}
+              {products.slice(0, HOME_PRODUCTS_QUERY.limit).map((product, index) => (
+                <StaggerItem
+                  key={product.id}
+                  variant={gameCardVariants[index % gameCardVariants.length]}
+                  className="flex w-[calc(50%-0.5rem)] flex-col items-center group md:w-[calc(25%-1.125rem)]"
+                >
+                  <Link
+                    href={`/productos/${product.slug}`}
+                    className="w-full flex flex-col items-center"
+                  >
+                    <div className="relative w-full aspect-square bg-true-beige rounded-2xl overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
+                      <Image
+                        src={product.image_url || "/images/placeholder.jpg"}
+                        alt={product.name}
+                        fill
+                        sizes="(max-width: 768px) 50vw, 25vw"
+                        className="object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <p className="text-white font-sans font-bold tracking-[0.05em] text-sm mt-3 text-center group-hover:text-true-orange transition-colors line-clamp-2">
+                      {product.name}
+                    </p>
+                  </Link>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          )}
+
+          <Link
+            href="/productos"
+            className="group inline-flex items-center gap-2 rounded-full bg-true-blue px-8 py-3 font-tt-milks text-2xl text-white shadow-sm transition-all hover:bg-true-blue-medium hover:shadow-lg"
+          >
+            {storefrontMessages.viewFullCatalog}
+            <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+          </Link>
         </div>
       </div>
     </section>

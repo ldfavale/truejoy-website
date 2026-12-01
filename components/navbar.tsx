@@ -11,10 +11,12 @@ import { CartDrawer } from "@/components/cart-drawer"
 import { SignOutForm } from "@/components/sign-out-form"
 import { adminMessages } from "@/lib/admin/messages"
 import { isAdmin } from "@/lib/product-rules"
+import { isNavLinkActive, scrollsInPage } from "@/lib/storefront-rules"
+import { cn } from "@/lib/utils"
 
 const navLinks = [
   { label: "Inicio", href: "/#inicio" },
-  { label: "Catálogo", href: "/#catalogo" },
+  { label: "Catálogo", href: "/productos" },
   { label: "Tutoriales", href: "/#tutoriales" },
   { label: "Sobre nosotros", href: "/#sobre-nosotros" },
   { label: "Contacto", href: "/#contacto" },
@@ -205,7 +207,7 @@ export function Navbar() {
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    if (pathname === "/") {
+    if (scrollsInPage(href, pathname)) {
       e.preventDefault()
       scrollToSection(href)
     }
@@ -256,7 +258,11 @@ export function Navbar() {
                 <Link
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className="text-true-gray hover:text-true-orange transition-colors font-sans text-[13px] xl:text-sm tracking-[0.15em] whitespace-nowrap"
+                  aria-current={isNavLinkActive(link.href, pathname) ? "page" : undefined}
+                  className={cn(
+                    "text-true-gray hover:text-true-orange transition-colors font-sans text-[13px] xl:text-sm tracking-[0.15em] whitespace-nowrap",
+                    isNavLinkActive(link.href, pathname) && "text-true-orange font-bold"
+                  )}
                 >
                   {link.label}
                 </Link>
@@ -343,7 +349,11 @@ export function Navbar() {
                   <Link
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link.href)}
-                    className="text-true-gray hover:text-true-orange transition-colors font-sans text-sm tracking-[0.2em]"
+                    aria-current={isNavLinkActive(link.href, pathname) ? "page" : undefined}
+                    className={cn(
+                      "text-true-gray hover:text-true-orange transition-colors font-sans text-sm tracking-[0.2em]",
+                      isNavLinkActive(link.href, pathname) && "text-true-orange font-bold"
+                    )}
                   >
                     {link.label}
                   </Link>
