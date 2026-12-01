@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { logout } from "@/app/auth/actions"
+import { SignOutForm } from "@/components/sign-out-form"
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { User, Mail, LogOut, ShoppingBag } from "lucide-react"
@@ -113,7 +113,7 @@ export default async function PerfilPage() {
         </div>
 
         {/* Cerrar sesión */}
-        <form action={logout}>
+        <SignOutForm>
           <button
             type="submit"
             id="logout-btn"
@@ -122,7 +122,7 @@ export default async function PerfilPage() {
             <LogOut className="w-4 h-4" />
             Cerrar sesión
           </button>
-        </form>
+        </SignOutForm>
       </main>
 
       <Footer />

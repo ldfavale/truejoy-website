@@ -8,7 +8,7 @@ import { Menu, X, Search, User, ShoppingCart, LogOut, UserCircle, Settings } fro
 import { useCart } from "@/context/cart-context"
 import { useAuth } from "@/context/auth-context"
 import { CartDrawer } from "@/components/cart-drawer"
-import { logout } from "@/app/auth/actions"
+import { SignOutForm } from "@/components/sign-out-form"
 import { adminMessages } from "@/lib/admin/messages"
 import { isAdmin } from "@/lib/product-rules"
 
@@ -123,7 +123,7 @@ function NavbarUserButton() {
             </Link>
           )}
 
-          <form action={logout}>
+          <SignOutForm>
             <button
               type="submit"
               className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors"
@@ -131,7 +131,7 @@ function NavbarUserButton() {
               <LogOut className="w-4 h-4" />
               Cerrar sesión
             </button>
-          </form>
+          </SignOutForm>
         </div>
       )}
     </div>
@@ -171,14 +171,14 @@ function MobileUserLink() {
           {adminMessages.nav.panel}
         </Link>
       )}
-      <form action={logout}>
+      <SignOutForm>
         <button
           type="submit"
           className="text-red-400 hover:text-red-500 transition-colors font-sans text-sm tracking-[0.2em]"
         >
           Cerrar sesión
         </button>
-      </form>
+      </SignOutForm>
     </div>
   )
 }

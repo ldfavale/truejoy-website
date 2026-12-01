@@ -1,9 +1,11 @@
 "use server"
 
-import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getSafeRedirect } from "@/lib/auth-redirect"
 
-export async function login(formData: FormData) {
+type LoginResult = { error: string } | { redirectTo: string }
+
+export async function login(formData: FormData): Promise<LoginResult> {
   const supabase = await createClient()
 
   const email = formData.get("email") as string
@@ -15,7 +17,8 @@ export async function login(formData: FormData) {
     return { error: error.message }
   }
 
-  redirect("/perfil")
+  // El cliente navega: así puede sincronizar la sesión del header antes de cambiar de página
+  return { redirectTo: getSafeRedirect(formData.get("next") as string | null) }
 }
 
 export async function register(formData: FormData) {
@@ -41,10 +44,4 @@ export async function register(formData: FormData) {
 
   // Supabase envía un email de confirmación. Informamos al usuario.
   return { success: "¡Cuenta creada! Revisá tu email para confirmar tu registro." }
-}
-
-export async function logout() {
-  const supabase = await createClient()
-  await supabase.auth.signOut()
-  redirect("/")
 }
