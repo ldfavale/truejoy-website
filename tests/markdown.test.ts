@@ -73,3 +73,21 @@ test("D10: a list on an empty line leaves the cursor after the marker", () => {
   assert.equal(format("[]", "bulletList"), "- []")
   assert.equal(format("a\n[]", "orderedList"), "a\n1. []")
 })
+
+test("D10: bold or italic right after a list keeps the list, on a single line too", () => {
+  assert.equal(format("[- Cartas]", "bold"), "- **[Cartas]**")
+  assert.equal(format("[- Cartas]", "italic"), "- *[Cartas]*")
+  assert.equal(format("[1. Cartas]", "bold"), "1. **[Cartas]**")
+  assert.equal(format("a\n[- 60 cartas]", "bold"), "a\n- **[60 cartas]**")
+  assert.equal(format("[- **Cartas**]", "bold"), "- [Cartas]")
+  assert.equal(format("[## Título]", "bold"), "## **[Título]**")
+  const list = applyMarkdownFormat("Cartas", 0, 6, "bulletList", "texto")
+  const bold = applyMarkdownFormat(list.value, list.selectionStart, list.selectionEnd, "bold", "texto")
+  assert.equal(bold.value, "- **Cartas**")
+})
+
+test("D10: bold and italic toggle off over several lines", () => {
+  assert.equal(format("[- **uno**\n- **dos**]", "bold"), "[- uno\n- dos]")
+  assert.equal(format("[*uno*\n*dos*]", "italic"), "[uno\ndos]")
+  assert.equal(format("[**uno**\ndos]", "bold"), "[**uno**\n**dos**]")
+})

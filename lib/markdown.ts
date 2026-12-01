@@ -56,6 +56,8 @@ export interface MarkdownSelection {
 }
 
 const LIST_MARKER = /^(\s*(?:[-*+]|\d{1,9}[.)])\s+)/
+// Prefijos de línea que los marcadores de negrita y cursiva no pueden envolver
+const LINE_PREFIX = /^\s*(?:>\s?|#{1,6}\s+|[-*+]\s+|\d{1,9}[.)]\s+)/
 const BULLET = /^\s*[-*+]\s+/
 const ORDERED = /^\s*\d{1,9}[.)]\s+/
 
@@ -67,16 +69,24 @@ const hasMark = (stars: number, size: number) => (size === 2 ? stars >= 2 : star
 
 function wrapInline(value: string, start: number, end: number, size: number, placeholder: string): MarkdownSelection {
   const marker = "*".repeat(size)
-  const selected = value.slice(start, end)
+  let selected = value.slice(start, end)
 
   if (selected.includes("\n")) {
-    // La negrita y la cursiva no cruzan líneas: se aplica a cada una, después del marcador de lista
-    const replaced = selected
-      .split("\n")
-      .map((line) => {
-        const prefix = line.match(LIST_MARKER)?.[1] ?? ""
-        const content = line.slice(prefix.length).trim()
-        return content ? `${prefix}${marker}${content}${marker}` : line
+    // La negrita y la cursiva no cruzan líneas: se aplica a cada una, después de su prefijo
+    const lines = selected.split("\n").map((line) => {
+      const prefix = line.match(LINE_PREFIX)?.[0] ?? ""
+      return { line, prefix, content: line.slice(prefix.length).trim() }
+    })
+    const isMarked = (content: string) =>
+      content.length > size * 2 && hasMark(Math.min(countStars(content, false), countStars(content, true)), size)
+    const filled = lines.filter(({ content }) => content)
+    const remove = filled.length > 0 && filled.every(({ content }) => isMarked(content))
+
+    const replaced = lines
+      .map(({ line, prefix, content }) => {
+        if (!content) return line
+        if (remove) return prefix + content.slice(size, -size)
+        return isMarked(content) ? prefix + content : `${prefix}${marker}${content}${marker}`
       })
       .join("\n")
     return {
@@ -84,6 +94,15 @@ function wrapInline(value: string, start: number, end: number, size: number, pla
       selectionStart: start,
       selectionEnd: start + replaced.length,
     }
+  }
+
+  // Con una sola línea también: la lista deja seleccionado su marcador
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1
+  const prefixEnd = lineStart + (value.slice(lineStart).split("\n")[0].match(LINE_PREFIX)?.[0].length ?? 0)
+  if (start < prefixEnd) {
+    start = prefixEnd
+    end = Math.max(end, prefixEnd)
+    selected = value.slice(start, end)
   }
 
   // Los espacios quedan fuera de los marcadores: "** texto **" no es negrita
