@@ -10,6 +10,7 @@ import { ProductSortOption } from "@/lib/products-query"
 import { storefrontMessages } from "@/lib/storefront-messages"
 import { useCart } from "@/context/cart-context"
 import { formatPrice } from "@/lib/utils"
+import { stripMarkdown } from "@/lib/markdown"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
 
@@ -302,7 +303,7 @@ export function CatalogPageClient() {
                         {product.name}
                       </h3>
                       <p className="text-true-gray text-xs font-sans mt-2 line-clamp-2 leading-relaxed">
-                        {product.description}
+                        {stripMarkdown(product.description)}
                       </p>
                     </div>
 
@@ -397,7 +398,7 @@ export function CatalogPageClient() {
                     {formatPrice(modalProduct.price)}
                   </span>
                 </div>
-                <p className="text-true-gray text-sm mb-4 leading-relaxed">{modalProduct.description}</p>
+                <p className="text-true-gray text-sm mb-4 leading-relaxed">{stripMarkdown(modalProduct.description)}</p>
                 <div className="flex gap-2">
                   {modalProduct.tutorial_url && (
                     <button
@@ -438,7 +439,7 @@ export function CatalogPageClient() {
                     {formatPrice(modalProduct.price)}
                   </span>
                 </div>
-                <p className="text-true-gray text-sm mb-4 leading-relaxed">{modalProduct.description}</p>
+                <p className="text-true-gray text-sm mb-4 leading-relaxed">{stripMarkdown(modalProduct.description)}</p>
                 <Link
                   href={`/productos/${modalProduct.slug}`}
                   className="inline-flex items-center gap-2 bg-true-blue text-white px-5 py-2.5 rounded-full hover:bg-true-blue/95 transition-colors text-xs font-bold"

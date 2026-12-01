@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState, useTransition } from "react"
-import { Input } from "@/components/ui/input"
+import { NumberInput } from "@/components/admin/number-input"
 import { runQuickUpdate } from "@/components/admin/run-quick-update"
 import { adminMessages } from "@/lib/admin/messages"
 import { parseStockDraft } from "@/lib/admin/list-rules"
@@ -49,8 +49,7 @@ export function StockCell({ productId, stock, label }: StockCellProps) {
 
   return (
     <div className="flex flex-col gap-1">
-      <Input
-        type="number"
+      <NumberInput
         min={0}
         step={1}
         className="w-24 bg-white"
@@ -73,8 +72,6 @@ export function StockCell({ productId, stock, label }: StockCellProps) {
             setInvalid(false)
           }
         }}
-        // La rueda del mouse no debe cambiar el valor: sin foco, solo hace scroll
-        onWheel={(event) => event.currentTarget.blur()}
       />
       {invalid && (
         <p id={errorId} role="alert" className="max-w-40 whitespace-normal text-xs font-semibold text-red-600">

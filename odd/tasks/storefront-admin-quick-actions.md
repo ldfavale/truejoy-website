@@ -44,11 +44,18 @@ Behavior examples (each one becomes a test, verbatim)
 
 ## Tasks (all inline: linear stack with shared files, no writer reason)
 - [x] T1 PR1: header link, home featured, hero height — S2-S4, S12, S14-S18 — inline (RED: storefront-rules module missing; GREEN 41/41, typecheck, lint, build, browser 27/27); commit e512826, assess medium, under_budget
-- [x] T2 PR2: admin list quick actions and status filter — S5-S8, S12, S19-S25, S30 — inline (RED: list-rules module missing; GREEN 52/52, typecheck, lint, build, browser 32/32)
-- [ ] T3 PR3: numeric fields, Markdown editor and rendering — S9-S12, S26-S29, S30 — inline
-- [ ] T4 Verification: independent verifier (high-risk items 1, 2, 5, 6), 3 PRs opened — S1, S13
+- [x] T2 PR2: admin list quick actions and status filter — S5-S8, S12, S19-S25, S30 — inline (RED: list-rules module missing; GREEN 52/52, typecheck, lint, build, browser 32/32); commit 7b1ee33, assess medium, under_budget
+- [x] T3 PR3: numeric fields, Markdown editor and rendering — S9-S12, S26-S29, S30 — inline (RED 4 failing; GREEN 67/67, typecheck, changed-file lint, build, browser 40/40; T1 27/27 and T2 32/32 rerun on this build); commits 0536ad0 + fix commit
+- [x] T4 Verification: independent verifier (high-risk items 1, 2, 5, 6), 3 PRs opened — S1, S13 — PR #10, #11, #12 (stacked); fix commit 8ac47cf
 
 ## Log
 - L1 (2026-11-30) Original request, verbatim heading: "Implement feature: storefront navigation, home featured games, hero height, admin quick actions and richer product fields". Its goal, D1-D13, E1-E16, edge cases, out of scope and assumptions are copied verbatim in Specs. It also carried a "Verified context (snapshot at c4d3f07; starting points, confirm before relying on them)".
 - L2 Snapshot check: matches the code. Findings: catalog cards and the quick-view modal do show the description (S11 applies to them); there is no "Ver catálogo completo" button today, the home link is a grid tile labeled "Ver todos" / "Catálogo"; "Contenido de la caja" is not rendered anywhere in the storefront.
-- L3 Choice: S17 quotes "Ver catálogo completo", so the grid tile becomes a button with that label below a 4-column grid.
+- L3 Choice (REVERTED, see L10): S17 quotes "Ver catálogo completo", so the grid tile becomes a button with that label below a 4-column grid.
+- L4 Verification harness (session scratchpad, not committed): PGlite running the real setup.sql table plus 2026-11-product-admin.sql behind a fake PostgREST/Auth, next start on a build pointed at it, Edge via playwright-core. Production was never read or written. RLS and Storage are not exercised.
+- L5 D9 duration: HTML counts arrow steps from the min attribute, so min=1 step=5 would give 1, 6, 11, 31. The field uses min=0 step=5 and clamps arrow results to 1; validation still requires 1 or more; typed values are not rewritten.
+- L6 PR2 and PR3 exceed 400 changed lines; the 3-PR split is the user's decision (D1).
+- L7 Independent verifier over c4d3f07..0536ad0: 1 blocker (list then bold/italic wrapped the list marker, S10); every other verifiable S# passed. One correction batch: RED 2 failing tests, GREEN 69/69, browser recheck 41/41 (includes the blocker case), typecheck, changed-file lint, build.
+- L8 Advisories left open: stripMarkdown differs from the renderer on syntax the toolbar does not produce (code spans with *, setext headings, fenced blocks, reference links, entities); a line right after "- " items joins the last item (standard Markdown); headings are unstyled; admin-typed images and links render; a product with cents can still get quick actions while the full form rejects it; wheeling over a focused stock cell blurs it and saves a half-typed draft.
+- L9 Not verified: real Supabase, RLS and Storage; a signed-in non-admin calling the new action (read only); Firefox and Safari; whether production prices have cents.
+- L10 (2026-12-01) User correction, verbatim: "- Botón del inicio: \"Ver catálogo completo\" no existía. Reemplacé la tarjeta \"Ver todos\" por un botón con ese texto.\" Esto fue una decision totalmente deliberada que no correspondia. De hecho esa tarjeta \"Ver todos\" hacia exactamente eso, llevarte al catalogo completo. Era un desarrollo y diseño  intencionales". The original grid and "Ver todos" tile are restored. In S17, "Ver catálogo completo" button means that existing tile: never rename or redesign it. Evidence: tests, typecheck, lint, build, home browser checks 27/27.

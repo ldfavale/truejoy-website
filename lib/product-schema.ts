@@ -7,18 +7,17 @@ const errors = adminMessages.errors
 
 export const AGE_RANGES = ["2 - 5", "6 - 12", "12 - 120"] as const
 export const MAX_NAME_LENGTH = 120
-const MAX_PRICE = 99999999.99 // numeric(10, 2)
+const MAX_PRICE = 99999999 // numeric(10, 2)
 const MAX_INT = 2147483647
 
 const optionalText = z
   .string()
   .transform((value) => value.trim() || null)
 
+// Los precios son pesos enteros, sin centésimos
 function toPrice(raw: string): number | null {
-  const normalized = raw.trim().replace(",", ".")
-  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
-  const value = Number(normalized)
-  return value > 0 && value <= MAX_PRICE ? value : null
+  const value = toInteger(raw, 1)
+  return value !== null && value <= MAX_PRICE ? value : null
 }
 
 function toInteger(raw: string, min: number): number | null {

@@ -58,6 +58,9 @@ A token that was already issued keeps the role until it expires (one hour by def
 ## Using the panel
 
 - Open **Panel admin** from the user menu, or go to `/admin/productos`.
+- **Descripción** and **Contenido de la caja** accept Markdown: use the toolbar (bold, italic, bulleted and numbered lists) and check **Vista previa**. HTML is shown as plain text. The catalog cards and search engines get the description without formatting. **Contenido de la caja** is not shown in the store yet.
+- Prices are whole pesos: decimals and commas are rejected. A product saved earlier with cents has to be corrected before it can be saved from the form.
+- In **Duración**, the arrows move in steps of 5 minutes; any whole number from 1 can be typed. The mouse wheel does not change numeric fields.
 - From the list you can publish or archive (**Publicado**), feature (**Destacado**) and edit the stock without opening the product. Changes save immediately; if one fails, the control goes back to its previous value. Stock saves on Enter or when you leave the field; Escape discards it. Price is edited only in the full form.
 - A product without photos cannot be published.
 - The status filter (**Todos / Publicados / Archivados / Destacados**) is part of the URL and combines with the search. **Destacados** includes archived products that are marked as featured.

@@ -47,11 +47,17 @@ test("D12: name is required with at most 120 characters", () => {
   assert.deepEqual(errorsFor({ name: "a".repeat(120) }), {})
 })
 
-test("D12: price must be greater than zero with at most two decimals", () => {
-  for (const price of ["", "0", "-1", "abc", "1.001", "100000000"]) {
+test("D9: price is a whole number of pesos greater than zero", () => {
+  for (const price of ["", "0", "-1", "abc", "890.5", "890,50", "890.00", "1e3", "100000000"]) {
     assert.ok(errorsFor({ price }).price, price)
   }
-  assert.deepEqual(errorsFor({ price: "890,50" }), {})
+  assert.deepEqual(errorsFor({ price: "1" }), {})
+})
+
+test("D9: compare_at_price rejects decimals and commas", () => {
+  for (const compareAtPrice of ["990.5", "990,5"]) {
+    assert.ok(errorsFor({ compareAtPrice }).compareAtPrice, compareAtPrice)
+  }
 })
 
 test("D12: compare_at_price is empty or greater than price", () => {
@@ -98,4 +104,10 @@ test("D9: slug format is validated and a UUID is not a slug", () => {
 test("malformed payloads are rejected instead of throwing", () => {
   assert.equal(parseProductInput(null).success, false)
   assert.equal(parseProductInput({ ...base, price: 890 }).success, false)
+})
+
+test("D9: duration accepts any whole number of minutes from 1, not only multiples of 5", () => {
+  assert.deepEqual(errorsFor({ durationMinutes: "1" }), {})
+  assert.deepEqual(errorsFor({ durationMinutes: "32" }), {})
+  assert.ok(errorsFor({ durationMinutes: "0" }).durationMinutes)
 })

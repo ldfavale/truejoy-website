@@ -3,9 +3,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Play, ShieldCheck, Truck, Check, Sparkles } from "lucide-react"
+import { Markdown } from "@/components/markdown"
 import { Navbar } from "@/components/navbar"
 import { ProductGallery } from "@/components/product-gallery"
 import { Footer } from "@/components/footer"
+import { metaDescription } from "@/lib/markdown"
 import { getPublicProductBySlug } from "@/lib/products-query"
 import { storefrontMessages } from "@/lib/storefront-messages"
 import { formatPrice } from "@/lib/utils"
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) return {}
 
   const url = `/productos/${product.slug}`
-  const description = product.description?.slice(0, 160)
+  const description = metaDescription(product.description)
   return {
     title: `${product.name} - True Joy`,
     description,
@@ -135,9 +137,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
                 <div className="border-t border-true-neutral my-6"></div>
 
-                <p className="text-true-gray text-base md:text-lg leading-relaxed mb-8">
-                  {product.description}
-                </p>
+                {product.description && (
+                  <Markdown className="text-true-gray text-base md:text-lg leading-relaxed mb-8">
+                    {product.description}
+                  </Markdown>
+                )}
 
                 {/* Benefits */}
                 <div className="flex flex-col gap-3 mb-8">
