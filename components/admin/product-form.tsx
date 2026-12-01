@@ -4,14 +4,16 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { saveProduct } from "@/app/admin/productos/actions"
+import { MarkdownEditor } from "@/components/admin/markdown-editor"
+import { NumberInput } from "@/components/admin/number-input"
 import { PhotoManager, type PhotoDraft } from "@/components/admin/photo-manager"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Textarea } from "@/components/ui/textarea"
 import { adminMessages } from "@/lib/admin/messages"
+import { clampSteppedValue } from "@/lib/admin/number-input-rules"
 import { slugify } from "@/lib/product-rules"
 import {
   AGE_RANGES,
@@ -23,6 +25,26 @@ import {
 import type { ProductWithMedia } from "@/lib/types"
 
 const messages = adminMessages.form
+// Un input numérico entrega "" si no puede leer lo escrito: sin este chequeo, un campo
+// opcional se guardaría vacío sin avisar
+const NUMBER_FIELD_ERRORS = {
+  price: adminMessages.errors.price,
+  compareAtPrice: adminMessages.errors.compareAtPrice,
+  stock: adminMessages.errors.stock,
+  playersMin: adminMessages.errors.playersMin,
+  playersMax: adminMessages.errors.playersMin,
+  durationMinutes: adminMessages.errors.duration,
+} as const
+
+function unreadableNumberErrors(form: HTMLFormElement): ProductErrors | null {
+  const result: ProductErrors = {}
+  for (const [name, message] of Object.entries(NUMBER_FIELD_ERRORS)) {
+    const input = form.querySelector<HTMLInputElement>(`#product-${name}`)
+    if (input?.validity.badInput) result[name as keyof typeof NUMBER_FIELD_ERRORS] = message
+  }
+  return Object.keys(result).length > 0 ? result : null
+}
+
 // Radix Select no admite valores vacíos
 const NONE = "__none__"
 const NEW_CATEGORY = "__new__"
@@ -117,6 +139,15 @@ export function ProductForm({ product, categories }: ProductFormProps) {
     "aria-describedby": errors[name] ? `product-${name}-error` : undefined,
   })
 
+  const markdownProps = (name: "description" | "contents") => ({
+    id: `product-${name}`,
+    label: messages[name],
+    value: values[name],
+    onChange: (value: string) => set(name, value),
+    "aria-invalid": Boolean(errors[name]),
+    "aria-describedby": errors[name] ? `product-${name}-error` : undefined,
+  })
+
   const showFailure = (fieldErrors: ProductErrors | undefined, message: string | undefined) => {
     setErrors(fieldErrors ?? {})
     setFormError(message ?? messages.fixErrors)
@@ -125,6 +156,9 @@ export function ProductForm({ product, categories }: ProductFormProps) {
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     if (inFlight.current || uploading) return
+
+    const unreadable = unreadableNumberErrors(event.currentTarget as HTMLFormElement)
+    if (unreadable) return showFailure(unreadable, undefined)
 
     const input: ProductFormInput = { ...values, id: productId, media: photos }
     const parsed = parseProductInput(input)
@@ -194,17 +228,17 @@ export function ProductForm({ product, categories }: ProductFormProps) {
           </Field>
           <div className="md:col-span-2">
             <Field name="description" label={messages.description} error={errors.description}>
-              <Textarea {...inputProps("description")} rows={5} />
+              <MarkdownEditor {...markdownProps("description")} rows={5} />
             </Field>
           </div>
           <Field name="price" label={messages.price} error={errors.price}>
-            <Input {...inputProps("price")} inputMode="decimal" />
+            <NumberInput {...inputProps("price")} min={1} step={1} />
           </Field>
           <Field name="compareAtPrice" label={messages.compareAtPrice} error={errors.compareAtPrice}>
-            <Input {...inputProps("compareAtPrice")} inputMode="decimal" />
+            <NumberInput {...inputProps("compareAtPrice")} min={1} step={1} />
           </Field>
           <Field name="stock" label={messages.stock} error={errors.stock}>
-            <Input {...inputProps("stock")} inputMode="numeric" />
+            <NumberInput {...inputProps("stock")} min={0} step={1} />
           </Field>
           <Field name="sku" label={messages.sku} error={errors.sku}>
             <Input {...inputProps("sku")} />
@@ -264,20 +298,30 @@ export function ProductForm({ product, categories }: ProductFormProps) {
           </Field>
 
           <Field name="playersMin" label={messages.playersMin} error={errors.playersMin}>
-            <Input {...inputProps("playersMin")} inputMode="numeric" />
+            <NumberInput {...inputProps("playersMin")} min={1} step={1} />
           </Field>
           <Field name="playersMax" label={messages.playersMax} error={errors.playersMax}>
-            <Input {...inputProps("playersMax")} inputMode="numeric" />
+            <NumberInput {...inputProps("playersMax")} min={1} step={1} />
           </Field>
           <Field name="durationMinutes" label={messages.duration} error={errors.durationMinutes}>
-            <Input {...inputProps("durationMinutes")} inputMode="numeric" />
+            <NumberInput
+              {...inputProps("durationMinutes")}
+              // min 0 para que las flechas vayan de 5 en 5; el mínimo real es 1
+              min={0}
+              step={5}
+              onChange={(event) => {
+                // Las flechas emiten un evento sin inputType; al escribir sí lo trae
+                const fromStepper = !("inputType" in event.nativeEvent)
+                set("durationMinutes", clampSteppedValue(event.target.value, 1, fromStepper))
+              }}
+            />
           </Field>
           <Field name="tutorialUrl" label={messages.tutorialUrl} error={errors.tutorialUrl}>
             <Input {...inputProps("tutorialUrl")} type="url" placeholder="https://youtu.be/…" />
           </Field>
           <div className="md:col-span-2">
             <Field name="contents" label={messages.contents} error={errors.contents}>
-              <Textarea {...inputProps("contents")} rows={3} />
+              <MarkdownEditor {...markdownProps("contents")} rows={3} />
             </Field>
           </div>
         </div>
