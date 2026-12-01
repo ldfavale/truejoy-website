@@ -1,9 +1,9 @@
 "use client"
 
 import { useRef, useState, useTransition } from "react"
+import { useTranslations } from "next-intl"
 import { NumberInput } from "@/components/admin/number-input"
 import { runQuickUpdate } from "@/components/admin/run-quick-update"
-import { adminMessages } from "@/lib/admin/messages"
 import { parseStockDraft } from "@/lib/admin/list-rules"
 
 interface StockCellProps {
@@ -13,6 +13,7 @@ interface StockCellProps {
 }
 
 export function StockCell({ productId, stock, label }: StockCellProps) {
+  const t = useTranslations("admin.errors")
   const [saved, setSaved] = useState(stock)
   const [draft, setDraft] = useState(String(stock))
   const [invalid, setInvalid] = useState(false)
@@ -38,7 +39,7 @@ export function StockCell({ productId, stock, label }: StockCellProps) {
 
     inFlight.current = true
     startTransition(async () => {
-      const ok = await runQuickUpdate(productId, { field: "stock", value: result.stock })
+      const ok = await runQuickUpdate(productId, { field: "stock", value: result.stock }, t("quickSaveFailed"))
       inFlight.current = false
       if (ok) setSaved(result.stock)
       setDraft(String(ok ? result.stock : saved))
@@ -75,7 +76,7 @@ export function StockCell({ productId, stock, label }: StockCellProps) {
       />
       {invalid && (
         <p id={errorId} role="alert" className="max-w-40 whitespace-normal text-xs font-semibold text-red-600">
-          {adminMessages.errors.stock}
+          {t("stock")}
         </p>
       )}
     </div>

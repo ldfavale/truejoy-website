@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { parseProductInput, type ProductFormInput } from "../lib/product-schema.ts"
+import { t } from "./translate.ts"
 
 const base: ProductFormInput = {
   id: "3f2b8c1e-9a4d-4c7b-8e21-5d6f7a8b9c0d",
@@ -82,7 +83,8 @@ test("E9: tutorial link is normalized or rejected with the exact message", () =>
   const ok = parseProductInput({ ...base, tutorialUrl: "https://youtu.be/ABC123" })
   assert.ok(ok.success)
   assert.equal(ok.data.product.tutorial_url, "https://www.youtube.com/embed/ABC123")
-  assert.equal(errorsFor({ tutorialUrl: "https://vimeo.com/1" }).tutorialUrl, "Pegá un link de YouTube válido")
+  assert.equal(errorsFor({ tutorialUrl: "https://vimeo.com/1" }).tutorialUrl, "admin.errors.youtube")
+  assert.equal(t("admin.errors.youtube"), "Pegá un link de YouTube válido")
 })
 
 test("D10: publishing needs a photo and archived products may have none", () => {
@@ -92,7 +94,7 @@ test("D10: publishing needs a photo and archived products may have none", () => 
 
 test("E7: nine photos are rejected", () => {
   const media = Array.from({ length: 9 }, (_, i) => ({ url: `/images/${i}.jpg`, alt: "" }))
-  assert.equal(errorsFor({ media }).media, "Máximo 8 fotos por producto")
+  assert.equal(errorsFor({ media }).media, "admin.errors.photoLimit")
 })
 
 test("D9: slug format is validated and a UUID is not a slug", () => {

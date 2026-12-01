@@ -4,12 +4,12 @@ import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useSearchParams, useRouter } from "next/navigation"
+import { useFormatter, useTranslations } from "next-intl"
 import { Search, Eye, Play, X, SlidersHorizontal, ArrowUpDown, HelpCircle, ShoppingCart } from "lucide-react"
 import { Product } from "@/lib/types"
 import { ProductSortOption } from "@/lib/products-query"
-import { storefrontMessages } from "@/lib/storefront-messages"
 import { useCart } from "@/context/cart-context"
-import { formatPrice } from "@/lib/utils"
+import { formatPrice } from "@/lib/i18n/config"
 import { stripMarkdown } from "@/lib/markdown"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
@@ -55,6 +55,8 @@ const EMPTY_RESULT: CatalogResult = {
 }
 
 export function CatalogPageClient() {
+  const t = useTranslations("storefront.catalog")
+  const format = useFormatter()
   const router = useRouter()
   const searchParams = useSearchParams()
   const categoryParam = searchParams.get("category")
@@ -134,10 +136,10 @@ export function CatalogPageClient() {
   const [modalType, setModalType] = useState<"image" | "video" | null>(null)
 
   const ageFilters = [
-    { label: "Todas las edades", value: "Todos" },
-    { label: "2 - 5 años", value: "2 - 5" },
-    { label: "6 - 12 años", value: "6 - 12" },
-    { label: "12 - 120 años", value: "12 - 120" },
+    { label: t("allAges"), value: "Todos" },
+    { label: t("ageOption", { range: "2 - 5" }), value: "2 - 5" },
+    { label: t("ageOption", { range: "6 - 12" }), value: "6 - 12" },
+    { label: t("ageOption", { range: "12 - 120" }), value: "12 - 120" },
   ]
 
   // Flag para activar/desactivar videos en tarjetas de catálogo mientras se preparan los tutoriales oficiales
@@ -160,7 +162,7 @@ export function CatalogPageClient() {
           <div className="relative w-full md:max-w-md">
             <input
               type="text"
-              placeholder="Buscar juegos por nombre o descripción..."
+              placeholder={t("searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-true-beige-light border-0 border-true-beige focus:border-1 focus:border-true-orange text-true-navy rounded-full py-3 px-6 pr-12 focus:outline-none transition-colors"
@@ -171,18 +173,18 @@ export function CatalogPageClient() {
           <div className="flex items-center gap-3 w-full md:w-auto">
             <span className="text-true-gray text-sm flex-shrink-0 flex items-center gap-1.5 font-semibold">
               <ArrowUpDown className="w-4 h-4 text-true-orange" />
-              Ordenar por:
+              {t("sortBy")}
             </span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as ProductSortOption)}
               className="bg-true-beige-light border border-true-beige text-true-navy py-2.5 px-4 rounded-xl focus:outline-none focus:ring-1 focus:ring-true-orange w-full md:w-48 text-sm font-semibold cursor-pointer"
             >
-              <option value="relevance">{storefrontMessages.sortRelevance}</option>
-              <option value="name-asc">Nombre (A-Z)</option>
-              <option value="price-asc">Menor precio</option>
-              <option value="price-desc">Mayor precio</option>
-              <option value="newest">Más nuevos</option>
+              <option value="relevance">{t("sortRelevance")}</option>
+              <option value="name-asc">{t("sortNameAsc")}</option>
+              <option value="price-asc">{t("sortPriceAsc")}</option>
+              <option value="price-desc">{t("sortPriceDesc")}</option>
+              <option value="newest">{t("sortNewest")}</option>
             </select>
           </div>
         </div>
@@ -191,7 +193,7 @@ export function CatalogPageClient() {
           <div className="flex flex-wrap gap-2 items-center">
             <span className="text-true-navy font-bold text-sm mr-2 flex items-center gap-1">
               <SlidersHorizontal className="w-4 h-4 text-true-orange" />
-              Categoría:
+              {t("category")}
             </span>
             {categories.map((cat) => (
               <button
@@ -203,7 +205,7 @@ export function CatalogPageClient() {
                     : "bg-true-beige-light text-true-navy hover:bg-true-beige/35"
                 }`}
               >
-                {cat}
+                {cat === "Todos" ? t("allCategories") : cat}
               </button>
             ))}
           </div>
@@ -211,7 +213,7 @@ export function CatalogPageClient() {
           <div className="flex flex-wrap gap-2 items-center">
             <span className="text-true-navy font-bold text-sm mr-2 flex items-center gap-1">
               <HelpCircle className="w-4 h-4 text-true-orange-medium" />
-              Rango de edad:
+              {t("ageRange")}
             </span>
             {ageFilters.map((age) => (
               <button
@@ -233,8 +235,11 @@ export function CatalogPageClient() {
       <div ref={gridRef}>
         {!isLoading && totalCount > 0 && (
           <p className="text-sm text-true-gray mb-6 font-semibold">
-            Mostrando {(currentPage - 1) * PAGE_SIZE + 1}–
-            {Math.min(currentPage * PAGE_SIZE, totalCount)} de {totalCount} juegos
+            {t("showing", {
+              from: (currentPage - 1) * PAGE_SIZE + 1,
+              to: Math.min(currentPage * PAGE_SIZE, totalCount),
+              total: totalCount,
+            })}
           </p>
         )}
 
@@ -243,16 +248,16 @@ export function CatalogPageClient() {
         ) : showEmptyState ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-true-beige-border/50 max-w-md mx-auto">
             <p className="text-true-navy font-manjari font-bold text-2xl mb-2">
-              No se encontraron juegos
+              {t("noResults")}
             </p>
             <p className="text-true-gray text-sm mb-6">
-              Intenta cambiar los filtros de categoría, edad o escribe otro término de búsqueda.
+              {t("noResultsHint")}
             </p>
             <button
               onClick={resetFilters}
               className="bg-true-orange hover:bg-true-orange-hover text-white px-6 py-2.5 rounded-full font-bold text-sm transition-colors cursor-pointer"
             >
-              Limpiar filtros
+              {t("clearFilters")}
             </button>
           </div>
         ) : (
@@ -281,7 +286,7 @@ export function CatalogPageClient() {
                           setModalType("video")
                         }}
                         className="absolute bottom-2 right-2 w-10 h-10 bg-true-orange rounded-full flex items-center justify-center shadow-lg hover:bg-true-orange-hover transition-colors opacity-0 group-hover:opacity-100"
-                        aria-label={`Ver video de ${product.name}`}
+                        aria-label={t("watchVideoOf", { productName: product.name })}
                       >
                         <Play className="w-5 h-5 text-white fill-white ml-0.5" />
                       </button>
@@ -289,7 +294,7 @@ export function CatalogPageClient() {
 
                     {product.age_range && (
                       <span className="absolute top-3 left-3 bg-true-orange text-white text-[10px] font-[1000] tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
-                        {product.age_range} años
+                        {t("ageBadge", { range: product.age_range })}
                       </span>
                     )}
                   </div>
@@ -297,7 +302,7 @@ export function CatalogPageClient() {
                   <div className="p-5 flex flex-col justify-between flex-1 gap-4">
                     <div>
                       <span className="text-[10px] text-true-gray tracking-wider uppercase font-[1000]">
-                        {product.category || "Juego de Mesa"}
+                        {product.category || t("defaultCategory")}
                       </span>
                       <h3 className="text-lg font-manjari font-bold text-true-navy mt-1 group-hover:text-true-orange transition-colors">
                         {product.name}
@@ -310,15 +315,15 @@ export function CatalogPageClient() {
                     <div>
                       <div className="flex justify-between items-center mb-3">
                         <span className="text-base font-sans font-[1000] text-true-orange-medium">
-                          {formatPrice(product.price)}
+                          {formatPrice(format, product.price)}
                         </span>
                         {product.stock > 0 ? (
                           <span className="text-[10px] text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-200 font-bold">
-                            Stock ({product.stock})
+                            {t("stock", { stock: String(product.stock) })}
                           </span>
                         ) : (
                           <span className="text-[10px] text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-200 font-bold">
-                            Agotado
+                            {t("outOfStock")}
                           </span>
                         )}
                       </div>
@@ -329,7 +334,7 @@ export function CatalogPageClient() {
                           onClick={(e) => e.stopPropagation()}
                           className="flex-1 text-center bg-true-beige-light hover:bg-true-beige/35 text-true-navy text-xs font-bold py-2.5 rounded-xl border border-true-beige-border transition-colors"
                         >
-                          Detalles
+                          {t("details")}
                         </Link>
                         <button
                           disabled={product.stock === 0}
@@ -338,10 +343,10 @@ export function CatalogPageClient() {
                             addItem(product)
                           }}
                           className="flex-1 flex items-center justify-center gap-1.5 bg-true-orange hover:bg-true-orange-hover disabled:bg-true-light-gray disabled:cursor-not-allowed text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
-                          aria-label={`Añadir ${product.name} al carrito`}
+                          aria-label={t("addToCartLabel", { productName: product.name })}
                         >
                           <ShoppingCart className="w-3.5 h-3.5" />
-                          Añadir
+                          {t("add")}
                         </button>
                       </div>
                     </div>
@@ -377,7 +382,7 @@ export function CatalogPageClient() {
                 setModalType(null)
               }}
               className="absolute top-4 right-4 z-10 w-10 h-10 bg-true-orange rounded-full flex items-center justify-center text-white hover:bg-true-orange-hover transition-colors"
-              aria-label="Cerrar vista previa"
+              aria-label={t("closePreview")}
             >
               <X className="w-6 h-6" />
             </button>
@@ -395,7 +400,7 @@ export function CatalogPageClient() {
                 <div className="flex justify-between items-start gap-4 mb-2">
                   <h3 className="text-2xl font-bold text-true-navy">{modalProduct.name}</h3>
                   <span className="text-xl font-bold text-true-orange-medium">
-                    {formatPrice(modalProduct.price)}
+                    {formatPrice(format, modalProduct.price)}
                   </span>
                 </div>
                 <p className="text-true-gray text-sm mb-4 leading-relaxed">{stripMarkdown(modalProduct.description)}</p>
@@ -406,7 +411,7 @@ export function CatalogPageClient() {
                       className="flex items-center gap-2 bg-true-orange text-white px-5 py-2.5 rounded-full hover:bg-true-orange-hover transition-colors text-xs font-bold"
                     >
                       <Play className="w-4 h-4 fill-white" />
-                      Ver video
+                      {t("watchVideo")}
                     </button>
                   )}
                   <Link
@@ -418,7 +423,7 @@ export function CatalogPageClient() {
                     }}
                   >
                     <Eye className="w-4 h-4" />
-                    Ficha completa
+                    {t("fullDetails")}
                   </Link>
                 </div>
               </div>
@@ -427,7 +432,7 @@ export function CatalogPageClient() {
                 <div className="aspect-video w-full mb-4 rounded-xl overflow-hidden">
                   <iframe
                     src={modalProduct.tutorial_url || ""}
-                    title={`Video tutorial de ${modalProduct.name}`}
+                    title={t("videoTitle", { productName: modalProduct.name })}
                     className="w-full h-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -436,7 +441,7 @@ export function CatalogPageClient() {
                 <div className="flex justify-between items-start gap-4 mb-2">
                   <h3 className="text-2xl font-bold text-true-navy">{modalProduct.name}</h3>
                   <span className="text-xl font-bold text-true-orange-medium">
-                    {formatPrice(modalProduct.price)}
+                    {formatPrice(format, modalProduct.price)}
                   </span>
                 </div>
                 <p className="text-true-gray text-sm mb-4 leading-relaxed">{stripMarkdown(modalProduct.description)}</p>
@@ -449,7 +454,7 @@ export function CatalogPageClient() {
                   }}
                 >
                   <Eye className="w-4 h-4" />
-                  Ficha completa
+                  {t("fullDetails")}
                 </Link>
               </div>
             )}

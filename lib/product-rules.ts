@@ -1,5 +1,5 @@
 // Reglas puras de productos: sin dependencias de Next ni de Supabase, para poder testearlas.
-import { adminMessages } from "./admin/messages.ts"
+import { adminError, type AdminErrorKey } from "./i18n/keys.ts"
 
 export const PRODUCT_IMAGES_BUCKET = "product-images"
 export const MAX_PHOTOS = 8
@@ -31,10 +31,10 @@ export function slugify(name: string): string {
 export function validatePhotoFile(
   file: { type: string; size: number },
   currentCount: number,
-): string | null {
-  if (currentCount >= MAX_PHOTOS) return adminMessages.errors.photoLimit
-  if (!(file.type in PHOTO_EXTENSIONS)) return adminMessages.errors.photoFormat
-  if (file.size > MAX_PHOTO_BYTES) return adminMessages.errors.photoTooLarge
+): AdminErrorKey | null {
+  if (currentCount >= MAX_PHOTOS) return adminError("photoLimit")
+  if (!(file.type in PHOTO_EXTENSIONS)) return adminError("photoFormat")
+  if (file.size > MAX_PHOTO_BYTES) return adminError("photoTooLarge")
   return null
 }
 
@@ -109,11 +109,7 @@ export function getAdminRedirect(
   return isAdmin(user) ? null : "/"
 }
 
-export function photoAlt(
-  productName: string,
-  index: number,
-  total: number,
-  alt: string | null | undefined,
-): string {
-  return alt?.trim() || `${productName} - foto ${index + 1} de ${total}`
+/** Texto alternativo cargado por el admin, o null: la interfaz muestra entonces "<nombre> - foto N de M". */
+export function customPhotoAlt(alt: string | null | undefined): string | null {
+  return alt?.trim() || null
 }

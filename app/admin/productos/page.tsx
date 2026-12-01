@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getFormatter, getTranslations } from "next-intl/server"
 import { Plus } from "lucide-react"
 import { AdminSearch } from "@/components/admin/admin-search"
 import { NameCell } from "@/components/admin/name-cell"
@@ -7,12 +8,10 @@ import { StockCell } from "@/components/admin/stock-cell"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ADMIN_STATUSES, adminListHref, canTogglePublished, parseAdminStatus } from "@/lib/admin/list-rules"
-import { adminMessages } from "@/lib/admin/messages"
 import { requireAdmin } from "@/lib/admin/require-admin"
 import { queryAdminProducts } from "@/lib/products-query"
-import { cn, formatPrice } from "@/lib/utils"
-
-const messages = adminMessages.list
+import { formatPrice } from "@/lib/i18n/config"
+import { cn } from "@/lib/utils"
 
 interface AdminProductsPageProps {
   searchParams: Promise<{ q?: string | string[]; estado?: string | string[] }>
@@ -20,6 +19,9 @@ interface AdminProductsPageProps {
 
 export default async function AdminProductsPage({ searchParams }: AdminProductsPageProps) {
   await requireAdmin()
+  const t = await getTranslations("admin.list")
+  const tErrors = await getTranslations("admin.errors")
+  const format = await getFormatter()
   const { q, estado } = await searchParams
   const search = typeof q === "string" ? q : ""
   const status = parseAdminStatus(estado)
@@ -28,11 +30,11 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold text-true-navy">{messages.title}</h1>
+        <h1 className="text-3xl font-bold text-true-navy">{t("title")}</h1>
         <Button asChild className="rounded-full bg-true-orange text-white hover:bg-true-orange-hover">
           <Link href="/admin/productos/nuevo">
             <Plus />
-            {messages.newProduct}
+            {t("newProduct")}
           </Link>
         </Button>
       </div>
@@ -40,7 +42,7 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
       {/* La búsqueda queda en la URL y se aplica mientras se escribe */}
       <AdminSearch search={search} status={status} />
 
-      <nav aria-label={messages.statusFilterLabel} className="flex flex-wrap gap-2">
+      <nav aria-label={t("statusFilterLabel")} className="flex flex-wrap gap-2">
         {ADMIN_STATUSES.map((option) => (
           <Link
             key={option}
@@ -53,29 +55,29 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
                 : "border-true-beige-border bg-white text-true-gray hover:text-true-orange",
             )}
           >
-            {messages.statusFilters[option]}
+            {t(`statusFilters.${option}`)}
           </Link>
         ))}
       </nav>
 
       {products === null ? (
         <p role="alert" className="text-sm font-semibold text-red-600">
-          {adminMessages.errors.loadFailed}
+          {tErrors("loadFailed")}
         </p>
       ) : products.length === 0 ? (
-        <p className="text-true-gray">{messages.empty}</p>
+        <p className="text-true-gray">{t("empty")}</p>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-true-beige-border bg-white">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{messages.name}</TableHead>
-                <TableHead>{messages.price}</TableHead>
-                <TableHead>{messages.stock}</TableHead>
-                <TableHead>{messages.published}</TableHead>
-                <TableHead>{messages.featured}</TableHead>
+                <TableHead>{t("name")}</TableHead>
+                <TableHead>{t("price")}</TableHead>
+                <TableHead>{t("stock")}</TableHead>
+                <TableHead>{t("published")}</TableHead>
+                <TableHead>{t("featured")}</TableHead>
                 <TableHead>
-                  <span className="sr-only">{messages.actions}</span>
+                  <span className="sr-only">{t("actions")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -85,17 +87,17 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
                   <TableCell className="whitespace-normal font-semibold text-true-navy">
                     <NameCell productId={product.id} name={product.name} />
                   </TableCell>
-                  <TableCell>{formatPrice(product.price)}</TableCell>
+                  <TableCell>{formatPrice(format, product.price)}</TableCell>
                   <TableCell>
-                    <StockCell productId={product.id} stock={product.stock} label={messages.stockLabel(product.name)} />
+                    <StockCell productId={product.id} stock={product.stock} label={t("stockLabel", { productName: product.name })} />
                   </TableCell>
                   <TableCell>
                     <QuickSwitch
                       productId={product.id}
                       field="is_active"
                       checked={product.is_active}
-                      label={messages.publishedLabel(product.name)}
-                      disabledReason={canTogglePublished(product) ? undefined : messages.publishNeedsPhoto}
+                      label={t("publishedLabel", { productName: product.name })}
+                      disabledReason={canTogglePublished(product) ? undefined : t("publishNeedsPhoto")}
                     />
                   </TableCell>
                   <TableCell>
@@ -103,7 +105,7 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
                       productId={product.id}
                       field="featured"
                       checked={product.featured}
-                      label={messages.featuredLabel(product.name)}
+                      label={t("featuredLabel", { productName: product.name })}
                     />
                   </TableCell>
                   <TableCell>
@@ -114,10 +116,10 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
                         rel="noopener noreferrer"
                         className="font-semibold text-true-gray hover:text-true-orange hover:underline"
                       >
-                        {messages.viewInStore}
+                        {t("viewInStore")}
                       </a>
                       <Link href={`/admin/productos/${product.id}`} className="font-bold text-true-orange hover:underline">
-                        {messages.edit}
+                        {t("edit")}
                       </Link>
                     </div>
                   </TableCell>

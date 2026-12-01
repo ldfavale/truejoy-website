@@ -2,15 +2,14 @@
 
 import { useState, type ChangeEvent } from "react"
 import { ArrowLeft, ArrowRight, GripVertical, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ProductImage } from "@/components/product-image"
-import { adminMessages } from "@/lib/admin/messages"
+import type { AdminErrorKey } from "@/lib/i18n/keys"
 import { uploadProductPhoto } from "@/lib/admin/upload-photo"
-import { ACCEPTED_PHOTO_TYPES, MAX_PHOTOS, photoAlt, validatePhotoFile } from "@/lib/product-rules"
-
-const messages = adminMessages.photos
+import { ACCEPTED_PHOTO_TYPES, customPhotoAlt, MAX_PHOTOS, validatePhotoFile } from "@/lib/product-rules"
 
 export interface PhotoDraft {
   url: string
@@ -43,7 +42,9 @@ export function PhotoManager({
   onUploadingChange,
   error,
 }: PhotoManagerProps) {
-  const [fileErrors, setFileErrors] = useState<string[]>([])
+  const t = useTranslations("admin.photos")
+  const tRoot = useTranslations()
+  const [fileErrors, setFileErrors] = useState<AdminErrorKey[]>([])
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
 
   const handleFiles = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -54,7 +55,7 @@ export function PhotoManager({
 
     setFileErrors([])
     onUploadingChange(true)
-    const problems = new Set<string>()
+    const problems = new Set<AdminErrorKey>()
     let count = photos.length
 
     // De a una, para respetar el orden de selección y el máximo
@@ -70,7 +71,7 @@ export function PhotoManager({
         count += 1
       } catch (uploadError) {
         console.error("Error al subir la imagen:", uploadError)
-        problems.add(adminMessages.errors.uploadFailed)
+        problems.add("admin.errors.uploadFailed")
       }
     }
 
@@ -78,19 +79,20 @@ export function PhotoManager({
     onUploadingChange(false)
   }
 
-  const allErrors = error ? [error, ...fileErrors] : fileErrors
+  // error ya llega traducido desde el formulario
+  const allErrors = error ? [error, ...fileErrors.map((key) => tRoot(key))] : fileErrors.map((key) => tRoot(key))
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="photos-title">
       <div>
         <h2 id="photos-title" className="text-lg font-bold text-true-navy">
-          {messages.title} ({photos.length}/{MAX_PHOTOS})
+          {t("title", { count: photos.length, max: MAX_PHOTOS })}
         </h2>
-        <p className="text-sm text-true-gray">{messages.hint}</p>
+        <p className="text-sm text-true-gray">{t("hint")}</p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="product-photos">{uploading ? messages.uploading : messages.add}</Label>
+        <Label htmlFor="product-photos">{uploading ? t("uploading") : t("add")}</Label>
         <Input
           id="product-photos"
           type="file"
@@ -136,25 +138,28 @@ export function PhotoManager({
               <div className="relative aspect-square cursor-grab overflow-hidden rounded-xl bg-true-beige">
                 <ProductImage
                   src={photo.url}
-                  alt={photoAlt(productName, index, photos.length, photo.alt)}
+                  alt={
+                    customPhotoAlt(photo.alt) ??
+                    tRoot("storefront.gallery.photoAlt", { productName, position: index + 1, total: photos.length })
+                  }
                   fill
                   sizes="200px"
                   draggable={false}
                   className="object-cover"
                 />
-                <span className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-true-navy" title={messages.drag}>
+                <span className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-true-navy" title={t("drag")}>
                   <GripVertical className="h-4 w-4" aria-hidden />
                 </span>
                 {index === 0 && (
                   <span className="absolute left-1 top-1 rounded-full bg-true-orange px-2 py-0.5 text-[10px] font-bold text-white">
-                    {messages.main}
+                    {t("main")}
                   </span>
                 )}
               </div>
 
               <Input
-                aria-label={`${messages.alt} ${index + 1}`}
-                placeholder={messages.alt}
+                aria-label={t("altLabel", { position: index + 1 })}
+                placeholder={t("alt")}
                 value={photo.alt}
                 // Mientras se edita el texto no se arrastra la tarjeta
                 draggable
@@ -170,13 +175,13 @@ export function PhotoManager({
 
               {/* Botones: el arrastre nativo no funciona en pantallas táctiles ni con teclado */}
               <div className="flex justify-between">
-                <Button type="button" variant="outline" size="icon" disabled={index === 0} aria-label={messages.moveBack} onClick={() => onChange((current) => move(current, index, index - 1))}>
+                <Button type="button" variant="outline" size="icon" disabled={index === 0} aria-label={t("moveBack")} onClick={() => onChange((current) => move(current, index, index - 1))}>
                   <ArrowLeft />
                 </Button>
-                <Button type="button" variant="outline" size="icon" aria-label={messages.remove} onClick={() => onChange((current) => current.filter((item) => item.url !== photo.url))}>
+                <Button type="button" variant="outline" size="icon" aria-label={t("remove")} onClick={() => onChange((current) => current.filter((item) => item.url !== photo.url))}>
                   <Trash2 className="text-red-600" />
                 </Button>
-                <Button type="button" variant="outline" size="icon" disabled={index === photos.length - 1} aria-label={messages.moveForward} onClick={() => onChange((current) => move(current, index, index + 1))}>
+                <Button type="button" variant="outline" size="icon" disabled={index === photos.length - 1} aria-label={t("moveForward")} onClick={() => onChange((current) => move(current, index, index + 1))}>
                   <ArrowRight />
                 </Button>
               </div>

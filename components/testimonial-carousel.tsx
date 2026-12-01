@@ -2,46 +2,39 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { SectionTitle } from './section-title';
 import { Card } from './card';
 import { ScrollReveal, StaggerContainer, StaggerItem } from './scroll-reveal';
 
+// Textos en messages/es-UY.json (storefront.home.testimonials.items.<id>)
 const testimonialsData = [
   {
-    text: "Desde que compramos 'Luz, Biblia, Acción', nuestras tardes de domingo cambiaron por completo. Es increíble ver cómo mis hijos dejan las pantallas para sentarse juntos a jugar, hacer mímica y reír aprendiendo historias de la Biblia. ¡Totalmente recomendado!",
-    author: "Familia García",
-    role: "Jugadores frecuentes",
+    id: "garcia",
     image: "/images/family.jpg"
   },
   {
-    text: "Como abuelo, a veces me costaba encontrar actividades para compartir con mis nietos. Los juegos de memoria '¿Recuerdas?' han sido un puente maravilloso. Son fáciles de aprender y nos mantienen la mente ágil.",
-    author: "Roberto y sus nietos",
-    role: "Abuelo de 3 niños",
+    id: "roberto",
     image: "/images/roberto_granpa.png"
   },
   {
-    text: "Mis hijos y sus amigos siempre buscan juegos rápidos y divertidos para sus tardes. '¿Quién Soy?' en edición personajes bíblicos es un éxito rotundo. Las partidas son súper dinámicas y siempre los dejan con ganas de más.",
-    author: "Yasmir (Mamá de Sofia)",
-    role: "Grupo de amigos",
+    id: "yasmir",
     image: "/images/sofis_mom.jpg"
   },
   {
-    text: "La calidad de los materiales y las ilustraciones es excepcional. A mis hijas pequeñas les encantan las cartas y las historias bíblicas adaptadas. Además, las mecánicas son claras y fáciles de entender para ellas.",
-    author: "Familia Pérez",
-    role: "Padres de dos niñas",
+    id: "perez",
     image: "/images/family_2.png"
   },
   {
-    text: "En la escuela dominical y grupos de niños lo usamos como herramienta didáctica y los chicos están fascinados. Aprenden valores bíblicos, a colaborar y a esperar su turno de una forma alegre y participativa.",
-    author: "Laura M. y sus alumnos",
-    role: "Docente y líder de niños",
+    id: "laura",
     image: "/images/maestra.png"
   }
-];
+] as const;
 
 const TRUE_GRAY_LIGHT = 'var(--true-lighter-gray)';
 
 const TestimonialCarousel = () => {
+  const t = useTranslations("storefront.home.testimonials");
   const [activeIndex, setActiveIndex] = useState(2); // Start with the middle item
 
   const handleIndicatorClick = (i: number) => {
@@ -67,7 +60,7 @@ const TestimonialCarousel = () => {
   return (
     <div className="relative w-full max-w-6xl mx-auto text-center py-16 px-6">
       <SectionTitle className="mb-12 shadow-sm w-full" bgClass="bg-true-orange-medium">
-        Qué dicen de nuestros juegos...
+        {t("title")}
       </SectionTitle>
       <ScrollReveal variant="scale" delay={0.15}>
       <AnimatePresence mode="wait">
@@ -81,10 +74,10 @@ const TestimonialCarousel = () => {
         >
           <Card className="flex-col w-full text-center">
             <blockquote className="text-lg md:text-xl font-sans mb-6 text-gray-800">
-              “{testimonialsData[activeIndex].text}”
+              {t("quote", { text: t(`items.${testimonialsData[activeIndex].id}.text`) })}
             </blockquote>
-            <p className="font-sans font-bold text-true-navy">{testimonialsData[activeIndex].author}</p>
-            <p className="font-sans">{testimonialsData[activeIndex].role}</p>
+            <p className="font-sans font-bold text-true-navy">{t(`items.${testimonialsData[activeIndex].id}.author`)}</p>
+            <p className="font-sans">{t(`items.${testimonialsData[activeIndex].id}.role`)}</p>
           </Card>
         </motion.div>
       </AnimatePresence>
@@ -115,7 +108,7 @@ const TestimonialCarousel = () => {
               >
                 <Image
                   src={testimonial.image}
-                  alt={testimonial.author}
+                  alt={t(`items.${testimonial.id}.author`)}
                   width={80}
                   height={80}
                   className="rounded-full object-cover w-16 h-16 md:w-20 md:h-20"

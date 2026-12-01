@@ -1,7 +1,7 @@
 // Reglas puras del listado del panel: sin dependencias de Next ni de Supabase, para poder testearlas.
 import { z } from "zod"
 import { MAX_NAME_LENGTH } from "../product-schema.ts"
-import { adminMessages } from "./messages.ts"
+import { adminError, type AdminErrorKey } from "../i18n/keys.ts"
 import type { Product, ProductWithMedia } from "../types.ts"
 
 export const ADMIN_STATUSES = ["todos", "publicados", "archivados", "destacados"] as const
@@ -52,17 +52,17 @@ export function parseStockDraft(draft: string, saved: number, badInput = false):
 const nameValue = z
   .string()
   .trim()
-  .min(1, adminMessages.errors.nameRequired)
-  .max(MAX_NAME_LENGTH, adminMessages.errors.nameTooLong)
+  .min(1, adminError("nameRequired"))
+  .max(MAX_NAME_LENGTH, adminError("nameTooLong"))
 
 export type NameDraft =
-  | { kind: "invalid"; message: string }
+  | { kind: "invalid"; message: AdminErrorKey }
   | { kind: "unchanged" }
   | { kind: "save"; name: string }
 
 export function parseNameDraft(draft: string, saved: string): NameDraft {
   const parsed = nameValue.safeParse(draft)
-  if (!parsed.success) return { kind: "invalid", message: parsed.error.issues[0].message }
+  if (!parsed.success) return { kind: "invalid", message: parsed.error.issues[0].message as AdminErrorKey }
   return parsed.data === saved.trim() ? { kind: "unchanged" } : { kind: "save", name: parsed.data }
 }
 

@@ -2,13 +2,12 @@
 
 import { useEffect, useRef, useState, useTransition } from "react"
 import { Pencil } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { runQuickUpdate } from "@/components/admin/run-quick-update"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { adminMessages } from "@/lib/admin/messages"
 import { parseNameDraft } from "@/lib/admin/list-rules"
-
-const messages = adminMessages.list
+import type { AdminErrorKey } from "@/lib/i18n/keys"
 
 interface NameCellProps {
   productId: string
@@ -16,12 +15,13 @@ interface NameCellProps {
 }
 
 export function NameCell({ productId, name }: NameCellProps) {
+  const t = useTranslations()
   const [saved, setSaved] = useState(name)
   // Nombre enviado y todavía sin confirmar: se muestra de inmediato
   const [sending, setSending] = useState<string | null>(null)
   // null = en reposo
   const [draft, setDraft] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<AdminErrorKey | null>(null)
   const [pending, startTransition] = useTransition()
   // Enter y Esc desmontan el input, y eso puede disparar un blur: el ref evita cerrar dos veces
   const editing = useRef(false)
@@ -74,7 +74,7 @@ export function NameCell({ productId, name }: NameCellProps) {
 
     setSending(result.name)
     startTransition(async () => {
-      const ok = await runQuickUpdate(productId, { field: "name", value: result.name })
+      const ok = await runQuickUpdate(productId, { field: "name", value: result.name }, t("admin.errors.quickSaveFailed"))
       if (ok) setSaved(result.name)
       setSending(null)
     })
@@ -91,7 +91,7 @@ export function NameCell({ productId, name }: NameCellProps) {
           variant="ghost"
           size="icon"
           className="size-8 shrink-0 text-true-gray opacity-0 hover:text-true-orange focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
-          aria-label={messages.editNameLabel(shown)}
+          aria-label={t("admin.list.editNameLabel", { productName: shown })}
           disabled={pending}
           onClick={open}
         >
@@ -108,7 +108,7 @@ export function NameCell({ productId, name }: NameCellProps) {
       <Input
         ref={inputRef}
         className="bg-white"
-        aria-label={messages.nameLabel(saved)}
+        aria-label={t("admin.list.nameLabel", { productName: saved })}
         aria-invalid={Boolean(error)}
         aria-describedby={hintId}
         value={draft}
@@ -132,7 +132,7 @@ export function NameCell({ productId, name }: NameCellProps) {
         role={error ? "alert" : undefined}
         className={error ? "text-xs font-semibold text-red-600" : "text-xs font-normal text-true-gray"}
       >
-        {error ?? messages.nameEditHint}
+        {error ? t(error) : t("admin.list.nameEditHint")}
       </p>
     </div>
   )

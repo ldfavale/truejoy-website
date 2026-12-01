@@ -2,10 +2,12 @@
 
 import { useState } from "react"
 import { Mail, MapPin, Instagram, Loader2, Send } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { ScrollReveal, StaggerContainer, StaggerItem } from "./scroll-reveal"
 
 export function ContactSection() {
+  const t = useTranslations("storefront.home.contact")
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
@@ -14,15 +16,15 @@ export function ContactSection() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!name.trim() || !email.trim() || !message.trim()) {
-      toast.error("Por favor completa todos los campos")
+      toast.error(t("missingFields"))
       return
     }
 
     setIsSubmitting(true)
     setTimeout(() => {
       setIsSubmitting(false)
-      toast.success("¡Mensaje enviado con éxito! ✉️", {
-        description: `Gracias ${name}, nos pondremos en contacto a ${email} a la brevedad.`,
+      toast.success(t("sent"), {
+        description: t("sentDescription", { name, email }),
         duration: 5000,
       })
       setName("")
@@ -36,14 +38,14 @@ export function ContactSection() {
       <div className="mx-auto max-w-6xl px-6">
         <ScrollReveal variant="fadeDown" className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-sans tracking-[0.2em]">
-            CONTACTO
+            {t("title")}
           </h2>
         </ScrollReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <ScrollReveal variant="slideRight" delay={0.1}>
             <p className="text-lg leading-relaxed text-white/90 mb-8">
-              Nos encantaría saber de ti. Si tienes preguntas sobre nuestros juegos o quieres colaborar con nosotros, no dudes en escribirnos.
+              {t("intro")}
             </p>
 
             <StaggerContainer className="flex flex-col gap-6" stagger={0.14}>
@@ -53,8 +55,8 @@ export function ContactSection() {
                     <Mail className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-white/60 uppercase tracking-wider">Email</p>
-                    <a href="mailto:truejoyproject@gmail.com" className="text-base text-white hover:underline">truejoyproject@gmail.com</a>
+                    <p className="text-xs text-white/60 uppercase tracking-wider">{t("emailLabel")}</p>
+                    <a href="mailto:truejoyproject@gmail.com" className="text-base text-white hover:underline">{t("email")}</a>
                   </div>
                 </div>
               </StaggerItem>
@@ -64,8 +66,8 @@ export function ContactSection() {
                     <Instagram className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-white/60 uppercase tracking-wider">Instagram</p>
-                    <p className="text-base text-white group-hover:underline">@truejoyproject</p>
+                    <p className="text-xs text-white/60 uppercase tracking-wider">{t("instagramLabel")}</p>
+                    <p className="text-base text-white group-hover:underline">{t("instagram")}</p>
                   </div>
                 </a>
               </StaggerItem>
@@ -75,8 +77,8 @@ export function ContactSection() {
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-white/60 uppercase tracking-wider">Ubicación</p>
-                    <p className="text-base text-white">Maldonado, Uruguay</p>
+                    <p className="text-xs text-white/60 uppercase tracking-wider">{t("locationLabel")}</p>
+                    <p className="text-base text-white">{t("location")}</p>
                   </div>
                 </div>
               </StaggerItem>
@@ -90,7 +92,7 @@ export function ContactSection() {
                   htmlFor="name"
                   className="block text-xs uppercase tracking-wider text-white/70 mb-2"
                 >
-                  Nombre
+                  {t("name")}
                 </label>
                 <input
                   id="name"
@@ -99,7 +101,7 @@ export function ContactSection() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-true-orange"
-                  placeholder="Tu nombre"
+                  placeholder={t("namePlaceholder")}
                 />
               </div>
               <div>
@@ -107,7 +109,7 @@ export function ContactSection() {
                   htmlFor="email"
                   className="block text-xs uppercase tracking-wider text-white/70 mb-2"
                 >
-                  Email
+                  {t("emailField")}
                 </label>
                 <input
                   id="email"
@@ -116,7 +118,7 @@ export function ContactSection() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-true-orange"
-                  placeholder="tu@email.com"
+                  placeholder={t("emailPlaceholder")}
                 />
               </div>
               <div>
@@ -124,7 +126,7 @@ export function ContactSection() {
                   htmlFor="message"
                   className="block text-xs uppercase tracking-wider text-white/70 mb-2"
                 >
-                  Mensaje
+                  {t("message")}
                 </label>
                 <textarea
                   id="message"
@@ -133,7 +135,7 @@ export function ContactSection() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   className="w-full bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-true-orange resize-none"
-                  placeholder="Escribe tu mensaje..."
+                  placeholder={t("messagePlaceholder")}
                 />
               </div>
               <button
@@ -144,12 +146,12 @@ export function ContactSection() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Enviando...
+                    {t("sending")}
                   </>
                 ) : (
                   <>
                     <Send className="w-5 h-5" />
-                    Enviar mensaje
+                    {t("send")}
                   </>
                 )}
               </button>

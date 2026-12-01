@@ -6,11 +6,12 @@ import {
   isAllowedMediaUrl,
   isUuid,
   normalizeYouTubeUrl,
-  photoAlt,
+  customPhotoAlt,
   slugify,
   storagePathFromUrl,
   validatePhotoFile,
 } from "../lib/product-rules.ts"
+import { t } from "./translate.ts"
 
 const SUPABASE = "https://abc.supabase.co"
 const ID = "3f2b8c1e-9a4d-4c7b-8e21-5d6f7a8b9c0d"
@@ -28,19 +29,22 @@ test("edge: slug maps ñ to n and strips ¡!", () => {
 })
 
 test("E5: image over 5 MB is rejected, exactly 5 MB is accepted", () => {
-  assert.equal(validatePhotoFile(jpg(5 * MB + 1), 0), "La imagen supera los 5 MB")
+  assert.equal(validatePhotoFile(jpg(5 * MB + 1), 0), "admin.errors.photoTooLarge")
+  assert.equal(t("admin.errors.photoTooLarge"), "La imagen supera los 5 MB")
   assert.equal(validatePhotoFile(jpg(5 * MB), 0), null)
 })
 
 test("E6: GIF is rejected, JPG, PNG and WebP are accepted", () => {
-  assert.equal(validatePhotoFile({ type: "image/gif", size: 10 }, 0), "Formato no soportado. Usá JPG, PNG o WebP")
+  assert.equal(validatePhotoFile({ type: "image/gif", size: 10 }, 0), "admin.errors.photoFormat")
+  assert.equal(t("admin.errors.photoFormat"), "Formato no soportado. Usá JPG, PNG o WebP")
   for (const type of ["image/jpeg", "image/png", "image/webp"]) {
     assert.equal(validatePhotoFile({ type, size: 10 }, 0), null)
   }
 })
 
 test("E7: a ninth photo is rejected, the eighth is accepted", () => {
-  assert.equal(validatePhotoFile(jpg(10), 8), "Máximo 8 fotos por producto")
+  assert.equal(validatePhotoFile(jpg(10), 8), "admin.errors.photoLimit")
+  assert.equal(t("admin.errors.photoLimit"), "Máximo 8 fotos por producto")
   assert.equal(validatePhotoFile(jpg(10), 7), null)
 })
 
@@ -117,7 +121,11 @@ test("media URLs must belong to the product folder or the bundled images", () =>
 })
 
 test("D19: alt falls back to the product name and position", () => {
-  assert.equal(photoAlt("Quién Soy", 1, 4, null), "Quién Soy - foto 2 de 4")
-  assert.equal(photoAlt("Quién Soy", 0, 4, "  "), "Quién Soy - foto 1 de 4")
-  assert.equal(photoAlt("Quién Soy", 0, 4, "Caja del juego"), "Caja del juego")
+  const shown = (alt: string | null, index: number) =>
+    customPhotoAlt(alt) ?? t("storefront.gallery.photoAlt", { productName: "Quién Soy", position: index + 1, total: 4 })
+  assert.equal(customPhotoAlt(null), null)
+  assert.equal(customPhotoAlt("  "), null)
+  assert.equal(shown(null, 1), "Quién Soy - foto 2 de 4")
+  assert.equal(shown("  ", 0), "Quién Soy - foto 1 de 4")
+  assert.equal(shown("Caja del juego", 0), "Caja del juego")
 })

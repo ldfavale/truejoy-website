@@ -1,15 +1,16 @@
 import { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
+import { getFormatter, getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { SignOutForm } from "@/components/sign-out-form"
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { User, Mail, LogOut, ShoppingBag } from "lucide-react"
 
-export const metadata: Metadata = {
-  title: "Mi Perfil - True Joy",
-  description: "Administrá tu cuenta y revisá tus pedidos.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("profile.metadata")
+  return { title: t("title"), description: t("description") }
 }
 
 function getInitials(name: string | null | undefined, email: string) {
@@ -35,10 +36,9 @@ export default async function PerfilPage() {
 
   const fullName = user.user_metadata?.full_name as string | undefined
   const initials = getInitials(fullName, user.email!)
-  const memberSince = new Date(user.created_at).toLocaleDateString("es-AR", {
-    year: "numeric",
-    month: "long",
-  })
+  const t = await getTranslations("profile")
+  const format = await getFormatter()
+  const memberSince = format.dateTime(new Date(user.created_at), "monthYear")
 
   return (
     <div className="min-h-screen bg-true-beige-light flex flex-col">
@@ -46,7 +46,7 @@ export default async function PerfilPage() {
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-6 py-12">
         <h1 className="text-2xl font-bold text-true-navy mb-8 tracking-wide">
-          Mi cuenta
+          {t("title")}
         </h1>
 
         {/* Avatar + info */}
@@ -65,7 +65,7 @@ export default async function PerfilPage() {
               )}
               <p className="text-true-gray text-sm">{user.email}</p>
               <p className="text-true-lighter-gray text-xs mt-1">
-                Miembro desde {memberSince}
+                {t("memberSince", { date: memberSince })}
               </p>
             </div>
           </div>
@@ -73,7 +73,7 @@ export default async function PerfilPage() {
           {/* Datos de la cuenta */}
           <div className="px-8 py-6 space-y-4">
             <h2 className="text-sm font-semibold text-true-navy tracking-widest uppercase text-true-light-gray">
-              Información de la cuenta
+              {t("accountInfo")}
             </h2>
 
             <div className="flex items-center gap-3 text-sm text-gray-600">
@@ -81,8 +81,8 @@ export default async function PerfilPage() {
                 <User className="w-4 h-4 text-true-orange" />
               </div>
               <div>
-                <span className="font-medium text-true-navy">Nombre</span>
-                <p className="text-true-gray">{fullName ?? "Sin nombre registrado"}</p>
+                <span className="font-medium text-true-navy">{t("name")}</span>
+                <p className="text-true-gray">{fullName ?? t("noName")}</p>
               </div>
             </div>
 
@@ -91,7 +91,7 @@ export default async function PerfilPage() {
                 <Mail className="w-4 h-4 text-true-orange" />
               </div>
               <div>
-                <span className="font-medium text-true-navy">Email</span>
+                <span className="font-medium text-true-navy">{t("email")}</span>
                 <p className="text-true-gray">{user.email}</p>
               </div>
             </div>
@@ -102,14 +102,16 @@ export default async function PerfilPage() {
         <div className="bg-white rounded-3xl shadow-sm border border-true-beige-border/40 px-8 py-6 mb-6">
           <div className="flex items-center gap-3 mb-4">
             <ShoppingBag className="w-5 h-5 text-true-orange" />
-            <h2 className="font-bold text-true-navy">Mis pedidos</h2>
+            <h2 className="font-bold text-true-navy">{t("orders")}</h2>
           </div>
           <p className="text-sm text-true-gray">
-            Todavía no realizaste ningún pedido. ¡Explorá nuestro{" "}
-            <Link href="/productos" className="text-true-orange font-semibold hover:underline">
-              catálogo
-            </Link>{" "}
-            y encontrá tu juego favorito!
+            {t.rich("noOrders", {
+              link: (chunks) => (
+                <Link href="/productos" className="text-true-orange font-semibold hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </div>
 
@@ -121,7 +123,7 @@ export default async function PerfilPage() {
             className="w-full flex items-center justify-center gap-2 border border-red-200 text-red-500 hover:bg-red-50 rounded-2xl py-3 text-sm font-semibold transition-colors"
           >
             <LogOut className="w-4 h-4" />
-            Cerrar sesión
+            {t("signOut")}
           </button>
         </SignOutForm>
       </main>

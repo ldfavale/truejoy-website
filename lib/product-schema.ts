@@ -1,9 +1,7 @@
 // Esquema único de validación: lo usan el formulario (cliente) y la server action.
 import { z } from "zod"
-import { adminMessages } from "./admin/messages.ts"
+import { adminError, type AdminErrorKey } from "./i18n/keys.ts"
 import { isUuid, MAX_PHOTOS, normalizeYouTubeUrl } from "./product-rules.ts"
-
-const errors = adminMessages.errors
 
 export const AGE_RANGES = ["2 - 5", "6 - 12", "12 - 120"] as const
 export const MAX_NAME_LENGTH = 120
@@ -27,7 +25,7 @@ function toInteger(raw: string, min: number): number | null {
   return value >= min && value <= MAX_INT ? value : null
 }
 
-function optionalNumber(parse: (raw: string) => number | null, message: string) {
+function optionalNumber(parse: (raw: string) => number | null, message: AdminErrorKey) {
   return z.string().transform((raw, ctx) => {
     if (!raw.trim()) return null
     const value = parse(raw)
@@ -36,7 +34,7 @@ function optionalNumber(parse: (raw: string) => number | null, message: string) 
   })
 }
 
-function requiredNumber(parse: (raw: string) => number | null, message: string) {
+function requiredNumber(parse: (raw: string) => number | null, message: AdminErrorKey) {
   return z.string().transform((raw, ctx) => {
     const value = parse(raw)
     if (value === null) {
@@ -48,38 +46,39 @@ function requiredNumber(parse: (raw: string) => number | null, message: string) 
 }
 
 const schema = z.object({
-  id: z.string().refine(isUuid, errors.invalidData),
-  name: z.string().trim().min(1, errors.nameRequired).max(MAX_NAME_LENGTH, errors.nameTooLong),
+  id: z.string().refine(isUuid, adminError("invalidData")),
+  name: z.string().trim().min(1, adminError("nameRequired")).max(MAX_NAME_LENGTH, adminError("nameTooLong")),
   slug: z
     .string()
     .trim()
     // Un UUID no puede ser slug: proxy.ts lo trataría como un link viejo
-    .refine((slug) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && !isUuid(slug), errors.slugFormat),
+    .refine((slug) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && !isUuid(slug), adminError("slugFormat")),
   description: optionalText,
-  price: requiredNumber(toPrice, errors.price),
-  compareAtPrice: optionalNumber(toPrice, errors.compareAtPrice),
-  stock: requiredNumber((raw) => toInteger(raw, 0), errors.stock),
+  price: requiredNumber(toPrice, adminError("price")),
+  compareAtPrice: optionalNumber(toPrice, adminError("compareAtPrice")),
+  stock: requiredNumber((raw) => toInteger(raw, 0), adminError("stock")),
   category: optionalText,
   ageRange: optionalText,
-  playersMin: optionalNumber((raw) => toInteger(raw, 1), errors.playersMin),
-  playersMax: optionalNumber((raw) => toInteger(raw, 1), errors.playersMin),
-  durationMinutes: optionalNumber((raw) => toInteger(raw, 1), errors.duration),
+  playersMin: optionalNumber((raw) => toInteger(raw, 1), adminError("playersMin")),
+  playersMax: optionalNumber((raw) => toInteger(raw, 1), adminError("playersMin")),
+  durationMinutes: optionalNumber((raw) => toInteger(raw, 1), adminError("duration")),
   sku: optionalText,
   contents: optionalText,
   tutorialUrl: z.string().transform((raw, ctx) => {
     if (!raw.trim()) return null
     const url = normalizeYouTubeUrl(raw)
-    if (!url) ctx.addIssue({ code: z.ZodIssueCode.custom, message: errors.youtube })
+    if (!url) ctx.addIssue({ code: z.ZodIssueCode.custom, message: adminError("youtube") })
     return url
   }),
   isActive: z.boolean(),
   featured: z.boolean(),
-  media: z.array(z.object({ url: z.string().min(1), alt: optionalText })).max(MAX_PHOTOS, errors.photoLimit),
+  media: z.array(z.object({ url: z.string().min(1), alt: optionalText })).max(MAX_PHOTOS, adminError("photoLimit")),
 })
 
 export type ProductFormInput = z.input<typeof schema>
 export type ProductField = keyof ProductFormInput
-export type ProductErrors = Partial<Record<ProductField, string>>
+/** Claves de mensajes: la interfaz las traduce. */
+export type ProductErrors = Partial<Record<ProductField, AdminErrorKey>>
 
 type Parsed = z.output<typeof schema>
 
@@ -89,12 +88,12 @@ function crossFieldErrors(input: ProductFormInput): ProductErrors {
   const price = toPrice(input.price)
   const compareAt = toPrice(input.compareAtPrice)
   if (price !== null && compareAt !== null && compareAt <= price) {
-    result.compareAtPrice = errors.compareAtPrice
+    result.compareAtPrice = adminError("compareAtPrice")
   }
   const min = toInteger(input.playersMin, 1)
   const max = toInteger(input.playersMax, 1)
-  if (min !== null && max !== null && min > max) result.playersMax = errors.playersRange
-  if (input.isActive && input.media.length === 0) result.media = errors.photoRequired
+  if (min !== null && max !== null && min > max) result.playersMax = adminError("playersRange")
+  if (input.isActive && input.media.length === 0) result.media = adminError("photoRequired")
   return result
 }
 
@@ -136,7 +135,7 @@ export function parseProductInput(
   input: unknown,
 ):
   | { success: true; data: ReturnType<typeof toDatabase> }
-  | { success: false; errors: ProductErrors; message?: string } {
+  | { success: false; errors: ProductErrors; message?: AdminErrorKey } {
   const parsed = schema.safeParse(input)
   const cross = shape.safeParse(input).success ? crossFieldErrors(input as ProductFormInput) : {}
 
@@ -145,10 +144,10 @@ export function parseProductInput(
     for (const issue of parsed.error.issues) {
       // Un tipo equivocado no viene del formulario: es un payload inválido
       if (issue.code === z.ZodIssueCode.invalid_type) {
-        return { success: false, errors: {}, message: errors.invalidData }
+        return { success: false, errors: {}, message: adminError("invalidData") }
       }
       const field = issue.path[0] as ProductField
-      fieldErrors[field] ??= issue.message
+      fieldErrors[field] ??= issue.message as AdminErrorKey
     }
   }
 

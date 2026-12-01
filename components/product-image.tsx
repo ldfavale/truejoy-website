@@ -2,11 +2,12 @@
 
 import { useState } from "react"
 import Image, { type ImageProps } from "next/image"
-import { storefrontMessages } from "@/lib/storefront-messages"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 
 /** Imagen de producto con un placeholder de marca si no carga. Requiere un contenedor relative. */
 export function ProductImage({ src, alt, className, ...props }: ImageProps) {
+  const t = useTranslations("storefront.gallery")
   const [failedSrc, setFailedSrc] = useState<ImageProps["src"] | null>(null)
 
   if (failedSrc === src) {
@@ -20,7 +21,7 @@ export function ProductImage({ src, alt, className, ...props }: ImageProps) {
           <Image src="/images/logo-truejoy.png" alt="" fill className="object-contain" />
         </span>
         <span className="text-center text-xs font-bold text-true-navy">
-          {storefrontMessages.gallery.imageUnavailable}
+          {t("imageUnavailable")}
         </span>
       </span>
     )

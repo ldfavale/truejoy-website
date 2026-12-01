@@ -1,10 +1,13 @@
 import type { Metadata } from "next"
 import { Navbar } from "@/components/navbar"
-import { adminMessages } from "@/lib/admin/messages"
+import { getTranslations } from "next-intl/server"
 
-export const metadata: Metadata = {
-  title: `${adminMessages.nav.panel} - True Joy`,
-  robots: { index: false, follow: false },
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.metadata")
+  return {
+    title: t("title"),
+    robots: { index: false, follow: false },
+  }
 }
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
