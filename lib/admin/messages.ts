@@ -33,7 +33,6 @@ export const adminMessages = {
     title: "Productos",
     newProduct: "Nuevo producto",
     searchPlaceholder: "Buscar por nombre o slug",
-    search: "Buscar",
     empty: "No hay productos para mostrar.",
     published: "Publicado",
     featured: "Destacado",
@@ -47,6 +46,9 @@ export const adminMessages = {
     publishedLabel: (productName: string) => `Publicado: ${productName}`,
     featuredLabel: (productName: string) => `Destacado: ${productName}`,
     stockLabel: (productName: string) => `Stock de ${productName}`,
+    nameLabel: (productName: string) => `Nombre de ${productName}`,
+    editNameLabel: (productName: string) => `Editar nombre de ${productName}`,
+    nameEditHint: "Enter para guardar, Esc para cancelar",
     statusFilterLabel: "Filtrar por estado",
     statusFilters: {
       todos: "Todos",

@@ -5,6 +5,7 @@ import {
   buildQuickUpdate,
   canTogglePublished,
   parseAdminStatus,
+  parseNameDraft,
   parseQuickPatch,
   parseStockDraft,
   statusFilter,
@@ -130,4 +131,31 @@ test("a quick update sends every column the full form sends to save_product", ()
 test("a product without media rows keeps its main image", () => {
   const { media } = buildQuickUpdate({ ...row, media: [] }, { field: "featured", value: true })
   assert.deepEqual(media, [{ url: "/images/products/quien-soy.jpg", alt: null }])
+})
+
+test("a renamed product is saved trimmed; the same name is not", () => {
+  assert.deepEqual(parseNameDraft("  Quién Sos  ", "Quién Soy"), { kind: "save", name: "Quién Sos" })
+  assert.deepEqual(parseNameDraft(" Quién Soy ", "Quién Soy"), { kind: "unchanged" })
+  assert.deepEqual(parseNameDraft("a".repeat(120), "x"), { kind: "save", name: "a".repeat(120) })
+})
+
+test("an empty or too long name is rejected with the form message", () => {
+  for (const draft of ["", "   "]) {
+    assert.deepEqual(parseNameDraft(draft, "x"), { kind: "invalid", message: "Ingresá un nombre" })
+  }
+  assert.deepEqual(parseNameDraft("a".repeat(121), "x"), {
+    kind: "invalid",
+    message: "El nombre puede tener hasta 120 caracteres",
+  })
+})
+
+test("a name quick patch is trimmed, validated and keeps the slug", () => {
+  const patch = parseQuickPatch({ field: "name", value: " Quién Sos " })
+  assert.deepEqual(patch, { field: "name", value: "Quién Sos" })
+  for (const value of ["", "  ", "a".repeat(121), 7]) {
+    assert.equal(parseQuickPatch({ field: "name", value }), null, String(value))
+  }
+  const { product } = buildQuickUpdate(row, patch!)
+  assert.equal(product.name, "Quién Sos")
+  assert.equal(product.slug, "quien-soy")
 })
