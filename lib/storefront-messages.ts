@@ -1,7 +1,6 @@
 // Textos nuevos de la tienda (es-AR), reunidos para la migración a next-intl.
 export const storefrontMessages = {
   sortRelevance: "Relevancia",
-  viewFullCatalog: "Ver catálogo completo",
   previousPrice: "Precio anterior:",
   currentPrice: "Precio actual:",
   gallery: {
