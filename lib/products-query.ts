@@ -16,6 +16,8 @@ export interface ProductsQueryParams {
   category?: string
   age?: string
   sort?: ProductSortOption
+  /** true = solo destacados */
+  featured?: boolean
 }
 
 export interface ProductsQueryResult {
@@ -79,6 +81,10 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
       if (regexPattern) {
         query = query.or(`name.imatch.${regexPattern},description.imatch.${regexPattern}`)
       }
+    }
+
+    if (params.featured) {
+      query = query.eq("featured", true)
     }
 
     if (category && category !== "Todos") {

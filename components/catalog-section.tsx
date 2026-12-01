@@ -6,6 +6,7 @@ import Link from "next/link"
 import { Plus, ArrowRight } from "lucide-react"
 import { StaggerContainer, StaggerItem } from "./scroll-reveal"
 import { CloudTitle } from "./cloud-title"
+import { HOME_PRODUCTS_QUERY, homeProductsApiPath } from "@/lib/storefront-rules"
 import { Product } from "@/lib/types"
 
 const ageCardVariants = ["rotateIn", "bounce", "slideLeft"] as const
@@ -30,8 +31,6 @@ const ageCategories = [
   },
 ]
 
-const HOME_PRODUCTS_LIMIT = 10
-
 interface CatalogSectionProps {
   initialProducts?: Product[]
 }
@@ -48,7 +47,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
     let isMounted = true
     async function loadProducts() {
       try {
-        const res = await fetch(`/api/products?limit=${HOME_PRODUCTS_LIMIT}&sort=featured-newest`)
+        const res = await fetch(homeProductsApiPath())
         if (res.ok) {
           const data = await res.json()
           if (isMounted) setFetchedProducts(data.products || [])
@@ -119,8 +118,8 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
             stagger={0.08}
             delayChildren={0.05}
           >
-            {/* Destacados primero y después los más nuevos */}
-            {products.slice(0, HOME_PRODUCTS_LIMIT).map((product, index) => (
+            {/* Solo destacados */}
+            {products.slice(0, HOME_PRODUCTS_QUERY.limit).map((product, index) => (
               <StaggerItem
                 key={product.id}
                 variant={gameCardVariants[index % gameCardVariants.length]}

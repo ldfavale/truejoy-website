@@ -27,6 +27,7 @@ export async function GET(request: NextRequest) {
     category: searchParams.get("category") ?? undefined,
     age: searchParams.get("age") ?? undefined,
     sort,
+    featured: searchParams.get("featured") === "true",
   })
 
   return NextResponse.json(result)
