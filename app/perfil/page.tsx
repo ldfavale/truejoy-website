@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { SignOutForm } from "@/components/sign-out-form"
@@ -105,9 +106,9 @@ export default async function PerfilPage() {
           </div>
           <p className="text-sm text-true-gray">
             Todavía no realizaste ningún pedido. ¡Explorá nuestro{" "}
-            <a href="/productos" className="text-true-orange font-semibold hover:underline">
+            <Link href="/productos" className="text-true-orange font-semibold hover:underline">
               catálogo
-            </a>{" "}
+            </Link>{" "}
             y encontrá tu juego favorito!
           </p>
         </div>

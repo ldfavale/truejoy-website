@@ -35,7 +35,7 @@ function hasSupabaseEnv() {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(hasSupabaseEnv)
 
   const syncSession = useCallback(async () => {
     if (!hasSupabaseEnv()) return
@@ -57,15 +57,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-
-    if (!supabaseUrl || !supabaseKey) {
-      setIsLoading(false)
-      return
-    }
+    // Sin Supabase configurado no hay sesión que cargar (isLoading ya arranca en false)
+    if (!hasSupabaseEnv()) return
 
     try {
       const supabase = createClient()
@@ -93,7 +86,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       return () => subscription.unsubscribe()
     } catch {
-      setIsLoading(false)
+      // Cliente inválido (p. ej. URL mal formada): no hay sesión que esperar.
+      // Se difiere para no actualizar estado de forma síncrona dentro del effect
+      queueMicrotask(() => setIsLoading(false))
     }
   }, [])
 
