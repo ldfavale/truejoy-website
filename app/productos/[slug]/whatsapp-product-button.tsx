@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl"
 import { formatPrice } from "@/lib/i18n/config"
+import { WHATSAPP_PHONE } from "@/lib/whatsapp"
 import { Product } from "@/lib/types"
 
 interface WhatsAppProductButtonProps {
@@ -13,7 +14,7 @@ export function WhatsAppProductButton({ product }: WhatsAppProductButtonProps) {
   const format = useFormatter()
 
   const handleWhatsAppClick = () => {
-    const phoneNumber = "59891369739"
+    const phoneNumber = WHATSAPP_PHONE
     const currentUrl = typeof window !== "undefined" ? window.location.href : ""
     
     const message = t("message", {

@@ -16,6 +16,7 @@ import { X, Trash2, ShoppingCart, Plus, Minus, Lock } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { useCart } from "@/context/cart-context"
 import { formatPrice } from "@/lib/i18n/config"
+import { WHATSAPP_PHONE } from "@/lib/whatsapp"
 
 export function CartDrawer() {
   const t = useTranslations("cart")
@@ -24,7 +25,7 @@ export function CartDrawer() {
     useCart()
 
   const handleWhatsAppCheckout = () => {
-    const phoneNumber = "59891369739"
+    const phoneNumber = WHATSAPP_PHONE
     let itemsText = ""
     items.forEach(({ product, quantity }) => {
       itemsText += `${t("whatsappItem", {

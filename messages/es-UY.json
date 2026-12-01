@@ -180,9 +180,20 @@
         "messagePlaceholder": "Escribe tu mensaje...",
         "sending": "Enviando...",
         "send": "Enviar mensaje",
-        "missingFields": "Por favor completa todos los campos",
         "sent": "¡Mensaje enviado con éxito! ✉️",
-        "sentDescription": "Gracias {name}, nos pondremos en contacto a {email} a la brevedad."
+        "sentDescription": "Gracias {name}, nos pondremos en contacto a {email} a la brevedad.",
+        "whatsappLabel": "WhatsApp",
+        "whatsapp": "Escríbenos por WhatsApp",
+        "whatsappMessage": "¡Hola! Quería hacerles una consulta.",
+        "errors": {
+          "nameRequired": "Escribe tu nombre",
+          "nameTooLong": "El nombre no puede superar los 100 caracteres",
+          "emailInvalid": "Escribe un email válido",
+          "messageTooShort": "El mensaje debe tener al menos 10 caracteres",
+          "messageTooLong": "El mensaje no puede superar los 5000 caracteres",
+          "missingFields": "Por favor completa todos los campos",
+          "sendFailed": "No pudimos enviar tu mensaje. Prueba de nuevo en un rato o escríbenos a truejoyproject@gmail.com"
+        }
       },
       "testimonials": {
         "title": "Qué dicen de nuestros juegos...",

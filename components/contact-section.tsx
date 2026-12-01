@@ -1,9 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Mail, MapPin, Instagram, Loader2, Send } from "lucide-react"
+import { Mail, MapPin, Instagram, MessageCircle, Loader2, Send } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
+import { parseContactInput } from "@/lib/contact-schema"
+import { sendContactMessage } from "@/app/contacto/actions"
+import { whatsappUrl } from "@/lib/whatsapp"
 import { ScrollReveal, StaggerContainer, StaggerItem } from "./scroll-reveal"
 
 export function ContactSection() {
@@ -11,26 +14,44 @@ export function ContactSection() {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
+  const [website, setWebsite] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // Los textos de error son claves: se traducen con el traductor raíz
+  const tRoot = useTranslations()
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      toast.error(t("missingFields"))
+    if (isSubmitting) return
+
+    // Chequeo solo de UX: el servidor vuelve a validar todo
+    const input = { name, email, message, website }
+    const local = parseContactInput(input)
+    if (!local.ok) {
+      toast.error(tRoot(local.error))
       return
     }
 
     setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
+    try {
+      const result = await sendContactMessage(input)
+      if (!result.ok) {
+        // No se limpia el formulario: el visitante conserva lo que escribió
+        toast.error(tRoot(result.error))
+        return
+      }
       toast.success(t("sent"), {
-        description: t("sentDescription", { name, email }),
+        description: t("sentDescription", { name: name.trim(), email: email.trim() }),
         duration: 5000,
       })
       setName("")
       setEmail("")
       setMessage("")
-    }, 800)
+      setWebsite("")
+    } catch {
+      toast.error(tRoot("storefront.home.contact.errors.sendFailed"))
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -71,6 +92,17 @@ export function ContactSection() {
                   </div>
                 </a>
               </StaggerItem>
+              <StaggerItem variant="fadeUp">
+                <a href={whatsappUrl(t("whatsappMessage"))} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 group">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 group-hover:bg-white/30 transition-colors">
+                    <MessageCircle className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-white/60 uppercase tracking-wider">{t("whatsappLabel")}</p>
+                    <p className="text-base text-white group-hover:underline">{t("whatsapp")}</p>
+                  </div>
+                </a>
+              </StaggerItem>
               <StaggerItem variant="wobble">
                 <div className="flex items-center gap-4">
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20">
@@ -86,7 +118,7 @@ export function ContactSection() {
           </ScrollReveal>
 
           <ScrollReveal variant="slideLeft" delay={0.2} className="bg-white/10 rounded-3xl p-8 backdrop-blur-sm">
-            <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+            <form className="relative flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
               <div>
                 <label
                   htmlFor="name"
@@ -136,6 +168,17 @@ export function ContactSection() {
                   onChange={(e) => setMessage(e.target.value)}
                   className="w-full bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-true-orange resize-none"
                   placeholder={t("messagePlaceholder")}
+                />
+              </div>
+              {/* Señuelo anti-bot: fuera de pantalla y fuera del orden de tabulación */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
                 />
               </div>
               <button
