@@ -21,8 +21,10 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 
 ## Conventions
 - Identifiers in English; code comments in Spanish.
-- The site is multi-language. Every user-facing string must be translatable through `next-intl` (default locale `es-AR`, Rioplatense voseo: "Revisá", "Agregá"); format dates and currency through the locale, never hardcoded.
-- `next-intl` is not set up yet (migration is the next planned task). Until it lands, do not add new hardcoded user-facing strings without telling the user.
+- The site is multi-language. Every user-facing string must be translatable through `next-intl` (locale `es-UY`, Rioplatense voseo: "Revisá", "Agregá"); format dates and currency through the locale, never hardcoded.
+- `next-intl` runs without i18n routing: fixed locale, no `[locale]` segment, nothing in `proxy.ts`. Config in `i18n/request.ts` and `lib/i18n/config.ts` (formats, `formatPrice(format, price)`); messages in `messages/es-UY.json` by namespace (`common`, `storefront`, `cart`, `auth`, `profile`, `admin`). Keys are typed (`global.d.ts`): a missing key fails `npm run typecheck`.
+- Pure rules and zod schemas return message keys (`lib/i18n/keys.ts`), never text; the UI translates them. Supabase auth errors map by code in `lib/auth-errors.ts`; the raw message goes only to the server log.
+- Lint enforces it: `react/jsx-no-literals` plus `no-restricted-syntax` on `aria-label`/`alt`/`placeholder`/`title` in `app/` and `components/` (not `components/ui/`). Strings outside JSX (toasts, WhatsApp text, metadata, data arrays) are not caught: route them through messages by hand.
 - Conventional Commits. kebab-case filenames, named component exports.
 - UI built only from shadcn/Radix plus brand tokens (`true-orange`, `true-beige-*`, `CloudTitle`); no other UI libraries.
 - Validate form/action input with zod (already installed).
