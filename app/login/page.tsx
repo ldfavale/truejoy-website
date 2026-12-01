@@ -5,16 +5,19 @@ import Link from "next/link"
 import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Eye, EyeOff, Loader2, LogIn } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { login } from "@/app/auth/actions"
 import { useAuth } from "@/context/auth-context"
+import type { AuthErrorKey } from "@/lib/i18n/keys"
 
 function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<AuthErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
   const searchParams = useSearchParams()
   const router = useRouter()
   const { syncSession } = useAuth()
+  const t = useTranslations()
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -27,7 +30,7 @@ function LoginForm() {
     startTransition(async () => {
       const result = await login(formData)
       if ("error" in result) {
-        setError(translateError(result.error))
+        setError(result.error)
         return
       }
       // El login fue en el servidor: actualizar el header antes de navegar
@@ -41,8 +44,8 @@ function LoginForm() {
       {/* Error message */}
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl px-4 py-3 flex items-start gap-2">
-          <span className="mt-0.5 shrink-0">⚠️</span>
-          <span>{error}</span>
+          <span className="mt-0.5 shrink-0">{t("auth.warningIcon")}</span>
+          <span>{t(error)}</span>
         </div>
       )}
 
@@ -52,7 +55,7 @@ function LoginForm() {
           htmlFor="login-email"
           className="block text-sm font-semibold text-true-navy tracking-wide"
         >
-          Email
+          {t("auth.email")}
         </label>
         <input
           id="login-email"
@@ -60,7 +63,7 @@ function LoginForm() {
           type="email"
           autoComplete="email"
           required
-          placeholder="tu@email.com"
+          placeholder={t("auth.emailPlaceholder")}
           className="w-full border border-true-beige-border rounded-2xl px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-true-orange/30 focus:border-true-orange transition-colors"
         />
       </div>
@@ -71,7 +74,7 @@ function LoginForm() {
           htmlFor="login-password"
           className="block text-sm font-semibold text-true-navy tracking-wide"
         >
-          Contraseña
+          {t("auth.password")}
         </label>
         <div className="relative">
           <input
@@ -80,14 +83,14 @@ function LoginForm() {
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            placeholder="••••••••"
+            placeholder={t("auth.login.passwordPlaceholder")}
             className="w-full border border-true-beige-border rounded-2xl px-4 py-2.5 pr-11 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-true-orange/30 focus:border-true-orange transition-colors"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-true-gray hover:text-true-orange transition-colors"
-            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+            aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
           >
             {showPassword ? (
               <EyeOff className="w-4 h-4" />
@@ -108,21 +111,21 @@ function LoginForm() {
         {isPending ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
-            Ingresando...
+            {t("auth.login.submitting")}
           </>
         ) : (
-          "Ingresar"
+          t("auth.login.submit")
         )}
       </button>
 
       {/* Register link */}
       <p className="text-center text-sm text-true-gray pt-2">
-        ¿No tenés cuenta?{" "}
+        {t("auth.login.noAccount")}{" "}
         <Link
           href="/register"
           className="text-true-orange font-semibold hover:underline"
         >
-          Crear una cuenta
+          {t("auth.login.createAccount")}
         </Link>
       </p>
     </form>
@@ -130,6 +133,8 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+  const t = useTranslations("auth")
+
   return (
     <div className="min-h-screen bg-true-beige-light flex flex-col items-center justify-center px-4 py-12">
       {/* Logo */}
@@ -137,7 +142,7 @@ export default function LoginPage() {
         <div className="relative w-40 h-14">
           <Image
             src="/images/logo-truejoy.png"
-            alt="True Joy Logo"
+            alt={t("logoAlt")}
             fill
             className="object-contain"
           />
@@ -152,15 +157,15 @@ export default function LoginPage() {
             <LogIn className="w-5 h-5 text-true-orange" />
           </div>
           <h1 className="text-2xl font-bold text-true-navy tracking-wide">
-            Iniciar sesión
+            {t("login.title")}
           </h1>
           <p className="text-sm text-true-gray mt-1">
-            ¡Bienvenido/a de vuelta!
+            {t("login.subtitle")}
           </p>
         </div>
 
         {/* Form */}
-        <Suspense fallback={<div className="px-8 py-8 text-center text-sm text-true-gray">Cargando...</div>}>
+        <Suspense fallback={<div className="px-8 py-8 text-center text-sm text-true-gray">{t("login.loading")}</div>}>
           <LoginForm />
         </Suspense>
       </div>
@@ -170,18 +175,8 @@ export default function LoginPage() {
         href="/"
         className="mt-6 text-sm text-true-gray hover:text-true-orange transition-colors"
       >
-        ← Volver al inicio
+        {t("backHome")}
       </Link>
     </div>
   )
-}
-
-function translateError(error: string): string {
-  if (error.includes("Invalid login credentials"))
-    return "Email o contraseña incorrectos."
-  if (error.includes("Email not confirmed"))
-    return "Debés confirmar tu email antes de iniciar sesión. Revisá tu bandeja de entrada."
-  if (error.includes("too many requests"))
-    return "Demasiados intentos. Esperá unos minutos antes de volver a intentar."
-  return error
 }
