@@ -1,0 +1,426 @@
+{
+  "auth": {
+    "errors": {
+      "invalidCredentials": "El email o la contraseña no son correctos.",
+      "emailExists": "Ya existe una cuenta con ese email.",
+      "weakPassword": "Elegí una contraseña más segura.",
+      "emailNotConfirmed": "Todavía no confirmaste tu email. Revisá tu bandeja de entrada.",
+      "rateLimit": "Hiciste demasiados intentos. Esperá unos minutos y probá de nuevo.",
+      "unknown": "No pudimos completar la operación. Probá de nuevo.",
+      "invalidEmail": "El email ingresado no es válido."
+    },
+    "warningIcon": "⚠️",
+    "successIcon": "✅",
+    "logoAlt": "True Joy Logo",
+    "backHome": "← Volver al inicio",
+    "email": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "password": "Contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "login": {
+      "title": "Iniciar sesión",
+      "subtitle": "¡Bienvenido/a de vuelta!",
+      "loading": "Cargando...",
+      "passwordPlaceholder": "••••••••",
+      "submit": "Ingresar",
+      "submitting": "Ingresando...",
+      "noAccount": "¿No tenés cuenta?",
+      "createAccount": "Crear una cuenta"
+    },
+    "register": {
+      "title": "Crear cuenta",
+      "subtitle": "Registrate para hacer tus pedidos",
+      "name": "Nombre completo",
+      "namePlaceholder": "Tu nombre",
+      "passwordPlaceholder": "Mínimo 6 caracteres",
+      "confirmPassword": "Confirmar contraseña",
+      "confirmPasswordPlaceholder": "Repetí tu contraseña",
+      "submit": "Crear cuenta",
+      "submitting": "Creando cuenta...",
+      "hasAccount": "¿Ya tenés cuenta?",
+      "login": "Iniciar sesión",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "passwordTooShort": "La contraseña debe tener al menos 6 caracteres.",
+      "success": "¡Cuenta creada! Revisá tu email para confirmar tu registro."
+    }
+  },
+  "profile": {
+    "metadata": {
+      "title": "Mi Perfil - True Joy",
+      "description": "Administrá tu cuenta y revisá tus pedidos."
+    },
+    "title": "Mi cuenta",
+    "memberSince": "Miembro desde {date}",
+    "accountInfo": "Información de la cuenta",
+    "name": "Nombre",
+    "noName": "Sin nombre registrado",
+    "email": "Email",
+    "orders": "Mis pedidos",
+    "noOrders": "Todavía no realizaste ningún pedido. ¡Explorá nuestro <link>catálogo</link> y encontrá tu juego favorito!",
+    "signOut": "Cerrar sesión"
+  },
+  "storefront": {
+    "gallery": {
+      "photoAlt": "{productName} - foto {position} de {total}",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "close": "Cerrar",
+      "openLightbox": "Ampliar foto: {alt}",
+      "lightboxTitle": "Fotos de {productName}",
+      "lightboxHint": "Usá las flechas para cambiar de foto. Pellizcá, usá la rueda o hacé doble clic para hacer zoom.",
+      "goTo": "Ver foto {position}",
+      "imageUnavailable": "Imagen no disponible"
+    },
+    "product": {
+      "metadataTitle": "{productName} - True Joy",
+      "backToCatalog": "Volver al catálogo",
+      "ageBadge": "Edad: {ageRange} años",
+      "inStock": "Disponible ({stock} unidades en stock)",
+      "outOfStock": "Agotado",
+      "previousPrice": "Precio anterior:",
+      "currentPrice": "Precio actual:",
+      "shipping": "Envíos a todo Uruguay (DAC, Mirtrans, Correo Uruguayo)",
+      "securePurchase": "Compra segura y atención personalizada",
+      "inspired": "Inspirado en la palabra de Dios",
+      "howToPlay": "¿Cómo se juega? Ver video tutorial",
+      "videoTitle": "Video tutorial de {productName}"
+    },
+    "addToCart": {
+      "outOfStockLabel": "Producto agotado",
+      "addedLabel": "Producto añadido al carrito",
+      "addLabel": "Añadir al carrito",
+      "added": "¡Añadido al carrito!",
+      "outOfStock": "Agotado",
+      "add": "Añadir al Carrito"
+    },
+    "whatsapp": {
+      "label": "Consultar por WhatsApp",
+      "message": "¡Hola True Joy! 🎲 Me interesa consultar/solicitar el juego:\n\n*{productName}*\nPrecio: {price}\n\nEnlace: {url}"
+    },
+    "catalog": {
+      "metadata": {
+        "title": "Catálogo de Juegos de Mesa Cristianos - True Joy",
+        "description": "Explora nuestro catálogo completo de juegos de mesa inspirados en la Biblia. Filtra por edad, categoría y busca tu juego preferido."
+      },
+      "title": "Catálogo",
+      "searchPlaceholder": "Buscar juegos por nombre o descripción...",
+      "sortBy": "Ordenar por:",
+      "sortRelevance": "Relevancia",
+      "sortNameAsc": "Nombre (A-Z)",
+      "sortPriceAsc": "Menor precio",
+      "sortPriceDesc": "Mayor precio",
+      "sortNewest": "Más nuevos",
+      "category": "Categoría:",
+      "allCategories": "Todos",
+      "ageRange": "Rango de edad:",
+      "allAges": "Todas las edades",
+      "ageOption": "{range} años",
+      "showing": "Mostrando {from}–{to} de {total} juegos",
+      "noResults": "No se encontraron juegos",
+      "noResultsHint": "Intenta cambiar los filtros de categoría, edad o escribe otro término de búsqueda.",
+      "clearFilters": "Limpiar filtros",
+      "watchVideoOf": "Ver video de {productName}",
+      "ageBadge": "{range} años",
+      "defaultCategory": "Juego de Mesa",
+      "stock": "Stock ({stock})",
+      "outOfStock": "Agotado",
+      "details": "Detalles",
+      "addToCartLabel": "Añadir {productName} al carrito",
+      "add": "Añadir",
+      "closePreview": "Cerrar vista previa",
+      "watchVideo": "Ver video",
+      "fullDetails": "Ficha completa",
+      "videoTitle": "Video tutorial de {productName}"
+    },
+    "pagination": {
+      "previousLabel": "Página anterior",
+      "previous": "Anterior",
+      "nextLabel": "Página siguiente",
+      "next": "Siguiente"
+    },
+    "home": {
+      "catalog": {
+        "ageLabel": "Años",
+        "family": "Para toda la familia",
+        "seeAll": "Ver todos",
+        "catalog": "Catálogo"
+      },
+      "hero": {
+        "quoteStart": "\"El corazón alegre es",
+        "quoteEnd": "una buena medicina...\"",
+        "quoteSource": "PROVERBIOS 17:22",
+        "logoAlt": "True Joy - a la mesa con Jesús",
+        "tagline": "Juegos para todos"
+      },
+      "about": {
+        "title": "Sobre nosotros",
+        "body": "Somos una familia apasionada por compartir la Palabra de Dios a través del juego. Creemos que los momentos más significativos nacen cuando nos sentamos juntos a la mesa, riendo, aprendiendo y creciendo en fe. Cada uno de nuestros juegos está diseñado con amor para llevar alegría verdadera a tu hogar.",
+        "photoAlt": "Familia"
+      },
+      "gozate": {
+        "imageAlt": "Familia jugando juegos de mesa",
+        "lineOne": "Gózate en la",
+        "lineTwo": "Palabra de Dios"
+      },
+      "contact": {
+        "title": "CONTACTO",
+        "intro": "Nos encantaría saber de ti. Si tienes preguntas sobre nuestros juegos o quieres colaborar con nosotros, no dudes en escribirnos.",
+        "emailLabel": "Email",
+        "email": "truejoyproject@gmail.com",
+        "instagramLabel": "Instagram",
+        "instagram": "@truejoyproject",
+        "locationLabel": "Ubicación",
+        "location": "Maldonado, Uruguay",
+        "name": "Nombre",
+        "namePlaceholder": "Tu nombre",
+        "emailField": "Email",
+        "emailPlaceholder": "tu@email.com",
+        "message": "Mensaje",
+        "messagePlaceholder": "Escribe tu mensaje...",
+        "sending": "Enviando...",
+        "send": "Enviar mensaje",
+        "missingFields": "Por favor completa todos los campos",
+        "sent": "¡Mensaje enviado con éxito! ✉️",
+        "sentDescription": "Gracias {name}, nos pondremos en contacto a {email} a la brevedad."
+      },
+      "testimonials": {
+        "title": "Qué dicen de nuestros juegos...",
+        "quote": "“{text}”",
+        "items": {
+          "garcia": {
+            "text": "Desde que compramos 'Luz, Biblia, Acción', nuestras tardes de domingo cambiaron por completo. Es increíble ver cómo mis hijos dejan las pantallas para sentarse juntos a jugar, hacer mímica y reír aprendiendo historias de la Biblia. ¡Totalmente recomendado!",
+            "author": "Familia García",
+            "role": "Jugadores frecuentes"
+          },
+          "roberto": {
+            "text": "Como abuelo, a veces me costaba encontrar actividades para compartir con mis nietos. Los juegos de memoria '¿Recuerdas?' han sido un puente maravilloso. Son fáciles de aprender y nos mantienen la mente ágil.",
+            "author": "Roberto y sus nietos",
+            "role": "Abuelo de 3 niños"
+          },
+          "yasmir": {
+            "text": "Mis hijos y sus amigos siempre buscan juegos rápidos y divertidos para sus tardes. '¿Quién Soy?' en edición personajes bíblicos es un éxito rotundo. Las partidas son súper dinámicas y siempre los dejan con ganas de más.",
+            "author": "Yasmir (Mamá de Sofia)",
+            "role": "Grupo de amigos"
+          },
+          "perez": {
+            "text": "La calidad de los materiales y las ilustraciones es excepcional. A mis hijas pequeñas les encantan las cartas y las historias bíblicas adaptadas. Además, las mecánicas son claras y fáciles de entender para ellas.",
+            "author": "Familia Pérez",
+            "role": "Padres de dos niñas"
+          },
+          "laura": {
+            "text": "En la escuela dominical y grupos de niños lo usamos como herramienta didáctica y los chicos están fascinados. Aprenden valores bíblicos, a colaborar y a esperar su turno de una forma alegre y participativa.",
+            "author": "Laura M. y sus alumnos",
+            "role": "Docente y líder de niños"
+          }
+        }
+      },
+      "tutorials": {
+        "title": "Tutoriales",
+        "modalTitle": "Tutorial: {name}",
+        "close": "Cerrar tutorial",
+        "videoTitle": "Tutorial de {name}",
+        "demoNotice": "<strong>Demostración para Portfolio:</strong> Este video es un tutorial de muestra en YouTube. El video tutorial oficial de True Joy estará disponible muy pronto.",
+        "items": {
+          "luzBibliaAccion": {
+            "name": "Luz, Biblia, Acción",
+            "alt": "Tutorial Luz, Biblia, Acción",
+            "description": "Juego de mímica y equipo con historias bíblicas"
+          },
+          "quienSoy": {
+            "name": "¿Quién Soy? Biblia",
+            "alt": "Tutorial ¿Quién Soy?",
+            "description": "Deducción rápida de personajes bíblicos"
+          },
+          "recuerdasNoe": {
+            "name": "¿Recuerdas? Noé",
+            "alt": "Tutorial El Arca de Noé",
+            "description": "Memoria visual y atención para primera infancia"
+          },
+          "recuerdasEster": {
+            "name": "¿Recuerdas? Ester",
+            "alt": "Tutorial La Reina Ester",
+            "description": "Juego didáctico y formativo en familia"
+          },
+          "recuerdasDavid": {
+            "name": "¿Recuerdas? David",
+            "alt": "Tutorial El Rey David",
+            "description": "Concentración y valores bíblicos para niños"
+          }
+        }
+      }
+    }
+  },
+  "admin": {
+    "metadata": {
+      "title": "Panel admin - True Joy"
+    },
+    "errors": {
+      "photoTooLarge": "La imagen supera los 5 MB",
+      "photoFormat": "Formato no soportado. Usá JPG, PNG o WebP",
+      "photoLimit": "Máximo 8 fotos por producto",
+      "photoRequired": "Agregá al menos una foto para publicar",
+      "photoInvalidUrl": "Hay una foto con una dirección no permitida. Quitala y volvé a subirla.",
+      "duplicateSlug": "Ya existe un producto con ese slug",
+      "stale": "Este producto fue modificado por otra persona. Recargá para ver los cambios.",
+      "youtube": "Pegá un link de YouTube válido",
+      "nameRequired": "Ingresá un nombre",
+      "newCategoryRequired": "Ingresá el nombre de la nueva categoría",
+      "nameTooLong": "El nombre puede tener hasta 120 caracteres",
+      "slugFormat": "Usá solo minúsculas, números y guiones (por ejemplo: quien-soy)",
+      "price": "Ingresá un precio entero mayor a 0, sin decimales",
+      "compareAtPrice": "El precio anterior tiene que ser un número entero mayor al precio (o quedar vacío)",
+      "stock": "Ingresá un stock entero de 0 o más",
+      "playersMin": "Ingresá un número entero de 1 o más",
+      "playersRange": "El máximo no puede ser menor que el mínimo",
+      "duration": "Ingresá una duración en minutos mayor a 0",
+      "invalidData": "Los datos enviados no son válidos. Recargá la página y probá de nuevo.",
+      "notAuthorized": "No tenés permiso para hacer esto. Cerrá sesión y volvé a ingresar.",
+      "notFound": "El producto ya no existe",
+      "alreadyCreated": "Este producto ya se creó. Volvé al listado para editarlo.",
+      "saveFailed": "No pudimos guardar el producto. Probá de nuevo.",
+      "uploadFailed": "No pudimos subir la imagen. Probá de nuevo.",
+      "loadFailed": "No pudimos cargar los productos. Probá de nuevo.",
+      "quickSaveFailed": "No se pudo guardar el cambio. Probá de nuevo."
+    },
+    "nav": {
+      "panel": "Panel admin"
+    },
+    "list": {
+      "title": "Productos",
+      "newProduct": "Nuevo producto",
+      "searchPlaceholder": "Buscar por nombre o slug",
+      "empty": "No hay productos para mostrar.",
+      "published": "Publicado",
+      "featured": "Destacado",
+      "name": "Nombre",
+      "price": "Precio",
+      "stock": "Stock",
+      "actions": "Acciones",
+      "edit": "Editar",
+      "viewInStore": "Ver en tienda",
+      "publishNeedsPhoto": "Agregá al menos una foto para publicarlo",
+      "publishedLabel": "Publicado: {productName}",
+      "featuredLabel": "Destacado: {productName}",
+      "stockLabel": "Stock de {productName}",
+      "nameLabel": "Nombre de {productName}",
+      "editNameLabel": "Editar nombre de {productName}",
+      "nameEditHint": "Enter para guardar, Esc para cancelar",
+      "statusFilterLabel": "Filtrar por estado",
+      "statusFilters": {
+        "todos": "Todos",
+        "publicados": "Publicados",
+        "archivados": "Archivados",
+        "destacados": "Destacados"
+      },
+      "disabledSwitchLabel": "{label}. {reason}"
+    },
+    "form": {
+      "createTitle": "Nuevo producto",
+      "editTitle": "Editar producto",
+      "back": "Volver al listado",
+      "name": "Nombre",
+      "slug": "Slug (dirección de la página)",
+      "slugHint": "Si cambiás el slug de un producto publicado, los links con el slug anterior dejan de funcionar.",
+      "description": "Descripción",
+      "price": "Precio",
+      "compareAtPrice": "Precio anterior (tachado)",
+      "stock": "Stock",
+      "category": "Categoría",
+      "noCategory": "Sin categoría",
+      "newCategory": "Nueva categoría…",
+      "newCategoryName": "Nombre de la nueva categoría",
+      "ageRange": "Rango de edad",
+      "noAgeRange": "Sin especificar",
+      "ageOption": "{range} años",
+      "playersMin": "Jugadores (mínimo)",
+      "playersMax": "Jugadores (máximo)",
+      "duration": "Duración (minutos)",
+      "sku": "SKU",
+      "contents": "Contenido de la caja",
+      "tutorialUrl": "Video tutorial (YouTube)",
+      "tutorialUrlPlaceholder": "https://youtu.be/…",
+      "isActive": "Publicado",
+      "isActiveHint": "Si lo desactivás, el producto queda archivado y no se ve en la tienda.",
+      "featured": "Destacado",
+      "featuredHint": "Aparece primero en el inicio y en el catálogo.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Producto guardado",
+      "fixErrors": "Revisá los campos marcados."
+    },
+    "markdown": {
+      "write": "Escribir",
+      "preview": "Vista previa",
+      "emptyPreview": "No hay nada para mostrar.",
+      "placeholder": "texto",
+      "toolbar": "Formato de {fieldLabel}",
+      "formats": {
+        "bold": "Negrita",
+        "italic": "Cursiva",
+        "bulletList": "Lista con viñetas",
+        "orderedList": "Lista numerada"
+      }
+    },
+    "photos": {
+      "title": "Fotos ({count}/{max})",
+      "hint": "Hasta 8 fotos JPG, PNG o WebP de 5 MB cada una. La primera es la principal. Arrastralas para ordenarlas.",
+      "add": "Agregar fotos",
+      "uploading": "Subiendo…",
+      "main": "Principal",
+      "alt": "Texto alternativo",
+      "altLabel": "Texto alternativo {position}",
+      "remove": "Quitar foto",
+      "moveBack": "Mover antes",
+      "moveForward": "Mover después",
+      "drag": "Arrastrar para ordenar"
+    }
+  },
+  "common": {
+    "nav": {
+      "links": {
+        "home": "Inicio",
+        "catalog": "Catálogo",
+        "tutorials": "Tutoriales",
+        "about": "Sobre nosotros",
+        "contact": "Contacto"
+      },
+      "login": "Iniciar sesión",
+      "userMenu": "Menú de usuario",
+      "profile": "Mi perfil",
+      "signOut": "Cerrar sesión",
+      "logoAlt": "True Joy Logo",
+      "searchPlaceholder": "Buscar...",
+      "searchLabel": "Buscar juegos",
+      "searchSubmit": "Buscar",
+      "cartLabel": "Carrito ({count} productos)",
+      "cartBadgeOverflow": "9+",
+      "closeMenu": "Cerrar menú",
+      "openMenu": "Abrir menú"
+    },
+    "metadata": {
+      "title": "True Joy - A la mesa con Jesús",
+      "description": "Juegos cristianos para toda la familia. Gózate en la Palabra de Dios con nuestros juegos de mesa."
+    }
+  },
+  "cart": {
+    "label": "Carrito de compras",
+    "title": "Mi carrito",
+    "close": "Cerrar carrito",
+    "empty": "Tu carrito está vacío",
+    "emptyHint": "Explorá nuestros juegos y añadí alguno 🎲",
+    "browseCatalog": "Ver catálogo",
+    "removeItem": "Eliminar {productName} del carrito",
+    "decrease": "Disminuir cantidad",
+    "increase": "Aumentar cantidad",
+    "subtotal": "Subtotal ({count, plural, one {# producto} other {# productos}})",
+    "whatsappLabel": "Pedir por WhatsApp",
+    "whatsapp": "Consultar / Pedir por WhatsApp",
+    "checkoutLabel": "Proceder al pago (disponible próximamente)",
+    "checkout": "Proceder al pago",
+    "checkoutSoon": "Los pagos se activarán en la Fase 4 🚀",
+    "keepShopping": "Seguir comprando →",
+    "whatsappItem": "• {quantity}x *{productName}* ({price})",
+    "whatsappMessage": "¡Hola True Joy! 🎲 Me interesa encargar los siguientes juegos:\n\n{items}\n*Total:* {total}\n\n¿Me indican cómo coordinar el pago (Transferencia / Mercado Pago) y el envío en Uruguay?"
+  }
+}

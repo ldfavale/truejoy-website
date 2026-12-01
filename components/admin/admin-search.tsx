@@ -3,11 +3,10 @@
 import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Input } from "@/components/ui/input"
 import { adminListHref, type AdminStatus } from "@/lib/admin/list-rules"
-import { adminMessages } from "@/lib/admin/messages"
 
-const messages = adminMessages.list
 // Espera desde la última tecla antes de buscar
 const SEARCH_DELAY_MS = 300
 
@@ -18,6 +17,7 @@ interface AdminSearchProps {
 
 export function AdminSearch({ search, status }: AdminSearchProps) {
   const router = useRouter()
+  const t = useTranslations("admin.list")
   const [draft, setDraft] = useState(search)
   const [pending, startTransition] = useTransition()
   // Última búsqueda pedida desde acá: su respuesta no debe pisar lo que se siguió escribiendo
@@ -62,8 +62,8 @@ export function AdminSearch({ search, status }: AdminSearchProps) {
         name="q"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        placeholder={messages.searchPlaceholder}
-        aria-label={messages.searchPlaceholder}
+        placeholder={t("searchPlaceholder")}
+        aria-label={t("searchPlaceholder")}
         className="bg-white pr-9"
       />
       {pending && (

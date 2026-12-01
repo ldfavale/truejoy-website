@@ -2,15 +2,14 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
 import { ProductImage } from "@/components/product-image"
 import { ProductLightbox } from "@/components/product-lightbox"
-import { photoAlt } from "@/lib/product-rules"
-import { storefrontMessages } from "@/lib/storefront-messages"
+import { customPhotoAlt } from "@/lib/product-rules"
 import { hoverOrigin } from "@/lib/zoom"
 import { cn } from "@/lib/utils"
 
-const messages = storefrontMessages.gallery
 const HOVER_SCALE = 2.2
 
 // Con mouse no se arrastra: el puntero queda para el zoom y se navega con flechas o miniaturas
@@ -59,6 +58,7 @@ interface ProductGalleryProps {
 }
 
 export function ProductGallery({ productName, photos }: ProductGalleryProps) {
+  const t = useTranslations("storefront.gallery")
   const [api, setApi] = useState<CarouselApi>()
   const [selected, setSelected] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -66,7 +66,7 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
 
   const items = photos.map((photo, index) => ({
     url: photo.url,
-    alt: photoAlt(productName, index, photos.length, photo.alt),
+    alt: customPhotoAlt(photo.alt) ?? t("photoAlt", { productName, position: index + 1, total: photos.length }),
   }))
   const hasMany = items.length > 1
 
@@ -106,7 +106,7 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
                   type="button"
                   className="relative block aspect-square w-full cursor-zoom-in"
                   onClick={() => setLightboxOpen(true)}
-                  aria-label={`${messages.openLightbox}: ${photo.alt}`}
+                  aria-label={t("openLightbox", { alt: photo.alt })}
                   tabIndex={index === selected ? 0 : -1}
                   aria-hidden={index !== selected}
                 >
@@ -119,10 +119,10 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
 
         {hasMany && (
           <>
-            <button type="button" className={`${arrowClass} left-3`} onClick={() => api?.scrollPrev()} disabled={selected === 0} aria-label={messages.previous}>
+            <button type="button" className={`${arrowClass} left-3`} onClick={() => api?.scrollPrev()} disabled={selected === 0} aria-label={t("previous")}>
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <button type="button" className={`${arrowClass} right-3`} onClick={() => api?.scrollNext()} disabled={selected === items.length - 1} aria-label={messages.next}>
+            <button type="button" className={`${arrowClass} right-3`} onClick={() => api?.scrollNext()} disabled={selected === items.length - 1} aria-label={t("next")}>
               <ChevronRight className="h-5 w-5" />
             </button>
           </>
@@ -139,7 +139,7 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
                 type="button"
                 className="flex h-8 w-6 items-center justify-center cursor-pointer"
                 onClick={() => api?.scrollTo(index)}
-                aria-label={messages.goTo(index + 1)}
+                aria-label={t("goTo", { position: index + 1 })}
                 aria-current={index === selected}
               >
                 <span className={cn("h-2 rounded-full transition-all", index === selected ? "w-5 bg-true-orange" : "w-2 bg-true-beige-border")} />
@@ -158,7 +158,7 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
                   index === selected ? "border-true-orange" : "border-transparent hover:border-true-beige-border",
                 )}
                 onClick={() => api?.scrollTo(index)}
-                aria-label={messages.goTo(index + 1)}
+                aria-label={t("goTo", { position: index + 1 })}
                 aria-current={index === selected}
               >
                 <ProductImage src={photo.url} alt="" fill sizes="96px" className="object-cover" />

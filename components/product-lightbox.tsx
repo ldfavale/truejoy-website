@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { ProductImage } from "@/components/product-image"
-import { storefrontMessages } from "@/lib/storefront-messages"
 import { clampView, INITIAL_VIEW, zoomAt, type ZoomView } from "@/lib/zoom"
 
-const messages = storefrontMessages.gallery
 const DOUBLE_CLICK_SCALE = 2.5
 const SWIPE_DISTANCE = 60
 
@@ -156,6 +155,7 @@ export function ProductLightbox({
   onIndexChange,
   onRestoreFocus,
 }: ProductLightboxProps) {
+  const t = useTranslations("storefront.gallery")
   const hasMany = photos.length > 1
   const go = (step: 1 | -1) => {
     if (hasMany) onIndexChange((index + step + photos.length) % photos.length)
@@ -178,22 +178,22 @@ export function ProductLightbox({
           if (event.key === "ArrowRight") go(1)
         }}
       >
-        <DialogTitle className="sr-only">{messages.lightboxTitle(productName)}</DialogTitle>
-        <DialogDescription className="sr-only">{messages.lightboxHint}</DialogDescription>
+        <DialogTitle className="sr-only">{t("lightboxTitle", { productName })}</DialogTitle>
+        <DialogDescription className="sr-only">{t("lightboxHint")}</DialogDescription>
 
         {/* key: cada foto arranca sin zoom */}
         <ZoomStage key={`${index}-${photo.url}`} photo={photo} onSwipe={go} />
 
-        <DialogClose className={`${buttonClass} right-4 top-4`} aria-label={messages.close}>
+        <DialogClose className={`${buttonClass} right-4 top-4`} aria-label={t("close")}>
           <X className="h-5 w-5" />
         </DialogClose>
 
         {hasMany && (
           <>
-            <button type="button" className={`${buttonClass} left-3 top-1/2 -translate-y-1/2`} onClick={() => go(-1)} aria-label={messages.previous}>
+            <button type="button" className={`${buttonClass} left-3 top-1/2 -translate-y-1/2`} onClick={() => go(-1)} aria-label={t("previous")}>
               <ChevronLeft className="h-6 w-6" />
             </button>
-            <button type="button" className={`${buttonClass} right-3 top-1/2 -translate-y-1/2`} onClick={() => go(1)} aria-label={messages.next}>
+            <button type="button" className={`${buttonClass} right-3 top-1/2 -translate-y-1/2`} onClick={() => go(1)} aria-label={t("next")}>
               <ChevronRight className="h-6 w-6" />
             </button>
             <p aria-live="polite" className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-true-navy">

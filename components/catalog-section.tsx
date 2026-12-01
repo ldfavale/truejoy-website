@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Plus, ArrowRight } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { StaggerContainer, StaggerItem } from "./scroll-reveal"
 import { CloudTitle } from "./cloud-title"
 import { HOME_PRODUCTS_QUERY, homeProductsApiPath } from "@/lib/storefront-rules"
@@ -15,17 +16,14 @@ const gameCardVariants = ["scale", "pop", "fadeUp", "rotateIn", "wobble"] as con
 const ageCategories = [
   {
     range: "2 - 5",
-    label: "Años",
     bgColor: "bg-true-light-gray",
   },
   {
     range: "6 - 12",
-    label: "Años",
     bgColor: "bg-true-blue",
   },
   {
     range: "12 - 120",
-    label: "Años",
     bgColor: "bg-true-sky",
     textColor: "text-true-gray",
   },
@@ -36,6 +34,8 @@ interface CatalogSectionProps {
 }
 
 export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
+  const t = useTranslations("storefront.home.catalog")
+  const tCatalog = useTranslations("storefront.catalog")
   const [fetchedProducts, setFetchedProducts] = useState<Product[]>([])
   const hasInitialProducts = initialProducts.length > 0
   const products = hasInitialProducts ? initialProducts : fetchedProducts
@@ -65,7 +65,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
 
   return (
     <section id="catalogo" className="bg-true-beige">
-      <CloudTitle title="Catálogo" />
+      <CloudTitle title={tCatalog("title")} />
 
       {/* Age Categories Section */}
       <div className="px-6 py-8">
@@ -86,7 +86,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
                     <Plus className="w-4 h-4" />
                   </button>
                   <p className="text-4xl md:text-5xl font-bold leading-none mt-4 font-tt-milks">{cat.range}</p>
-                  <p className="text-3xl mt-1 font-manjari font-[1000] tracking-[0.005em]">{cat.label}</p>
+                  <p className="text-3xl mt-1 font-manjari font-[1000] tracking-[0.005em]">{t("ageLabel")}</p>
                 </Link>
               </StaggerItem>
             ))}
@@ -103,7 +103,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
                   <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
                 <p className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white font-tt-milks text-center leading-none mt-2 sm:mt-0">
-                  Para toda la familia
+                  {t("family")}
                 </p>
               </Link>
             </StaggerItem>
@@ -159,11 +159,11 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
                     <ArrowRight className="w-6 h-6 text-white transition-transform group-hover:translate-x-1" />
                   </div>
                   <span className="font-tt-milks text-2xl sm:text-3xl text-white leading-tight">
-                    Ver todos
+                    {t("seeAll")}
                   </span>
                 </div>
                 <p className="text-white font-sans font-bold tracking-[0.05em] text-sm mt-3 text-center group-hover:text-true-orange transition-colors">
-                  Catálogo
+                  {t("catalog")}
                 </p>
               </Link>
             </StaggerItem>

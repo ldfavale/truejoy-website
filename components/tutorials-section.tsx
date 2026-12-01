@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { CloudBackground } from "./cloud-background"
 import Image from "next/image"
 import { X, Play, Info } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { StaggerContainer, StaggerItem } from "./scroll-reveal"
 import { TutorialVideoCard } from "./tutorial-video-card"
 
@@ -18,50 +19,48 @@ interface TutorialItem {
   gameDescription: string
 }
 
-const tutorials: TutorialItem[] = [
+// Textos en messages/es-UY.json (storefront.home.tutorials.items.<id>)
+const tutorials = [
   {
-    name: "Luz, Biblia, Acción",
+    id: "luzBibliaAccion",
     poster: "/images/products/luz-biblia-accion.jpg",
     previewVideo: "/videos/preview-1.mp4",
     youtubeId: "YelNpnXzk9U",
-    alt: "Tutorial Luz, Biblia, Acción",
-    gameDescription: "Juego de mímica y equipo con historias bíblicas",
   },
   {
-    name: "¿Quién Soy? Biblia",
+    id: "quienSoy",
     poster: "/images/products/quien-soy.jpg",
     previewVideo: "/videos/preview-2.mp4",
     youtubeId: "7iiE-cE03So",
-    alt: "Tutorial ¿Quién Soy?",
-    gameDescription: "Deducción rápida de personajes bíblicos",
   },
   {
-    name: "¿Recuerdas? Noé",
+    id: "recuerdasNoe",
     poster: "/images/products/recuerdas-arca-de-noe.jpg",
     previewVideo: "/videos/preview-3.mp4",
     youtubeId: "W2i8z7l7xHc",
-    alt: "Tutorial El Arca de Noé",
-    gameDescription: "Memoria visual y atención para primera infancia",
   },
   {
-    name: "¿Recuerdas? Ester",
+    id: "recuerdasEster",
     poster: "/images/products/recuerdas-reina-ester.jpg",
     previewVideo: "/videos/preview-4.mp4",
     youtubeId: "TpGIZSUScmU",
-    alt: "Tutorial La Reina Ester",
-    gameDescription: "Juego didáctico y formativo en familia",
   },
   {
-    name: "¿Recuerdas? David",
+    id: "recuerdasDavid",
     poster: "/images/products/recuerdas-rey-david.jpg",
     previewVideo: "/videos/preview-5.mp4",
     youtubeId: "I_9SXK-NCjY",
-    alt: "Tutorial El Rey David",
-    gameDescription: "Concentración y valores bíblicos para niños",
-  },
-]
+  }
+] as const
 
 export function TutorialsSection() {
+  const t = useTranslations("storefront.home.tutorials")
+  const items: TutorialItem[] = tutorials.map(({ id, ...media }) => ({
+    ...media,
+    name: t(`items.${id}.name`),
+    alt: t(`items.${id}.alt`),
+    gameDescription: t(`items.${id}.description`),
+  }))
   const [selectedTutorial, setSelectedTutorial] = useState<TutorialItem | null>(null)
 
   // Cerrar modal con tecla Escape
@@ -96,7 +95,7 @@ export function TutorialsSection() {
             priority
           />
           <h2 className="absolute inset-0 flex items-center justify-center text-8xl leading-none sm:text-7xl md:text-8xl font-manjari font-[1000] tracking-[0] text-white mt-8 sm:mt-6 md:mt-20">
-            Tutoriales
+            {t("title")}
           </h2>
         </div>
       </div>
@@ -107,7 +106,7 @@ export function TutorialsSection() {
             className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10 sm:gap-4 md:gap-6"
             stagger={0.1}
           >
-            {tutorials.map((tutorial, index) => (
+            {items.map((tutorial, index) => (
               <StaggerItem
                 key={index}
                 variant={tutorialVariants[index % tutorialVariants.length]}
@@ -149,7 +148,7 @@ export function TutorialsSection() {
                 <Play className="w-5 h-5 text-true-orange fill-true-orange" />
                 <div>
                   <h3 className="font-manjari font-bold text-lg text-true-navy leading-tight">
-                    Tutorial: {selectedTutorial.name}
+                    {t("modalTitle", { name: selectedTutorial.name })}
                   </h3>
                   <p className="text-xs text-true-gray">
                     {selectedTutorial.gameDescription}
@@ -159,7 +158,7 @@ export function TutorialsSection() {
               <button
                 onClick={() => setSelectedTutorial(null)}
                 className="p-2 rounded-full hover:bg-true-neutral text-true-gray hover:text-true-navy transition-colors cursor-pointer"
-                aria-label="Cerrar tutorial"
+                aria-label={t("close")}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -169,7 +168,7 @@ export function TutorialsSection() {
             <div className="aspect-video w-full bg-black">
               <iframe
                 src={`https://www.youtube.com/embed/${selectedTutorial.youtubeId}?autoplay=1&rel=0`}
-                title={`Tutorial de ${selectedTutorial.name}`}
+                title={t("videoTitle", { name: selectedTutorial.name })}
                 className="w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
@@ -180,7 +179,7 @@ export function TutorialsSection() {
             <div className="px-6 py-3.5 bg-blue-50/80 border-t border-blue-100 flex items-center gap-2.5 text-xs text-blue-900 font-medium">
               <Info className="w-4 h-4 text-blue-600 shrink-0" />
               <span>
-                <strong>Demostración para Portfolio:</strong> Este video es un tutorial de muestra en YouTube. El video tutorial oficial de True Joy estará disponible muy pronto.
+                {t.rich("demoNotice", { strong: (chunks) => <strong>{chunks}</strong> })}
               </span>
             </div>
           </div>

@@ -1,10 +1,12 @@
 "use client"
 
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
 import { useRef } from "react"
 
 export function GozateSection() {
+  const t = useTranslations("storefront.home.gozate")
   const ref = useRef<HTMLElement>(null)
   const reducedMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({
@@ -21,7 +23,7 @@ export function GozateSection() {
       >
         <Image
           src="/images/gozate.png"
-          alt="Familia jugando juegos de mesa"
+          alt={t("imageAlt")}
           fill
           className="object-cover"
         />
@@ -30,10 +32,10 @@ export function GozateSection() {
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-7xl md:text-8xl lg:text-9xl font-tt-milks text-white drop-shadow-lg leading-none">
-            Gózate en la
+            {t("lineOne")}
           </h2>
           <h2 className="text-7xl md:text-8xl lg:text-9xl font-tt-milks text-white drop-shadow-lg leading-none mt-2">
-            Palabra de Dios
+            {t("lineTwo")}
           </h2>
         </div>
       </div>

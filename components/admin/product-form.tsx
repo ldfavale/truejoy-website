@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { saveProduct } from "@/app/admin/productos/actions"
 import { MarkdownEditor } from "@/components/admin/markdown-editor"
@@ -12,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { adminMessages } from "@/lib/admin/messages"
+import { adminError, type AdminErrorKey } from "@/lib/i18n/keys"
 import { clampSteppedValue } from "@/lib/admin/number-input-rules"
 import { slugify } from "@/lib/product-rules"
 import {
@@ -24,16 +25,15 @@ import {
 } from "@/lib/product-schema"
 import type { ProductWithMedia } from "@/lib/types"
 
-const messages = adminMessages.form
 // Un input numérico entrega "" si no puede leer lo escrito: sin este chequeo, un campo
 // opcional se guardaría vacío sin avisar
 const NUMBER_FIELD_ERRORS = {
-  price: adminMessages.errors.price,
-  compareAtPrice: adminMessages.errors.compareAtPrice,
-  stock: adminMessages.errors.stock,
-  playersMin: adminMessages.errors.playersMin,
-  playersMax: adminMessages.errors.playersMin,
-  durationMinutes: adminMessages.errors.duration,
+  price: adminError("price"),
+  compareAtPrice: adminError("compareAtPrice"),
+  stock: adminError("stock"),
+  playersMin: adminError("playersMin"),
+  playersMax: adminError("playersMin"),
+  durationMinutes: adminError("duration"),
 } as const
 
 function unreadableNumberErrors(form: HTMLFormElement): ProductErrors | null {
@@ -113,6 +113,10 @@ interface ProductFormProps {
 
 export function ProductForm({ product, categories }: ProductFormProps) {
   const router = useRouter()
+  const t = useTranslations("admin.form")
+  // Claves de error (reglas puras y server action): se traducen al mostrarlas
+  const tError = useTranslations()
+  const errorText = (key: AdminErrorKey | undefined) => (key ? tError(key) : undefined)
   // El id se genera antes de subir fotos: define la carpeta en Storage
   const [productId] = useState(() => product?.id ?? crypto.randomUUID())
   // Versión que se está editando. No se actualiza con refrescos: así se detectan cambios ajenos
@@ -122,7 +126,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
   const [slugTouched, setSlugTouched] = useState(Boolean(product))
   const [addingCategory, setAddingCategory] = useState(false)
   const [errors, setErrors] = useState<ProductErrors>({})
-  const [formError, setFormError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<AdminErrorKey | "admin.form.fixErrors" | null>(null)
   const [uploading, setUploading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   // El estado tarda un render en deshabilitar el botón: el ref frena un doble envío inmediato
@@ -141,16 +145,16 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 
   const markdownProps = (name: "description" | "contents") => ({
     id: `product-${name}`,
-    label: messages[name],
+    label: t(name),
     value: values[name],
     onChange: (value: string) => set(name, value),
     "aria-invalid": Boolean(errors[name]),
     "aria-describedby": errors[name] ? `product-${name}-error` : undefined,
   })
 
-  const showFailure = (fieldErrors: ProductErrors | undefined, message: string | undefined) => {
+  const showFailure = (fieldErrors: ProductErrors | undefined, message: AdminErrorKey | undefined) => {
     setErrors(fieldErrors ?? {})
-    setFormError(message ?? messages.fixErrors)
+    setFormError(message ?? "admin.form.fixErrors")
   }
 
   const handleSubmit = async (event: FormEvent) => {
@@ -165,7 +169,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
     // Vacía se confundiría con "Sin categoría" y borraría la actual
     const categoryError =
       addingCategory && !values.category.trim()
-        ? { category: adminMessages.errors.newCategoryRequired }
+        ? { category: adminError("newCategoryRequired") }
         : null
     if (!parsed.success) return showFailure({ ...parsed.errors, ...categoryError }, parsed.message)
     if (categoryError) return showFailure(categoryError, undefined)
@@ -180,7 +184,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
       const result = await saveProduct(input, updatedAt)
       if (!result.ok) return showFailure(result.errors, result.message)
 
-      toast.success(messages.saved)
+      toast.success(t("saved"))
       setUpdatedAt(result.updatedAt)
       set("tutorialUrl", result.tutorialUrl ?? "")
       if (!product) {
@@ -190,7 +194,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
       }
     } catch (error) {
       console.error("Error al guardar el producto:", error)
-      setFormError(adminMessages.errors.saveFailed)
+      setFormError("admin.errors.saveFailed")
     } finally {
       if (!leaving) {
         inFlight.current = false
@@ -207,7 +211,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
     <form onSubmit={handleSubmit} noValidate>
       <fieldset disabled={submitting} className="flex flex-col gap-8">
         <div className="grid gap-5 md:grid-cols-2">
-          <Field name="name" label={messages.name} error={errors.name}>
+          <Field name="name" label={t("name")} error={errorText(errors.name)}>
             <Input
               {...inputProps("name")}
               onChange={(event) => {
@@ -216,7 +220,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
               }}
             />
           </Field>
-          <Field name="slug" label={messages.slug} error={errors.slug} hint={product ? messages.slugHint : undefined}>
+          <Field name="slug" label={t("slug")} error={errorText(errors.slug)} hint={product ? t("slugHint") : undefined}>
             <Input
               {...inputProps("slug")}
               onChange={(event) => {
@@ -227,24 +231,24 @@ export function ProductForm({ product, categories }: ProductFormProps) {
             />
           </Field>
           <div className="md:col-span-2">
-            <Field name="description" label={messages.description} error={errors.description}>
+            <Field name="description" label={t("description")} error={errorText(errors.description)}>
               <MarkdownEditor {...markdownProps("description")} rows={5} />
             </Field>
           </div>
-          <Field name="price" label={messages.price} error={errors.price}>
+          <Field name="price" label={t("price")} error={errorText(errors.price)}>
             <NumberInput {...inputProps("price")} min={1} step={1} />
           </Field>
-          <Field name="compareAtPrice" label={messages.compareAtPrice} error={errors.compareAtPrice}>
+          <Field name="compareAtPrice" label={t("compareAtPrice")} error={errorText(errors.compareAtPrice)}>
             <NumberInput {...inputProps("compareAtPrice")} min={1} step={1} />
           </Field>
-          <Field name="stock" label={messages.stock} error={errors.stock}>
+          <Field name="stock" label={t("stock")} error={errorText(errors.stock)}>
             <NumberInput {...inputProps("stock")} min={0} step={1} />
           </Field>
-          <Field name="sku" label={messages.sku} error={errors.sku}>
+          <Field name="sku" label={t("sku")} error={errorText(errors.sku)}>
             <Input {...inputProps("sku")} />
           </Field>
 
-          <Field name="category" label={messages.category} error={errors.category}>
+          <Field name="category" label={t("category")} error={errorText(errors.category)}>
             <Select
               disabled={submitting}
               value={addingCategory ? NEW_CATEGORY : values.category || NONE}
@@ -259,25 +263,25 @@ export function ProductForm({ product, categories }: ProductFormProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NONE}>{messages.noCategory}</SelectItem>
+                <SelectItem value={NONE}>{t("noCategory")}</SelectItem>
                 {(addingCategory ? categories : categoryOptions).map((category) => (
                   <SelectItem key={category} value={category}>
                     {category}
                   </SelectItem>
                 ))}
-                <SelectItem value={NEW_CATEGORY}>{messages.newCategory}</SelectItem>
+                <SelectItem value={NEW_CATEGORY}>{t("newCategory")}</SelectItem>
               </SelectContent>
             </Select>
             {addingCategory && (
               <Input
-                aria-label={messages.newCategoryName}
-                placeholder={messages.newCategoryName}
+                aria-label={t("newCategoryName")}
+                placeholder={t("newCategoryName")}
                 value={values.category}
                 onChange={(event) => set("category", event.target.value)}
               />
             )}
           </Field>
-          <Field name="ageRange" label={messages.ageRange} error={errors.ageRange}>
+          <Field name="ageRange" label={t("ageRange")} error={errorText(errors.ageRange)}>
             <Select
               disabled={submitting}
               value={values.ageRange || NONE}
@@ -287,23 +291,23 @@ export function ProductForm({ product, categories }: ProductFormProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NONE}>{messages.noAgeRange}</SelectItem>
+                <SelectItem value={NONE}>{t("noAgeRange")}</SelectItem>
                 {ageOptions.map((range) => (
                   <SelectItem key={range} value={range}>
-                    {range} {messages.ageSuffix}
+                    {t("ageOption", { range })}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
 
-          <Field name="playersMin" label={messages.playersMin} error={errors.playersMin}>
+          <Field name="playersMin" label={t("playersMin")} error={errorText(errors.playersMin)}>
             <NumberInput {...inputProps("playersMin")} min={1} step={1} />
           </Field>
-          <Field name="playersMax" label={messages.playersMax} error={errors.playersMax}>
+          <Field name="playersMax" label={t("playersMax")} error={errorText(errors.playersMax)}>
             <NumberInput {...inputProps("playersMax")} min={1} step={1} />
           </Field>
-          <Field name="durationMinutes" label={messages.duration} error={errors.durationMinutes}>
+          <Field name="durationMinutes" label={t("duration")} error={errorText(errors.durationMinutes)}>
             <NumberInput
               {...inputProps("durationMinutes")}
               // min 0 para que las flechas vayan de 5 en 5; el mínimo real es 1
@@ -316,11 +320,11 @@ export function ProductForm({ product, categories }: ProductFormProps) {
               }}
             />
           </Field>
-          <Field name="tutorialUrl" label={messages.tutorialUrl} error={errors.tutorialUrl}>
-            <Input {...inputProps("tutorialUrl")} type="url" placeholder="https://youtu.be/…" />
+          <Field name="tutorialUrl" label={t("tutorialUrl")} error={errorText(errors.tutorialUrl)}>
+            <Input {...inputProps("tutorialUrl")} type="url" placeholder={t("tutorialUrlPlaceholder")} />
           </Field>
           <div className="md:col-span-2">
-            <Field name="contents" label={messages.contents} error={errors.contents}>
+            <Field name="contents" label={t("contents")} error={errorText(errors.contents)}>
               <MarkdownEditor {...markdownProps("contents")} rows={3} />
             </Field>
           </div>
@@ -333,7 +337,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
           onChange={setPhotos}
           uploading={uploading}
           onUploadingChange={setUploading}
-          error={errors.media}
+          error={errorText(errors.media)}
         />
 
         <div className="flex flex-col gap-4">
@@ -341,8 +345,8 @@ export function ProductForm({ product, categories }: ProductFormProps) {
             <div key={name} className="flex items-center gap-3">
               <Switch id={`product-${name}`} checked={values[name]} onCheckedChange={(checked) => set(name, checked)} />
               <div>
-                <Label htmlFor={`product-${name}`}>{messages[name]}</Label>
-                <p className="text-xs text-true-gray">{messages[`${name}Hint`]}</p>
+                <Label htmlFor={`product-${name}`}>{t(name)}</Label>
+                <p className="text-xs text-true-gray">{t(`${name}Hint`)}</p>
               </div>
             </div>
           ))}
@@ -350,7 +354,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 
         {formError && (
           <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-            {formError}
+            {tError(formError)}
           </p>
         )}
 
@@ -359,7 +363,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
           disabled={submitting || uploading}
           className="self-start rounded-full bg-true-orange px-8 text-white hover:bg-true-orange-hover"
         >
-          {submitting ? messages.saving : messages.save}
+          {submitting ? t("saving") : t("save")}
         </Button>
       </fieldset>
     </form>

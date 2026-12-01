@@ -1,9 +1,11 @@
 "use client"
 
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { ScrollReveal } from "./scroll-reveal"
 
 export function HeroSection() {
+  const t = useTranslations("storefront.home.hero")
   return (
     <section className="relative w-full bg-gradient-to-tr from-true-orange-light via-true-orange to-true-orange-dark py-24 md:py-36 overflow-hidden md:flex md:min-h-[min(calc(100svh-4.5rem),900px)] md:flex-col md:justify-center">
       {/* 4.5rem = alto del header sin scroll */}
@@ -19,10 +21,10 @@ export function HeroSection() {
               <div className="relative inline-block">
                 <blockquote className="m-0">
                   <p className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-white font-tt-milks leading-tight">
-                    {'"El corazón alegre es'}
+                    {t("quoteStart")}
                   </p>
                   <p className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-white font-tt-milks leading-tight">
-                    {'una buena medicina..."'}
+                    {t("quoteEnd")}
                   </p>
                 </blockquote>
                 <ScrollReveal
@@ -32,7 +34,7 @@ export function HeroSection() {
                   className="pointer-events-none absolute left-1/2 top-full mt-2 w-max -translate-x-1/2"
                 >
                   <p className="text-sm md:text-base tracking-[0.3em] text-white uppercase whitespace-nowrap">
-                    PROVERBIOS 17:22
+                    {t("quoteSource")}
                   </p>
                 </ScrollReveal>
               </div>
@@ -46,7 +48,7 @@ export function HeroSection() {
             >
               <Image
                 src="/images/logo-truejoy.png"
-                alt="True Joy - a la mesa con Jesús"
+                alt={t("logoAlt")}
                 width={300}
                 height={300}
                 className="w-48 h-48 md:w-64 md:h-64 lg:w-72 lg:h-72 object-contain"
@@ -64,7 +66,7 @@ export function HeroSection() {
         className="pointer-events-none absolute bottom-6 left-1/2 w-max -translate-x-1/2 md:bottom-8"
       >
         <p className="text-base font-bold uppercase tracking-[0.2em] text-white font-sans whitespace-nowrap md:text-xl">
-          Juegos para todos
+          {t("tagline")}
         </p>
       </ScrollReveal>
     </section>

@@ -4,12 +4,18 @@ import { useState, useTransition } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Eye, EyeOff, Loader2, UserPlus } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { register } from "@/app/auth/actions"
+import type { AuthErrorKey } from "@/lib/i18n/keys"
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const t = useTranslations()
+  // Claves de mensajes: se traducen al mostrarlas
+  const [error, setError] = useState<
+    AuthErrorKey | "auth.register.passwordMismatch" | "auth.register.passwordTooShort" | null
+  >(null)
+  const [success, setSuccess] = useState<"auth.register.success" | null>(null)
   const [isPending, startTransition] = useTransition()
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -22,20 +28,20 @@ export default function RegisterPage() {
     const confirmPassword = formData.get("confirmPassword") as string
 
     if (password !== confirmPassword) {
-      setError("Las contraseñas no coinciden.")
+      setError("auth.register.passwordMismatch")
       return
     }
 
     if (password.length < 6) {
-      setError("La contraseña debe tener al menos 6 caracteres.")
+      setError("auth.register.passwordTooShort")
       return
     }
 
     startTransition(async () => {
       const result = await register(formData)
-      if (result?.error) {
-        setError(translateError(result.error))
-      } else if (result?.success) {
+      if ("error" in result) {
+        setError(result.error)
+      } else {
         setSuccess(result.success)
       }
     })
@@ -48,7 +54,7 @@ export default function RegisterPage() {
         <div className="relative w-40 h-14">
           <Image
             src="/images/logo-truejoy.png"
-            alt="True Joy Logo"
+            alt={t("auth.logoAlt")}
             fill
             className="object-contain"
           />
@@ -63,10 +69,10 @@ export default function RegisterPage() {
             <UserPlus className="w-5 h-5 text-true-orange" />
           </div>
           <h1 className="text-2xl font-bold text-true-navy tracking-wide">
-            Crear cuenta
+            {t("auth.register.title")}
           </h1>
           <p className="text-sm text-true-gray mt-1">
-            Registrate para hacer tus pedidos
+            {t("auth.register.subtitle")}
           </p>
         </div>
 
@@ -75,16 +81,16 @@ export default function RegisterPage() {
           {/* Error message */}
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl px-4 py-3 flex items-start gap-2">
-              <span className="mt-0.5 shrink-0">⚠️</span>
-              <span>{error}</span>
+              <span className="mt-0.5 shrink-0">{t("auth.warningIcon")}</span>
+              <span>{t(error)}</span>
             </div>
           )}
 
           {/* Success message */}
           {success && (
             <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-2xl px-4 py-3 flex items-start gap-2">
-              <span className="mt-0.5 shrink-0">✅</span>
-              <span>{success}</span>
+              <span className="mt-0.5 shrink-0">{t("auth.successIcon")}</span>
+              <span>{t(success)}</span>
             </div>
           )}
 
@@ -94,7 +100,7 @@ export default function RegisterPage() {
               htmlFor="register-name"
               className="block text-sm font-semibold text-true-navy tracking-wide"
             >
-              Nombre completo
+              {t("auth.register.name")}
             </label>
             <input
               id="register-name"
@@ -102,7 +108,7 @@ export default function RegisterPage() {
               type="text"
               autoComplete="name"
               required
-              placeholder="Tu nombre"
+              placeholder={t("auth.register.namePlaceholder")}
               className="w-full border border-true-beige-border rounded-2xl px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-true-orange/30 focus:border-true-orange transition-colors"
             />
           </div>
@@ -113,7 +119,7 @@ export default function RegisterPage() {
               htmlFor="register-email"
               className="block text-sm font-semibold text-true-navy tracking-wide"
             >
-              Email
+              {t("auth.email")}
             </label>
             <input
               id="register-email"
@@ -121,7 +127,7 @@ export default function RegisterPage() {
               type="email"
               autoComplete="email"
               required
-              placeholder="tu@email.com"
+              placeholder={t("auth.emailPlaceholder")}
               className="w-full border border-true-beige-border rounded-2xl px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-true-orange/30 focus:border-true-orange transition-colors"
             />
           </div>
@@ -132,7 +138,7 @@ export default function RegisterPage() {
               htmlFor="register-password"
               className="block text-sm font-semibold text-true-navy tracking-wide"
             >
-              Contraseña
+              {t("auth.password")}
             </label>
             <div className="relative">
               <input
@@ -141,14 +147,14 @@ export default function RegisterPage() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 required
-                placeholder="Mínimo 6 caracteres"
+                placeholder={t("auth.register.passwordPlaceholder")}
                 className="w-full border border-true-beige-border rounded-2xl px-4 py-2.5 pr-11 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-true-orange/30 focus:border-true-orange transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-true-gray hover:text-true-orange transition-colors"
-                aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" />
@@ -165,7 +171,7 @@ export default function RegisterPage() {
               htmlFor="register-confirm-password"
               className="block text-sm font-semibold text-true-navy tracking-wide"
             >
-              Confirmar contraseña
+              {t("auth.register.confirmPassword")}
             </label>
             <input
               id="register-confirm-password"
@@ -173,7 +179,7 @@ export default function RegisterPage() {
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               required
-              placeholder="Repetí tu contraseña"
+              placeholder={t("auth.register.confirmPasswordPlaceholder")}
               className="w-full border border-true-beige-border rounded-2xl px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-true-orange/30 focus:border-true-orange transition-colors"
             />
           </div>
@@ -188,21 +194,21 @@ export default function RegisterPage() {
             {isPending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Creando cuenta...
+                {t("auth.register.submitting")}
               </>
             ) : (
-              "Crear cuenta"
+              t("auth.register.submit")
             )}
           </button>
 
           {/* Login link */}
           <p className="text-center text-sm text-true-gray pt-2">
-            ¿Ya tenés cuenta?{" "}
+            {t("auth.register.hasAccount")}{" "}
             <Link
               href="/login"
               className="text-true-orange font-semibold hover:underline"
             >
-              Iniciar sesión
+              {t("auth.register.login")}
             </Link>
           </p>
         </form>
@@ -213,18 +219,8 @@ export default function RegisterPage() {
         href="/"
         className="mt-6 text-sm text-true-gray hover:text-true-orange transition-colors"
       >
-        ← Volver al inicio
+        {t("auth.backHome")}
       </Link>
     </div>
   )
-}
-
-function translateError(error: string): string {
-  if (error.includes("User already registered"))
-    return "Ya existe una cuenta con ese email."
-  if (error.includes("Password should be at least"))
-    return "La contraseña debe tener al menos 6 caracteres."
-  if (error.includes("Unable to validate email"))
-    return "El email ingresado no es válido."
-  return error
 }

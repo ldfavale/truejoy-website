@@ -4,23 +4,23 @@ import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { Menu, X, Search, User, ShoppingCart, LogOut, UserCircle, Settings } from "lucide-react"
 import { useCart } from "@/context/cart-context"
 import { useAuth } from "@/context/auth-context"
 import { CartDrawer } from "@/components/cart-drawer"
 import { SignOutForm } from "@/components/sign-out-form"
-import { adminMessages } from "@/lib/admin/messages"
 import { isAdmin } from "@/lib/product-rules"
 import { isNavLinkActive, scrollsInPage } from "@/lib/storefront-rules"
 import { cn } from "@/lib/utils"
 
 const navLinks = [
-  { label: "Inicio", href: "/#inicio" },
-  { label: "Catálogo", href: "/productos" },
-  { label: "Tutoriales", href: "/#tutoriales" },
-  { label: "Sobre nosotros", href: "/#sobre-nosotros" },
-  { label: "Contacto", href: "/#contacto" },
-]
+  { key: "home", href: "/#inicio" },
+  { key: "catalog", href: "/productos" },
+  { key: "tutorials", href: "/#tutoriales" },
+  { key: "about", href: "/#sobre-nosotros" },
+  { key: "contact", href: "/#contacto" },
+] as const
 
 const NAVBAR_OFFSET = 72
 
@@ -49,6 +49,7 @@ function getInitials(name: string | null | undefined, email: string | undefined)
 
 /** Botón de usuario en desktop: ícono si no logueado, avatar con dropdown si logueado */
 function NavbarUserButton() {
+  const t = useTranslations()
   const { user, isLoading } = useAuth()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -73,7 +74,7 @@ function NavbarUserButton() {
       <Link
         href="/login"
         className="text-true-gray hover:text-true-orange transition-colors"
-        aria-label="Iniciar sesión"
+        aria-label={t("common.nav.login")}
       >
         <User className="w-5 h-5 md:w-6 md:h-6" />
       </Link>
@@ -88,7 +89,7 @@ function NavbarUserButton() {
       <button
         onClick={() => setOpen(!open)}
         className="w-8 h-8 rounded-full bg-true-orange text-white text-xs font-bold flex items-center justify-center hover:bg-orange-600 transition-colors shadow-sm"
-        aria-label="Menú de usuario"
+        aria-label={t("common.nav.userMenu")}
         aria-expanded={open}
       >
         {initials}
@@ -110,7 +111,7 @@ function NavbarUserButton() {
             className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
           >
             <UserCircle className="w-4 h-4 text-true-orange" />
-            Mi perfil
+            {t("common.nav.profile")}
           </Link>
 
           {/* Solo oculta el link: el acceso lo controlan proxy.ts y RLS */}
@@ -121,7 +122,7 @@ function NavbarUserButton() {
               className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
               <Settings className="w-4 h-4 text-true-orange" />
-              {adminMessages.nav.panel}
+              {t("admin.nav.panel")}
             </Link>
           )}
 
@@ -131,7 +132,7 @@ function NavbarUserButton() {
               className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors"
             >
               <LogOut className="w-4 h-4" />
-              Cerrar sesión
+              {t("common.nav.signOut")}
             </button>
           </SignOutForm>
         </div>
@@ -142,6 +143,7 @@ function NavbarUserButton() {
 
 /** Enlace de usuario en menú mobile */
 function MobileUserLink() {
+  const t = useTranslations()
   const { user, isLoading } = useAuth()
 
   if (isLoading) return null
@@ -152,7 +154,7 @@ function MobileUserLink() {
         href="/login"
         className="text-true-gray hover:text-true-orange transition-colors font-sans text-sm tracking-[0.2em]"
       >
-        Iniciar sesión
+        {t("common.nav.login")}
       </Link>
     )
   }
@@ -163,14 +165,14 @@ function MobileUserLink() {
         href="/perfil"
         className="text-true-gray hover:text-true-orange transition-colors font-sans text-sm tracking-[0.2em]"
       >
-        Mi perfil
+        {t("common.nav.profile")}
       </Link>
       {isAdmin(user) && (
         <Link
           href="/admin/productos"
           className="text-true-gray hover:text-true-orange transition-colors font-sans text-sm tracking-[0.2em]"
         >
-          {adminMessages.nav.panel}
+          {t("admin.nav.panel")}
         </Link>
       )}
       <SignOutForm>
@@ -178,7 +180,7 @@ function MobileUserLink() {
           type="submit"
           className="text-red-400 hover:text-red-500 transition-colors font-sans text-sm tracking-[0.2em]"
         >
-          Cerrar sesión
+          {t("common.nav.signOut")}
         </button>
       </SignOutForm>
     </div>
@@ -186,6 +188,7 @@ function MobileUserLink() {
 }
 
 export function Navbar() {
+  const t = useTranslations("common.nav")
   const [isOpen, setIsOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -243,7 +246,7 @@ export function Navbar() {
             <div className={`relative transition-all duration-300 ${isScrolled ? "w-28 h-10" : "w-36 h-12"}`}>
               <Image
                 src="/images/logo-truejoy.png"
-                alt="True Joy Logo"
+                alt={t("logoAlt")}
                 fill
                 className="object-contain"
               />
@@ -264,7 +267,7 @@ export function Navbar() {
                     isNavLinkActive(link.href, pathname) && "text-true-orange font-bold"
                   )}
                 >
-                  {link.label}
+                  {t(`links.${link.key}`)}
                 </Link>
               </li>
             ))}
@@ -278,16 +281,16 @@ export function Navbar() {
           >
             <input
               type="search"
-              placeholder="Buscar..."
+              placeholder={t("searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-white border border-true-orange text-gray-700 rounded-full py-1.5 px-4 pr-10 text-sm focus:outline-none focus:ring-1 focus:ring-true-orange transition-colors"
-              aria-label="Buscar juegos"
+              aria-label={t("searchLabel")}
             />
             <button
               type="submit"
               className="absolute right-3 text-true-orange"
-              aria-label="Buscar"
+              aria-label={t("searchSubmit")}
             >
               <Search className="w-4 h-4" />
             </button>
@@ -296,12 +299,12 @@ export function Navbar() {
           <button
             onClick={openCart}
             className="relative text-true-gray hover:text-true-orange transition-colors cursor-pointer"
-            aria-label={`Carrito (${itemCount} productos)`}
+            aria-label={t("cartLabel", { count: String(itemCount) })}
           >
             <ShoppingCart className="w-5 h-5 md:w-6 md:h-6" />
             {itemCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-true-orange text-white text-[10px] font-[1000] w-4 h-4 rounded-full flex items-center justify-center leading-none">
-                {itemCount > 9 ? "9+" : itemCount}
+                {itemCount > 9 ? t("cartBadgeOverflow") : itemCount}
               </span>
             )}
           </button>
@@ -311,7 +314,7 @@ export function Navbar() {
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="lg:hidden text-true-gray hover:text-true-orange p-1 ml-1"
-            aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-label={isOpen ? t("closeMenu") : t("openMenu")}
           >
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -327,16 +330,16 @@ export function Navbar() {
             <div className="relative w-full">
               <input
                 type="search"
-                placeholder="Buscar..."
+                placeholder={t("searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-white border border-true-orange text-gray-700 rounded-full py-2 px-4 pr-10 text-sm focus:outline-none"
-                aria-label="Buscar juegos"
+                aria-label={t("searchLabel")}
               />
               <button
                 type="submit"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-true-orange"
-                aria-label="Buscar"
+                aria-label={t("searchSubmit")}
               >
                 <Search className="w-4 h-4" />
               </button>
@@ -355,7 +358,7 @@ export function Navbar() {
                       isNavLinkActive(link.href, pathname) && "text-true-orange font-bold"
                     )}
                   >
-                    {link.label}
+                    {t(`links.${link.key}`)}
                   </Link>
                 </li>
               ))}

@@ -10,6 +10,7 @@ import {
   parseStockDraft,
   statusFilter,
 } from "../lib/admin/list-rules.ts"
+import { t } from "./translate.ts"
 import { parseProductInput } from "../lib/product-schema.ts"
 import type { ProductWithMedia } from "../lib/types.ts"
 
@@ -141,12 +142,15 @@ test("a renamed product is saved trimmed; the same name is not", () => {
 
 test("an empty or too long name is rejected with the form message", () => {
   for (const draft of ["", "   "]) {
-    assert.deepEqual(parseNameDraft(draft, "x"), { kind: "invalid", message: "Ingresá un nombre" })
+    assert.deepEqual(parseNameDraft(draft, "x"), { kind: "invalid", message: "admin.errors.nameRequired" })
   }
+  // E2: la interfaz traduce la clave al texto de siempre
+  assert.equal(t("admin.errors.nameRequired"), "Ingresá un nombre")
   assert.deepEqual(parseNameDraft("a".repeat(121), "x"), {
     kind: "invalid",
-    message: "El nombre puede tener hasta 120 caracteres",
+    message: "admin.errors.nameTooLong",
   })
+  assert.equal(t("admin.errors.nameTooLong"), "El nombre puede tener hasta 120 caracteres")
 })
 
 test("a name quick patch is trimmed, validated and keeps the slug", () => {

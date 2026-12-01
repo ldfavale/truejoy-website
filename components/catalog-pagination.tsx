@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useTranslations } from "next-intl"
 import {
   Pagination,
   PaginationContent,
@@ -46,6 +47,7 @@ export function CatalogPagination({
   totalPages,
   onPageChange,
 }: CatalogPaginationProps) {
+  const t = useTranslations("storefront.pagination")
   if (totalPages <= 1) return null
 
   const visiblePages = getVisiblePages(currentPage, totalPages)
@@ -64,11 +66,11 @@ export function CatalogPagination({
             className={`gap-1 px-2.5 text-true-navy hover:bg-true-beige/35 ${
               currentPage === 1 ? "pointer-events-none opacity-40" : "cursor-pointer"
             }`}
-            aria-label="Página anterior"
+            aria-label={t("previousLabel")}
             aria-disabled={currentPage === 1}
           >
             <ChevronLeft className="size-4" />
-            <span className="hidden sm:block">Anterior</span>
+            <span className="hidden sm:block">{t("previous")}</span>
           </PaginationLink>
         </PaginationItem>
 
@@ -109,10 +111,10 @@ export function CatalogPagination({
             className={`gap-1 px-2.5 text-true-navy hover:bg-true-beige/35 ${
               currentPage === totalPages ? "pointer-events-none opacity-40" : "cursor-pointer"
             }`}
-            aria-label="Página siguiente"
+            aria-label={t("nextLabel")}
             aria-disabled={currentPage === totalPages}
           >
-            <span className="hidden sm:block">Siguiente</span>
+            <span className="hidden sm:block">{t("next")}</span>
             <ChevronRight className="size-4" />
           </PaginationLink>
         </PaginationItem>

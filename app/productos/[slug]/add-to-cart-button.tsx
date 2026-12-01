@@ -16,6 +16,7 @@
 
 import { useState } from "react"
 import { ShoppingCart, Check } from "lucide-react"
+import { useTranslations } from "next-intl"
 import { useCart } from "@/context/cart-context"
 import { Product } from "@/lib/types"
 
@@ -24,6 +25,7 @@ interface AddToCartButtonProps {
 }
 
 export function AddToCartButton({ product }: AddToCartButtonProps) {
+  const t = useTranslations("storefront.addToCart")
   const { addItem } = useCart()
   const [added, setAdded] = useState(false)
   const outOfStock = product.stock === 0
@@ -47,21 +49,21 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
       }`}
       aria-label={
         outOfStock
-          ? "Producto agotado"
+          ? t("outOfStockLabel")
           : added
-          ? "Producto añadido al carrito"
-          : "Añadir al carrito"
+          ? t("addedLabel")
+          : t("addLabel")
       }
     >
       {added ? (
         <>
           <Check className="w-5 h-5" />
-          ¡Añadido al carrito!
+          {t("added")}
         </>
       ) : (
         <>
           <ShoppingCart className="w-5 h-5" />
-          {outOfStock ? "Agotado" : "Añadir al Carrito"}
+          {outOfStock ? t("outOfStock") : t("add")}
         </>
       )}
     </button>
