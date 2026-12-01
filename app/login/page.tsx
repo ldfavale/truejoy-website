@@ -3,28 +3,36 @@
 import { useState, useTransition, Suspense } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Eye, EyeOff, Loader2, LogIn } from "lucide-react"
 import { login } from "@/app/auth/actions"
+import { useAuth } from "@/context/auth-context"
 
 function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const searchParams = useSearchParams()
-  const next = searchParams.get("next") ?? "/perfil"
+  const router = useRouter()
+  const { syncSession } = useAuth()
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
 
     const formData = new FormData(e.currentTarget)
+    // El servidor valida el destino; acá solo se reenvía el ?next= de la URL
+    formData.set("next", searchParams.get("next") ?? "")
 
     startTransition(async () => {
       const result = await login(formData)
-      if (result?.error) {
+      if ("error" in result) {
         setError(translateError(result.error))
+        return
       }
+      // El login fue en el servidor: actualizar el header antes de navegar
+      await syncSession()
+      router.replace(result.redirectTo)
     })
   }
 
