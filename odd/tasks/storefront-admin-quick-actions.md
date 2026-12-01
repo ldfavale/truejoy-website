@@ -43,8 +43,8 @@ Behavior examples (each one becomes a test, verbatim)
 - S32 Assumptions (not confirmed by the user; challenge them if the code contradicts): Prices are whole pesos without cents (step 1). Catalog cards show the description; if they do not, D11 applies only to SEO metadata. The home's client refetch (`components/catalog-section.tsx:51`) must follow the same featured-only rule as the server render.
 
 ## Tasks (all inline: linear stack with shared files, no writer reason)
-- [x] T1 PR1: header link, home featured, hero height — S2-S4, S12, S14-S18 — inline (RED: storefront-rules module missing; GREEN 41/41, typecheck, lint, build, browser 27/27)
-- [ ] T2 PR2: admin list quick actions and status filter — S5-S8, S12, S19-S25, S30 — inline
+- [x] T1 PR1: header link, home featured, hero height — S2-S4, S12, S14-S18 — inline (RED: storefront-rules module missing; GREEN 41/41, typecheck, lint, build, browser 27/27); commit e512826, assess medium, under_budget
+- [x] T2 PR2: admin list quick actions and status filter — S5-S8, S12, S19-S25, S30 — inline (RED: list-rules module missing; GREEN 52/52, typecheck, lint, build, browser 32/32)
 - [ ] T3 PR3: numeric fields, Markdown editor and rendering — S9-S12, S26-S29, S30 — inline
 - [ ] T4 Verification: independent verifier (high-risk items 1, 2, 5, 6), 3 PRs opened — S1, S13
 
