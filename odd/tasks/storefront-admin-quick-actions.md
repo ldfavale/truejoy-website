@@ -46,7 +46,7 @@ Behavior examples (each one becomes a test, verbatim)
 - [x] T1 PR1: header link, home featured, hero height — S2-S4, S12, S14-S18 — inline (RED: storefront-rules module missing; GREEN 41/41, typecheck, lint, build, browser 27/27); commit e512826, assess medium, under_budget
 - [x] T2 PR2: admin list quick actions and status filter — S5-S8, S12, S19-S25, S30 — inline (RED: list-rules module missing; GREEN 52/52, typecheck, lint, build, browser 32/32); commit 7b1ee33, assess medium, under_budget
 - [x] T3 PR3: numeric fields, Markdown editor and rendering — S9-S12, S26-S29, S30 — inline (RED 4 failing; GREEN 67/67, typecheck, changed-file lint, build, browser 40/40; T1 27/27 and T2 32/32 rerun on this build); commits 0536ad0 + fix commit
-- [ ] T4 Verification: independent verifier (high-risk items 1, 2, 5, 6), 3 PRs opened — S1, S13
+- [x] T4 Verification: independent verifier (high-risk items 1, 2, 5, 6), 3 PRs opened — S1, S13 — PR #10, #11, #12 (stacked); fix commit 8ac47cf
 
 ## Log
 - L1 (2026-11-30) Original request, verbatim heading: "Implement feature: storefront navigation, home featured games, hero height, admin quick actions and richer product fields". Its goal, D1-D13, E1-E16, edge cases, out of scope and assumptions are copied verbatim in Specs. It also carried a "Verified context (snapshot at c4d3f07; starting points, confirm before relying on them)".
