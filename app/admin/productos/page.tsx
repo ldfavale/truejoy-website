@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Plus } from "lucide-react"
+import { NameCell } from "@/components/admin/name-cell"
 import { QuickSwitch } from "@/components/admin/quick-switch"
 import { StockCell } from "@/components/admin/stock-cell"
 import { Button } from "@/components/ui/button"
@@ -95,7 +96,9 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
             <TableBody>
               {products.map((product) => (
                 <TableRow key={product.id}>
-                  <TableCell className="whitespace-normal font-semibold text-true-navy">{product.name}</TableCell>
+                  <TableCell className="whitespace-normal font-semibold text-true-navy">
+                    <NameCell productId={product.id} name={product.name} />
+                  </TableCell>
                   <TableCell>{formatPrice(product.price)}</TableCell>
                   <TableCell>
                     <StockCell productId={product.id} stock={product.stock} label={messages.stockLabel(product.name)} />
