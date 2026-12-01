@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { Manjari, Dancing_Script } from 'next/font/google'
 import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
+import { NextIntlClientProvider } from 'next-intl'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { CartProvider } from '@/context/cart-context'
 import { AuthProvider } from '@/context/auth-context'
 import { Toaster } from '@/components/ui/sonner'
@@ -53,44 +55,52 @@ const ttMilksScript = localFont({
   display: 'swap',
 })
 
-export const metadata: Metadata = {
-  title: 'True Joy - A la mesa con Jesús',
-  description: 'Juegos cristianos para toda la familia. Gózate en la Palabra de Dios con nuestros juegos de mesa.',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('common.metadata')
+  return {
+    title: t('title'),
+    description: t('description'),
+    generator: 'v0.app',
+    icons: {
+      icon: [
+        {
+          url: '/icon-light-32x32.png',
+          media: '(prefers-color-scheme: light)',
+        },
+        {
+          url: '/icon-dark-32x32.png',
+          media: '(prefers-color-scheme: dark)',
+        },
+        {
+          url: '/icon.svg',
+          type: 'image/svg+xml',
+        },
+      ],
+      apple: '/apple-icon.png',
+    },
+  }
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const locale = await getLocale()
+
   return (
-    <html lang="es" className={`${manjari.variable} ${dancingScript.variable} ${ttMilksScript.variable} bg-background`}>
+    <html lang={locale} className={`${manjari.variable} ${dancingScript.variable} ${ttMilksScript.variable} bg-background`}>
       <body className="font-sans antialiased">
-        <AuthProvider>
-          <CartProvider>
-            {children}
-            <Toaster position="top-center" richColors />
-            {process.env.NODE_ENV === 'production' && <Analytics />}
-          </CartProvider>
-        </AuthProvider>
+        {/* Hereda idioma, mensajes y formatos de i18n/request.ts */}
+        <NextIntlClientProvider>
+          <AuthProvider>
+            <CartProvider>
+              {children}
+              <Toaster position="top-center" richColors />
+              {process.env.NODE_ENV === 'production' && <Analytics />}
+            </CartProvider>
+          </AuthProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   )

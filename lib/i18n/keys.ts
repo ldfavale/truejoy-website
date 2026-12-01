@@ -1,0 +1,13 @@
+// Claves de mensajes que devuelven las reglas puras. La interfaz las traduce con next-intl;
+// acá solo se importa el tipo del archivo de mensajes, sin depender de next-intl.
+import type messages from "../../messages/es-UY.json"
+
+type Messages = typeof messages
+
+export type AdminErrorKey = `admin.errors.${keyof Messages["admin"]["errors"] & string}`
+
+export type AuthErrorKey = `auth.errors.${keyof Messages["auth"]["errors"] & string}`
+
+export function adminError<Name extends keyof Messages["admin"]["errors"] & string>(name: Name) {
+  return `admin.errors.${name}` as const
+}
