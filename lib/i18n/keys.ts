@@ -11,3 +11,9 @@ export type AuthErrorKey = `auth.errors.${keyof Messages["auth"]["errors"] & str
 export function adminError<Name extends keyof Messages["admin"]["errors"] & string>(name: Name) {
   return `admin.errors.${name}` as const
 }
+
+export type ContactErrorKey = `storefront.home.contact.errors.${keyof Messages["storefront"]["home"]["contact"]["errors"] & string}`
+
+export function contactError<Name extends keyof Messages["storefront"]["home"]["contact"]["errors"] & string>(name: Name) {
+  return `storefront.home.contact.errors.${name}` as const
+}
