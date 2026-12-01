@@ -1,3 +1,4 @@
+import { statusFilter, type AdminStatus } from "@/lib/admin/list-rules"
 import { createClient } from "@/lib/supabase/server"
 import { Product, ProductMedia, ProductWithMedia } from "@/lib/types"
 
@@ -193,9 +194,12 @@ export async function getPublicProductBySlug(slug: string): Promise<ProductWithM
 const ADMIN_LIST_LIMIT = 500
 
 /** Listado del panel: incluye archivados. RLS solo se los muestra a un admin. null = error. */
-export async function queryAdminProducts(search: string): Promise<Product[] | null> {
+export async function queryAdminProducts(search: string, status: AdminStatus = "todos"): Promise<Product[] | null> {
   const supabase = await createClient()
   let query = supabase.from("products").select("*")
+
+  const filter = statusFilter(status)
+  if (filter) query = query.eq(filter[0], filter[1])
 
   const regexPattern = buildAccentInsensitiveRegex(search)
   if (regexPattern) {

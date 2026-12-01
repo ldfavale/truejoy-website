@@ -1,9 +1,11 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { buildQuickUpdate, parseQuickPatch, type QuickPatch } from "@/lib/admin/list-rules"
 import { adminMessages } from "@/lib/admin/messages"
-import { isAdmin, isAllowedMediaUrl, PRODUCT_IMAGES_BUCKET, storagePathFromUrl } from "@/lib/product-rules"
+import { isAdmin, isAllowedMediaUrl, isUuid, PRODUCT_IMAGES_BUCKET, storagePathFromUrl } from "@/lib/product-rules"
 import { parseProductInput, type ProductErrors, type ProductFormInput } from "@/lib/product-schema"
+import { getAdminProduct } from "@/lib/products-query"
 import { createClient } from "@/lib/supabase/server"
 
 const errors = adminMessages.errors
@@ -33,6 +35,16 @@ function toFailure(error: { code?: string; message: string }): SaveProductResult
 
   console.error("save_product falló:", error.code, error.message)
   return { ok: false, message: errors.saveFailed }
+}
+
+function revalidateProduct(saved: Pick<SavedRow, "slug" | "previous_slug">) {
+  revalidatePath("/")
+  revalidatePath("/productos")
+  revalidatePath(`/productos/${saved.slug}`)
+  if (saved.previous_slug && saved.previous_slug !== saved.slug) {
+    revalidatePath(`/productos/${saved.previous_slug}`)
+  }
+  revalidatePath("/admin/productos")
 }
 
 /** expectedUpdatedAt null = alta. */
@@ -80,13 +92,44 @@ export async function saveProduct(
     }
   }
 
-  revalidatePath("/")
-  revalidatePath("/productos")
-  revalidatePath(`/productos/${saved.slug}`)
-  if (saved.previous_slug && saved.previous_slug !== saved.slug) {
-    revalidatePath(`/productos/${saved.previous_slug}`)
-  }
-  revalidatePath("/admin/productos")
+  revalidateProduct(saved)
 
   return { ok: true, id: saved.id, updatedAt: saved.updated_at, tutorialUrl: product.tutorial_url }
+}
+
+/**
+ * Cambio rápido desde el listado. Pasa por save_product para respetar las mismas reglas
+ * que el formulario. Gana el último cambio: si la fila cambió entre la lectura y el
+ * guardado, se vuelve a leer una vez.
+ */
+export async function quickUpdateProduct(id: string, input: QuickPatch): Promise<{ ok: boolean }> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!isAdmin(user)) return { ok: false }
+
+  const patch = parseQuickPatch(input)
+  if (!patch || typeof id !== "string" || !isUuid(id)) return { ok: false }
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const row = await getAdminProduct(id)
+    if (!row) return { ok: false }
+
+    const { product, media } = buildQuickUpdate(row, patch)
+    const { data, error } = await supabase.rpc("save_product", {
+      p_product: product,
+      p_media: media,
+      p_expected_updated_at: row.updated_at,
+    })
+    if (!error) {
+      revalidateProduct(data as SavedRow)
+      return { ok: true }
+    }
+    if (!error.message.includes("stale_product") || attempt === 2) {
+      console.error("Falló el cambio rápido:", error.code, error.message)
+      break
+    }
+  }
+  return { ok: false }
 }

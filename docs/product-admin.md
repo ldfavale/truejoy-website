@@ -58,6 +58,11 @@ A token that was already issued keeps the role until it expires (one hour by def
 ## Using the panel
 
 - Open **Panel admin** from the user menu, or go to `/admin/productos`.
+- From the list you can publish or archive (**Publicado**), feature (**Destacado**) and edit the stock without opening the product. Changes save immediately; if one fails, the control goes back to its previous value. Stock saves on Enter or when you leave the field; Escape discards it. Price is edited only in the full form.
+- A product without photos cannot be published.
+- The status filter (**Todos / Publicados / Archivados / Destacados**) is part of the URL and combines with the search. **Destacados** includes archived products that are marked as featured.
+- The home page shows up to 4 published featured products. You can mark more than 4: the 4 newest are shown.
+- **Ver en tienda** opens the public page in a new tab; for an archived product it shows "not found".
 - Products are never deleted. Turn **Publicado** off to archive one: it leaves the store and its page returns 404.
 - Changing a slug breaks links that use the previous slug. Only old `/productos/<uuid>` links are redirected.
 - The first photo is the main one (catalog, cart and social preview). Publishing needs at least one.
