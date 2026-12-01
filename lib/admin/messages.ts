@@ -33,7 +33,6 @@ export const adminMessages = {
     title: "Productos",
     newProduct: "Nuevo producto",
     searchPlaceholder: "Buscar por nombre o slug",
-    search: "Buscar",
     empty: "No hay productos para mostrar.",
     published: "Publicado",
     featured: "Destacado",

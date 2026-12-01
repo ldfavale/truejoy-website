@@ -1,10 +1,10 @@
 import Link from "next/link"
 import { Plus } from "lucide-react"
+import { AdminSearch } from "@/components/admin/admin-search"
 import { NameCell } from "@/components/admin/name-cell"
 import { QuickSwitch } from "@/components/admin/quick-switch"
 import { StockCell } from "@/components/admin/stock-cell"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ADMIN_STATUSES, adminListHref, canTogglePublished, parseAdminStatus } from "@/lib/admin/list-rules"
 import { adminMessages } from "@/lib/admin/messages"
@@ -37,22 +37,8 @@ export default async function AdminProductsPage({ searchParams }: AdminProductsP
         </Button>
       </div>
 
-      {/* Formulario GET: la búsqueda queda en la URL */}
-      <form className="flex gap-2" role="search">
-        {status !== "todos" && <input type="hidden" name="estado" value={status} />}
-        <Input
-          type="search"
-          name="q"
-          defaultValue={search}
-          key={search}
-          placeholder={messages.searchPlaceholder}
-          aria-label={messages.searchPlaceholder}
-          className="bg-white"
-        />
-        <Button type="submit" variant="outline">
-          {messages.search}
-        </Button>
-      </form>
+      {/* La búsqueda queda en la URL y se aplica mientras se escribe */}
+      <AdminSearch search={search} status={status} />
 
       <nav aria-label={messages.statusFilterLabel} className="flex flex-wrap gap-2">
         {ADMIN_STATUSES.map((option) => (
