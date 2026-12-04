@@ -100,7 +100,7 @@ export function TutorialsSection() {
         </div>
       </div>
 
-      <div className="px-6 pt-4 pb-4 sm:pt-0 relative z-10">
+      <div className="px-4 sm:px-6 pt-4 pb-4 sm:pt-0 relative z-10">
         <div className="mx-auto max-w-5xl">
           <StaggerContainer
             className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10 sm:gap-4 md:gap-6"

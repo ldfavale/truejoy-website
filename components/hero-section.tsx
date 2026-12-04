@@ -9,7 +9,7 @@ export function HeroSection() {
   return (
     <section className="relative w-full bg-gradient-to-tr from-true-orange-light via-true-orange to-true-orange-dark py-24 md:py-36 overflow-hidden md:flex md:min-h-[min(calc(100svh-4.5rem),900px)] md:flex-col md:justify-center">
       {/* 4.5rem = alto del header sin scroll */}
-      <div className="mx-auto w-full max-w-6xl px-6">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col items-center">
           <div className="inline-flex flex-col md:flex-row items-center justify-center gap-10 md:gap-14 overflow-visible">
             <ScrollReveal
