@@ -308,14 +308,14 @@ export function CatalogPageClient() {
                       <h3 className="text-lg font-manjari font-bold text-true-navy mt-1 group-hover:text-true-orange transition-colors">
                         {product.name}
                       </h3>
-                      <p className="text-true-gray text-xs font-sans mt-2 line-clamp-2 leading-relaxed">
+                      <p className="text-true-gray text-sm sm:text-xs font-sans mt-2 line-clamp-2 leading-relaxed">
                         {stripMarkdown(product.description)}
                       </p>
                     </div>
 
                     <div>
                       <div className="flex justify-between items-center mb-3">
-                        <span className="text-base font-sans font-[1000] text-true-orange-medium">
+                        <span className="text-xl sm:text-base font-sans font-[1000] text-true-orange-medium">
                           {formatPrice(format, product.price)}
                         </span>
                       </div>

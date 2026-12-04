@@ -90,8 +90,8 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* En móvil la foto ocupa todo el ancho de la tarjeta (contrarresta su p-8) */}
-      <div className="relative -mx-8 -mt-8 md:mx-0 md:mt-0">
+      {/* En móvil la foto ocupa todo el ancho de la tarjeta (contrarresta su padding) */}
+      <div className="relative -mx-5 -mt-5 sm:-mx-8 sm:-mt-8 md:mx-0 md:mt-0">
         <Carousel
           setApi={setApi}
           opts={CAROUSEL_OPTIONS}
