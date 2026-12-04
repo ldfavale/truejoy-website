@@ -64,7 +64,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
   }, [hasInitialProducts])
 
   return (
-    <section id="catalogo" className="bg-true-beige">
+    <section id="catalogo" className="bg-true-beige overflow-x-clip">
       <CloudTitle title={tCatalog("title")} />
 
       {/* Age Categories Section */}
