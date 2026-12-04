@@ -55,7 +55,7 @@ export function ContactSection() {
   }
 
   return (
-    <footer id="contacto" className="py-16 bg-true-blue text-white">
+    <footer id="contacto" className="py-16 bg-true-blue text-white overflow-x-clip">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <ScrollReveal variant="fadeDown" className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-sans tracking-[0.2em]">
