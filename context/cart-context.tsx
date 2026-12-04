@@ -6,25 +6,24 @@
  * Conceptos clave:
  * - Context API: estado global accesible desde cualquier componente sin prop-drilling
  * - localStorage: persistencia entre recargas del navegador
- * - Problema de hidratación: Next.js renderiza el HTML en el servidor (donde
- *   localStorage no existe) y luego React "hidrata" ese HTML en el cliente.
- *   Si el estado inicial del servidor no coincide con el del cliente (porque el
- *   cliente cargó items del localStorage), React lanza un error de hidratación.
- *   Solución: inicializamos el carrito como array vacío y sólo cargamos el
- *   localStorage en un useEffect (que solo se ejecuta en el cliente).
+ * - Problema de hidratación: el servidor no tiene localStorage. En vez de leerlo en un
+ *   efecto (setState dentro de useEffect), el carrito vive en un store externo
+ *   (lib/cart-store.ts) y se lee con useSyncExternalStore: servidor e hidratación ven
+ *   un carrito vacío (getServerSnapshot) y el cliente pasa al valor guardado sin desajuste.
  */
 
 import {
   createContext,
   useContext,
   useState,
-  useEffect,
   useMemo,
   useCallback,
+  useSyncExternalStore,
   ReactNode,
 } from "react"
 import { Product } from "@/lib/types"
 import { addLine, setLineQuantity } from "@/lib/cart-rules"
+import { getServerSnapshot, getSnapshot, subscribe, writeCart } from "@/lib/cart-store"
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -57,57 +56,30 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null)
 
-const CART_STORAGE_KEY = "truejoy-cart"
-
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  // Inicializamos con array vacío para evitar mismatch de hidratación.
-  // El localStorage se carga en el useEffect de abajo (solo en el cliente).
-  const [items, setItems] = useState<CartItem[]>([])
+  const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const [isOpen, setIsOpen] = useState(false)
-  const [hydrated, setHydrated] = useState(false)
-
-  // ── Cargar desde localStorage al montar (solo cliente) ──────────────────────
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(CART_STORAGE_KEY)
-      if (stored) {
-        const parsed = JSON.parse(stored) as CartItem[]
-        setItems(parsed)
-      }
-    } catch {
-      // Si el JSON está corrupto, arrancamos con carrito vacío
-      localStorage.removeItem(CART_STORAGE_KEY)
-    }
-    setHydrated(true)
-  }, [])
-
-  // ── Sincronizar al localStorage cada vez que cambian los items ───────────────
-  useEffect(() => {
-    // Solo guardamos después de la hidratación para no sobrescribir con []
-    if (!hydrated) return
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items))
-  }, [items, hydrated])
 
   // ─── Acciones ────────────────────────────────────────────────────────────────
 
   const addItem = useCallback((product: Product) => {
-    setItems((prev) => addLine(prev, product))
+    writeCart(addLine(getSnapshot(), product))
     // Abrir el drawer automáticamente al agregar
     setIsOpen(true)
   }, [])
 
   const removeItem = useCallback((productId: string) => {
-    setItems((prev) => prev.filter((item) => item.product.id !== productId))
+    writeCart(getSnapshot().filter((item) => item.product.id !== productId))
   }, [])
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {
-    setItems((prev) => setLineQuantity(prev, productId, quantity))
+    writeCart(setLineQuantity(getSnapshot(), productId, quantity))
   }, [])
 
   const clearCart = useCallback(() => {
-    setItems([])
+    writeCart([])
   }, [])
 
   const openCart = useCallback(() => setIsOpen(true), [])
