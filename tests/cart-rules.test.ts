@@ -61,3 +61,10 @@ test("E5: the checkout button is hidden behind a false SHOW_CHECKOUT flag", () =
   assert.match(source, /const SHOW_CHECKOUT = false/)
   assert.match(source, /SHOW_CHECKOUT && \(/)
 })
+
+test("E8: the home 'Ver todos' tile has no 'Catálogo' label and keeps its link", () => {
+  assert.ok(!("catalog" in messages.storefront.home.catalog))
+  const source = readFileSync(new URL("../components/catalog-section.tsx", import.meta.url), "utf8")
+  assert.ok(!source.includes('t("catalog")'))
+  assert.match(source, /href="\/productos"/)
+})
