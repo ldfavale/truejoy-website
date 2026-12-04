@@ -76,22 +76,16 @@
       "metadataTitle": "{productName} - True Joy",
       "backToCatalog": "Volver al catálogo",
       "ageBadge": "Edad: {ageRange} años",
-      "inStock": "Disponible ({stock} unidades en stock)",
-      "outOfStock": "Agotado",
       "previousPrice": "Precio anterior:",
       "currentPrice": "Precio actual:",
-      "shipping": "Envíos a todo Uruguay (DAC, Mirtrans, Correo Uruguayo)",
-      "securePurchase": "Compra segura y atención personalizada",
-      "inspired": "Inspirado en la palabra de Dios",
+      "shipping": "Envíos a todo Uruguay",
       "howToPlay": "¿Cómo se juega? Ver video tutorial",
       "videoTitle": "Video tutorial de {productName}"
     },
     "addToCart": {
-      "outOfStockLabel": "Producto agotado",
       "addedLabel": "Producto añadido al carrito",
       "addLabel": "Añadir al carrito",
       "added": "¡Añadido al carrito!",
-      "outOfStock": "Agotado",
       "add": "Añadir al Carrito"
     },
     "whatsapp": {
@@ -123,8 +117,6 @@
       "watchVideoOf": "Ver video de {productName}",
       "ageBadge": "{range} años",
       "defaultCategory": "Juego de Mesa",
-      "stock": "Stock ({stock})",
-      "outOfStock": "Agotado",
       "details": "Detalles",
       "addToCartLabel": "Añadir {productName} al carrito",
       "add": "Añadir",

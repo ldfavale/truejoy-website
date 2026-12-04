@@ -317,15 +317,6 @@ export function CatalogPageClient() {
                         <span className="text-base font-sans font-[1000] text-true-orange-medium">
                           {formatPrice(format, product.price)}
                         </span>
-                        {product.stock > 0 ? (
-                          <span className="text-[10px] text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-200 font-bold">
-                            {t("stock", { stock: String(product.stock) })}
-                          </span>
-                        ) : (
-                          <span className="text-[10px] text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-200 font-bold">
-                            {t("outOfStock")}
-                          </span>
-                        )}
                       </div>
 
                       <div className="flex gap-2">
@@ -337,12 +328,11 @@ export function CatalogPageClient() {
                           {t("details")}
                         </Link>
                         <button
-                          disabled={product.stock === 0}
                           onClick={(e) => {
                             e.stopPropagation()
                             addItem(product)
                           }}
-                          className="flex-1 flex items-center justify-center gap-1.5 bg-true-orange hover:bg-true-orange-hover disabled:bg-true-light-gray disabled:cursor-not-allowed text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-1.5 bg-true-orange hover:bg-true-orange-hover text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
                           aria-label={t("addToCartLabel", { productName: product.name })}
                         >
                           <ShoppingCart className="w-3.5 h-3.5" />

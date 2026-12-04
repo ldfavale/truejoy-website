@@ -28,7 +28,6 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
   const t = useTranslations("storefront.addToCart")
   const { addItem } = useCart()
   const [added, setAdded] = useState(false)
-  const outOfStock = product.stock === 0
 
   const handleClick = () => {
     addItem(product)
@@ -41,19 +40,12 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
   return (
     <button
       onClick={handleClick}
-      disabled={outOfStock}
-      className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-bold transition-all shadow-sm text-lg cursor-pointer disabled:bg-true-light-gray disabled:cursor-not-allowed ${
+      className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-bold transition-all shadow-sm text-lg cursor-pointer ${
         added
           ? "bg-green-500 text-white"
           : "bg-true-orange hover:bg-true-orange-hover text-white"
       }`}
-      aria-label={
-        outOfStock
-          ? t("outOfStockLabel")
-          : added
-          ? t("addedLabel")
-          : t("addLabel")
-      }
+      aria-label={added ? t("addedLabel") : t("addLabel")}
     >
       {added ? (
         <>
@@ -63,7 +55,7 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
       ) : (
         <>
           <ShoppingCart className="w-5 h-5" />
-          {outOfStock ? t("outOfStock") : t("add")}
+          {t("add")}
         </>
       )}
     </button>

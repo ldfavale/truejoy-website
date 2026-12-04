@@ -24,6 +24,7 @@ import {
   ReactNode,
 } from "react"
 import { Product } from "@/lib/types"
+import { addLine, setLineQuantity } from "@/lib/cart-rules"
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -92,22 +93,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // ─── Acciones ────────────────────────────────────────────────────────────────
 
   const addItem = useCallback((product: Product) => {
-    setItems((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id)
-      if (existing) {
-        // Ya existe → incrementamos la cantidad (sin superar el stock)
-        return prev.map((item) =>
-          item.product.id === product.id
-            ? {
-                ...item,
-                quantity: Math.min(item.quantity + 1, product.stock),
-              }
-            : item
-        )
-      }
-      // No existe → lo agregamos con cantidad 1
-      return [...prev, { product, quantity: 1 }]
-    })
+    setItems((prev) => addLine(prev, product))
     // Abrir el drawer automáticamente al agregar
     setIsOpen(true)
   }, [])
@@ -116,23 +102,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.filter((item) => item.product.id !== productId))
   }, [])
 
-  const updateQuantity = useCallback(
-    (productId: string, quantity: number) => {
-      if (quantity <= 0) {
-        // Si la cantidad llega a 0, eliminamos el item
-        setItems((prev) => prev.filter((item) => item.product.id !== productId))
-        return
-      }
-      setItems((prev) =>
-        prev.map((item) =>
-          item.product.id === productId
-            ? { ...item, quantity: Math.min(quantity, item.product.stock) }
-            : item
-        )
-      )
-    },
-    []
-  )
+  const updateQuantity = useCallback((productId: string, quantity: number) => {
+    setItems((prev) => setLineQuantity(prev, productId, quantity))
+  }, [])
 
   const clearCart = useCallback(() => {
     setItems([])

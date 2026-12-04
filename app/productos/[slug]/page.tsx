@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getFormatter, getTranslations } from "next-intl/server"
-import { ArrowLeft, Play, ShieldCheck, Truck, Check, Sparkles } from "lucide-react"
+import { ArrowLeft, Play, Truck } from "lucide-react"
 import { Markdown } from "@/components/markdown"
 import { Navbar } from "@/components/navbar"
 import { ProductGallery } from "@/components/product-gallery"
@@ -125,20 +125,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   </span>
                 </p>
 
-                {/* Stock Status Badge */}
-                <div className="mb-6">
-                  {product.stock > 0 ? (
-                    <div className="inline-flex items-center gap-1.5 text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full text-xs font-bold">
-                      <Check className="w-3.5 h-3.5" />
-                      {t("inStock", { stock: String(product.stock) })}
-                    </div>
-                  ) : (
-                    <div className="inline-flex items-center gap-1.5 text-red-600 bg-red-50 border border-red-200 px-3 py-1 rounded-full text-xs font-bold">
-                      {t("outOfStock")}
-                    </div>
-                  )}
-                </div>
-
                 <div className="border-t border-true-neutral my-6"></div>
 
                 {product.description && (
@@ -152,14 +138,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
                     <Truck className="w-5 h-5 text-true-orange" />
                     <span>{t("shipping")}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
-                    <ShieldCheck className="w-5 h-5 text-true-blue" />
-                    <span>{t("securePurchase")}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
-                    <Sparkles className="w-5 h-5 text-true-orange-medium" />
-                    <span>{t("inspired")}</span>
                   </div>
                 </div>
               </div>
