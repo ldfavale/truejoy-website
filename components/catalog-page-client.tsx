@@ -156,7 +156,7 @@ export function CatalogPageClient() {
   const showEmptyState = !isLoading && products.length === 0
 
   return (
-    <div className="max-w-7xl mx-auto py-12 px-6">
+    <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6">
       <div className="bg-white rounded-3xl p-6 md:p-8 border border-true-beige-border/50 shadow-sm mb-12 flex flex-col gap-6">
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="relative w-full md:max-w-md">

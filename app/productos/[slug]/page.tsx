@@ -71,7 +71,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     <div className="min-h-screen bg-true-cream flex flex-col">
       <Navbar />
 
-      <main className="flex-1 py-12 px-6">
+      <main className="flex-1 py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
           {/* Back Button */}
           <Link
