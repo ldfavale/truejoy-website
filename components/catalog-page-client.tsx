@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/i18n/config"
 import { stripMarkdown } from "@/lib/markdown"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
+import { ScrollToTopButton } from "@/components/scroll-to-top-button"
 
 const PAGE_SIZE = 12
 const SEARCH_DEBOUNCE_MS = 350
@@ -353,6 +354,8 @@ export function CatalogPageClient() {
           </>
         )}
       </div>
+
+      <ScrollToTopButton />
 
       {modalProduct && modalType && (
         <div

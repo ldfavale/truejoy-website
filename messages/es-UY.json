@@ -117,6 +117,7 @@
       "watchVideoOf": "Ver video de {productName}",
       "ageBadge": "{range} años",
       "defaultCategory": "Juego de Mesa",
+      "scrollTop": "Volver arriba",
       "details": "Detalles",
       "addToCartLabel": "Añadir {productName} al carrito",
       "add": "Añadir",

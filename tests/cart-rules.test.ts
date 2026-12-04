@@ -55,3 +55,9 @@ test("D1: storefront sources never read product stock", () => {
     assert.ok(!/\.stock\b/.test(source), file)
   }
 })
+
+test("E5: the checkout button is hidden behind a false SHOW_CHECKOUT flag", () => {
+  const source = readFileSync(new URL("../components/cart-drawer.tsx", import.meta.url), "utf8")
+  assert.match(source, /const SHOW_CHECKOUT = false/)
+  assert.match(source, /SHOW_CHECKOUT && \(/)
+})
