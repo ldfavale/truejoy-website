@@ -20,3 +20,13 @@ export function isNavLinkActive(href: string, pathname: string): boolean {
 export function scrollsInPage(href: string, pathname: string): boolean {
   return pathname === "/" && isSectionLink(href)
 }
+
+/** El botón "Volver arriba" aparece al bajar más de una pantalla. */
+export function shouldShowScrollTop(scrollY: number, viewportHeight: number): boolean {
+  return scrollY > viewportHeight
+}
+
+/** Con "reducir movimiento" activo el scroll salta sin animación. */
+export function scrollTopBehavior(prefersReducedMotion: boolean): ScrollBehavior {
+  return prefersReducedMotion ? "instant" : "smooth"
+}

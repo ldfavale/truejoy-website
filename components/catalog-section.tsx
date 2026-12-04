@@ -68,7 +68,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
       <CloudTitle title={tCatalog("title")} />
 
       {/* Age Categories Section */}
-      <div className="px-6 py-8">
+      <div className="px-4 sm:px-6 py-8">
         <div className="mx-auto max-w-5xl flex flex-col gap-6 md:gap-8">
           {/* Age Cards */}
           <StaggerContainer className="flex flex-col sm:flex-row gap-4 md:gap-6 w-full" stagger={0.15}>
@@ -111,7 +111,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
         </div>
       </div>
 
-      <div className="px-6 py-12">
+      <div className="px-4 sm:px-6 py-12">
         <div className="mx-auto max-w-5xl">
           <StaggerContainer
             className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6"
@@ -162,9 +162,6 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
                     {t("seeAll")}
                   </span>
                 </div>
-                <p className="text-white font-sans font-bold tracking-[0.05em] text-sm mt-3 text-center group-hover:text-true-orange transition-colors">
-                  {t("catalog")}
-                </p>
               </Link>
             </StaggerItem>
           </StaggerContainer>

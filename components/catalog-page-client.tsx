@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/i18n/config"
 import { stripMarkdown } from "@/lib/markdown"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
+import { ScrollToTopButton } from "@/components/scroll-to-top-button"
 
 const PAGE_SIZE = 12
 const SEARCH_DEBOUNCE_MS = 350
@@ -156,7 +157,7 @@ export function CatalogPageClient() {
   const showEmptyState = !isLoading && products.length === 0
 
   return (
-    <div className="max-w-7xl mx-auto py-12 px-6">
+    <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6">
       <div className="bg-white rounded-3xl p-6 md:p-8 border border-true-beige-border/50 shadow-sm mb-12 flex flex-col gap-6">
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="relative w-full md:max-w-md">
@@ -307,42 +308,32 @@ export function CatalogPageClient() {
                       <h3 className="text-lg font-manjari font-bold text-true-navy mt-1 group-hover:text-true-orange transition-colors">
                         {product.name}
                       </h3>
-                      <p className="text-true-gray text-xs font-sans mt-2 line-clamp-2 leading-relaxed">
+                      <p className="text-true-gray text-sm sm:text-xs font-sans mt-2 line-clamp-2 leading-relaxed">
                         {stripMarkdown(product.description)}
                       </p>
                     </div>
 
                     <div>
                       <div className="flex justify-between items-center mb-3">
-                        <span className="text-base font-sans font-[1000] text-true-orange-medium">
+                        <span className="text-xl sm:text-base font-sans font-[1000] text-true-orange-medium">
                           {formatPrice(format, product.price)}
                         </span>
-                        {product.stock > 0 ? (
-                          <span className="text-[10px] text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-200 font-bold">
-                            {t("stock", { stock: String(product.stock) })}
-                          </span>
-                        ) : (
-                          <span className="text-[10px] text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-200 font-bold">
-                            {t("outOfStock")}
-                          </span>
-                        )}
                       </div>
 
                       <div className="flex gap-2">
                         <Link
                           href={`/productos/${product.slug}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="flex-1 text-center bg-true-beige-light hover:bg-true-beige/35 text-true-navy text-xs font-bold py-2.5 rounded-xl border border-true-beige-border transition-colors"
+                          className="flex-1 flex items-center justify-center text-center bg-true-beige-light hover:bg-true-beige/35 text-true-navy text-sm sm:text-xs font-bold min-h-11 sm:min-h-0 py-2.5 rounded-xl border border-true-beige-border transition-colors"
                         >
                           {t("details")}
                         </Link>
                         <button
-                          disabled={product.stock === 0}
                           onClick={(e) => {
                             e.stopPropagation()
                             addItem(product)
                           }}
-                          className="flex-1 flex items-center justify-center gap-1.5 bg-true-orange hover:bg-true-orange-hover disabled:bg-true-light-gray disabled:cursor-not-allowed text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-1.5 bg-true-orange hover:bg-true-orange-hover text-white text-sm sm:text-xs font-bold min-h-11 sm:min-h-0 py-2.5 rounded-xl transition-colors cursor-pointer"
                           aria-label={t("addToCartLabel", { productName: product.name })}
                         >
                           <ShoppingCart className="w-3.5 h-3.5" />
@@ -363,6 +354,8 @@ export function CatalogPageClient() {
           </>
         )}
       </div>
+
+      <ScrollToTopButton />
 
       {modalProduct && modalType && (
         <div

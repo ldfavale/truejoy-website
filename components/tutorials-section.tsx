@@ -94,13 +94,13 @@ export function TutorialsSection() {
             className="w-full sm:w-[400px] lg:w-[500px] h-auto"
             priority
           />
-          <h2 className="absolute inset-0 flex items-center justify-center text-8xl leading-none sm:text-7xl md:text-8xl font-manjari font-[1000] tracking-[0] text-white mt-8 sm:mt-6 md:mt-20">
+          <h2 className="absolute inset-0 flex items-center justify-center text-6xl leading-none min-[400px]:text-7xl sm:text-7xl md:text-8xl font-manjari font-[1000] tracking-[0] text-white mt-8 sm:mt-6 md:mt-20">
             {t("title")}
           </h2>
         </div>
       </div>
 
-      <div className="px-6 pt-4 pb-4 sm:pt-0 relative z-10">
+      <div className="px-4 sm:px-6 pt-4 pb-4 sm:pt-0 relative z-10">
         <div className="mx-auto max-w-5xl">
           <StaggerContainer
             className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10 sm:gap-4 md:gap-6"

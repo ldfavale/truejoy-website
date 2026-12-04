@@ -5,6 +5,8 @@ import {
   homeProductsApiPath,
   isNavLinkActive,
   scrollsInPage,
+  scrollTopBehavior,
+  shouldShowScrollTop,
 } from "../lib/storefront-rules.ts"
 
 test("E1: the catalog link is active only on /productos", () => {
@@ -29,4 +31,15 @@ test("E2-E4: the home asks for at most 4 featured products", () => {
 
 test("E2-E4: the client refetch follows the same featured-only rule", () => {
   assert.equal(homeProductsApiPath(), "/api/products?limit=4&sort=featured-newest&featured=true")
+})
+
+test("E6: scroll-to-top shows only after scrolling more than one viewport", () => {
+  assert.equal(shouldShowScrollTop(0, 800), false)
+  assert.equal(shouldShowScrollTop(800, 800), false)
+  assert.equal(shouldShowScrollTop(801, 800), true)
+})
+
+test("edge: reduced motion makes the scroll-to-top jump instantly", () => {
+  assert.equal(scrollTopBehavior(true), "instant")
+  assert.equal(scrollTopBehavior(false), "smooth")
 })

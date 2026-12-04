@@ -58,7 +58,7 @@ const TestimonialCarousel = () => {
   }, [activeIndex]);
 
   return (
-    <div className="relative w-full max-w-6xl mx-auto text-center py-16 px-6">
+    <div className="relative w-full max-w-6xl mx-auto text-center py-16 px-4 sm:px-6">
       <SectionTitle className="mb-12 shadow-sm w-full" bgClass="bg-true-orange-medium">
         {t("title")}
       </SectionTitle>

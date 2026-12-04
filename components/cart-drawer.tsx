@@ -18,6 +18,9 @@ import { useCart } from "@/context/cart-context"
 import { formatPrice } from "@/lib/i18n/config"
 import { WHATSAPP_PHONE } from "@/lib/whatsapp"
 
+// Flag para ocultar el pago en línea hasta la Fase 4 (Paddle): activarlo es cambiar esta línea
+const SHOW_CHECKOUT = false
+
 export function CartDrawer() {
   const t = useTranslations("cart")
   const format = useFormatter()
@@ -175,17 +178,17 @@ export function CartDrawer() {
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       {/* Precio */}
                       <span className="font-sans font-[1000] text-true-orange-medium text-base">
                         {formatPrice(format, product.price * quantity)}
                       </span>
 
                       {/* Controles de cantidad */}
-                      <div className="flex items-center gap-2 bg-white rounded-xl border border-true-neutral px-1">
+                      <div className="flex items-center gap-1 bg-white rounded-xl border border-true-neutral px-1">
                         <button
                           onClick={() => updateQuantity(product.id, quantity - 1)}
-                          className="p-1.5 rounded-lg hover:bg-true-cream text-true-navy transition-colors cursor-pointer disabled:opacity-40"
+                          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-true-cream text-true-navy transition-colors cursor-pointer disabled:opacity-40"
                           aria-label={t("decrease")}
                           disabled={quantity <= 1}
                         >
@@ -196,9 +199,8 @@ export function CartDrawer() {
                         </span>
                         <button
                           onClick={() => updateQuantity(product.id, quantity + 1)}
-                          className="p-1.5 rounded-lg hover:bg-true-cream text-true-navy transition-colors cursor-pointer disabled:opacity-40"
+                          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-true-cream text-true-navy transition-colors cursor-pointer disabled:opacity-40"
                           aria-label={t("increase")}
-                          disabled={quantity >= product.stock}
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -239,22 +241,24 @@ export function CartDrawer() {
               {t("whatsapp")}
             </button>
 
-            {/* CTA principal — deshabilitado hasta Fase 4 */}
-            <div className="relative group">
-              <button
-                disabled
-                className="w-full flex items-center justify-center gap-2 bg-true-lighter-gray text-white font-bold py-3.5 rounded-2xl text-base cursor-not-allowed"
-                aria-label={t("checkoutLabel")}
-              >
-                <Lock className="w-4 h-4" />
-                {t("checkout")}
-              </button>
-              {/* Tooltip */}
-              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 bg-true-navy text-white text-xs text-center rounded-xl px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
-                {t("checkoutSoon")}
-                <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-true-navy" />
+            {/* CTA principal — oculto hasta la Fase 4 (SHOW_CHECKOUT) */}
+            {SHOW_CHECKOUT && (
+              <div className="relative group">
+                <button
+                  disabled
+                  className="w-full flex items-center justify-center gap-2 bg-true-lighter-gray text-white font-bold py-3.5 rounded-2xl text-base cursor-not-allowed"
+                  aria-label={t("checkoutLabel")}
+                >
+                  <Lock className="w-4 h-4" />
+                  {t("checkout")}
+                </button>
+                {/* Tooltip */}
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 bg-true-navy text-white text-xs text-center rounded-xl px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
+                  {t("checkoutSoon")}
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-true-navy" />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Botón secundario */}
             <button

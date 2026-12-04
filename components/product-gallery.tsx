@@ -90,11 +90,12 @@ export function ProductGallery({ productName, photos }: ProductGalleryProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative">
+      {/* En móvil la foto ocupa todo el ancho de la tarjeta (contrarresta su padding) */}
+      <div className="relative -mx-4 -mt-4 sm:-mx-8 sm:-mt-8 md:mx-0 md:mt-0">
         <Carousel
           setApi={setApi}
           opts={CAROUSEL_OPTIONS}
-          className="overflow-hidden rounded-2xl border border-true-beige-border bg-true-beige"
+          className="overflow-hidden rounded-t-3xl border-0 bg-true-beige md:rounded-2xl md:border md:border-true-beige-border"
         >
           <CarouselContent className="ml-0">
             {items.map((photo, index) => (

@@ -10,7 +10,7 @@ export function AboutSection() {
   const t = useTranslations("storefront.home.about")
   return (
     <section id="sobre-nosotros" className="py-16 md:py-24 bg-white">
-      <div className="mx-auto max-w-6xl px-6" >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6" >
         <SectionTitle className="mb-8" bgClass="bg-true-blue-medium">
           {t("title")}
         </SectionTitle>

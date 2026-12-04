@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getFormatter, getTranslations } from "next-intl/server"
-import { ArrowLeft, Play, ShieldCheck, Truck, Check, Sparkles } from "lucide-react"
+import { ArrowLeft, Play, Truck } from "lucide-react"
 import { Markdown } from "@/components/markdown"
 import { Navbar } from "@/components/navbar"
 import { ProductGallery } from "@/components/product-gallery"
@@ -71,7 +71,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     <div className="min-h-screen bg-true-cream flex flex-col">
       <Navbar />
 
-      <main className="flex-1 py-12 px-6">
+      <main className="flex-1 py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
           {/* Back Button */}
           <Link
@@ -83,7 +83,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </Link>
 
           {/* Product Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-true-beige-border/50 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 bg-white rounded-3xl p-4 sm:p-8 md:p-12 shadow-sm border border-true-beige-border/50 mb-12">
             {/* Left Column: Gallery and tags */}
             <div className="flex min-w-0 flex-col gap-6">
               <ProductGallery productName={product.name} photos={photos} />
@@ -106,7 +106,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {/* Right Column: Title, Price, Description, Buy */}
             <div className="flex flex-col justify-between">
               <div>
-                <h1 className="text-4xl md:text-5xl font-manjari font-bold text-true-navy mb-4 leading-tight">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-manjari font-bold text-true-navy mb-4 leading-tight">
                   {product.name}
                 </h1>
                 
@@ -125,20 +125,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   </span>
                 </p>
 
-                {/* Stock Status Badge */}
-                <div className="mb-6">
-                  {product.stock > 0 ? (
-                    <div className="inline-flex items-center gap-1.5 text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full text-xs font-bold">
-                      <Check className="w-3.5 h-3.5" />
-                      {t("inStock", { stock: String(product.stock) })}
-                    </div>
-                  ) : (
-                    <div className="inline-flex items-center gap-1.5 text-red-600 bg-red-50 border border-red-200 px-3 py-1 rounded-full text-xs font-bold">
-                      {t("outOfStock")}
-                    </div>
-                  )}
-                </div>
-
                 <div className="border-t border-true-neutral my-6"></div>
 
                 {product.description && (
@@ -152,14 +138,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
                     <Truck className="w-5 h-5 text-true-orange" />
                     <span>{t("shipping")}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
-                    <ShieldCheck className="w-5 h-5 text-true-blue" />
-                    <span>{t("securePurchase")}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
-                    <Sparkles className="w-5 h-5 text-true-orange-medium" />
-                    <span>{t("inspired")}</span>
                   </div>
                 </div>
               </div>

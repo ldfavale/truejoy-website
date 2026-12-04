@@ -234,7 +234,7 @@ export function Navbar() {
       }`} 
       id="inicio"
     >
-      <div className={`w-full max-w-[1400px] mx-auto px-6 transition-all duration-300 flex items-center justify-between gap-4 ${
+      <div className={`w-full max-w-[1400px] mx-auto px-4 sm:px-6 transition-all duration-300 flex items-center justify-between gap-4 ${
         isScrolled ? "py-2" : "py-3"
       }`}>
         <div className="flex-shrink-0 w-[120px] sm:w-[150px]">
@@ -325,7 +325,7 @@ export function Navbar() {
         <div className="lg:hidden absolute top-full left-0 w-full bg-white shadow-md border-t border-gray-100">
           <form
             onSubmit={handleSearchSubmit}
-            className="md:hidden px-6 py-4 border-b border-gray-100"
+            className="md:hidden px-4 sm:px-6 py-4 border-b border-gray-100"
           >
             <div className="relative w-full">
               <input
