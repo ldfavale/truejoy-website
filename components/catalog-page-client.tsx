@@ -324,7 +324,7 @@ export function CatalogPageClient() {
                         <Link
                           href={`/productos/${product.slug}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="flex-1 text-center bg-true-beige-light hover:bg-true-beige/35 text-true-navy text-xs font-bold py-2.5 rounded-xl border border-true-beige-border transition-colors"
+                          className="flex-1 flex items-center justify-center text-center bg-true-beige-light hover:bg-true-beige/35 text-true-navy text-sm sm:text-xs font-bold min-h-11 sm:min-h-0 py-2.5 rounded-xl border border-true-beige-border transition-colors"
                         >
                           {t("details")}
                         </Link>
@@ -333,7 +333,7 @@ export function CatalogPageClient() {
                             e.stopPropagation()
                             addItem(product)
                           }}
-                          className="flex-1 flex items-center justify-center gap-1.5 bg-true-orange hover:bg-true-orange-hover text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-1.5 bg-true-orange hover:bg-true-orange-hover text-white text-sm sm:text-xs font-bold min-h-11 sm:min-h-0 py-2.5 rounded-xl transition-colors cursor-pointer"
                           aria-label={t("addToCartLabel", { productName: product.name })}
                         >
                           <ShoppingCart className="w-3.5 h-3.5" />

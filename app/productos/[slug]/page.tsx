@@ -83,7 +83,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </Link>
 
           {/* Product Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 bg-white rounded-3xl p-5 sm:p-8 md:p-12 shadow-sm border border-true-beige-border/50 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 bg-white rounded-3xl p-4 sm:p-8 md:p-12 shadow-sm border border-true-beige-border/50 mb-12">
             {/* Left Column: Gallery and tags */}
             <div className="flex min-w-0 flex-col gap-6">
               <ProductGallery productName={product.name} photos={photos} />

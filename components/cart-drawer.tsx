@@ -178,17 +178,17 @@ export function CartDrawer() {
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       {/* Precio */}
                       <span className="font-sans font-[1000] text-true-orange-medium text-base">
                         {formatPrice(format, product.price * quantity)}
                       </span>
 
                       {/* Controles de cantidad */}
-                      <div className="flex items-center gap-2 bg-white rounded-xl border border-true-neutral px-1">
+                      <div className="flex items-center gap-1 bg-white rounded-xl border border-true-neutral px-1">
                         <button
                           onClick={() => updateQuantity(product.id, quantity - 1)}
-                          className="p-1.5 rounded-lg hover:bg-true-cream text-true-navy transition-colors cursor-pointer disabled:opacity-40"
+                          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-true-cream text-true-navy transition-colors cursor-pointer disabled:opacity-40"
                           aria-label={t("decrease")}
                           disabled={quantity <= 1}
                         >
@@ -199,7 +199,7 @@ export function CartDrawer() {
                         </span>
                         <button
                           onClick={() => updateQuantity(product.id, quantity + 1)}
-                          className="p-1.5 rounded-lg hover:bg-true-cream text-true-navy transition-colors cursor-pointer disabled:opacity-40"
+                          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-true-cream text-true-navy transition-colors cursor-pointer disabled:opacity-40"
                           aria-label={t("increase")}
                         >
                           <Plus className="w-3.5 h-3.5" />
