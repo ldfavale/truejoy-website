@@ -63,3 +63,13 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 - `SUPABASE_SERVICE_ROLE_KEY`: seed only, never in app code or `NEXT_PUBLIC_*`, item 2.
 - `next.config.mjs`, `package.json`, `.github/workflows/*`: build and delivery, item 5.
 - Tests cover only pure rules (not run in CI yet): logic changes in `lib/products-query.ts` and `context/cart-context.tsx` are item 6.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
