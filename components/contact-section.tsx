@@ -201,6 +201,21 @@ export function ContactSection() {
             </form>
           </ScrollReveal>
         </div>
+
+        {/* Créditos: franja inferior discreta, separada del contenido principal */}
+        <div className="mt-12 border-t border-white/20 pt-6 text-center text-sm text-white/60">
+          <p>
+            {t("credit.prefix")}{" "}
+            <a
+              href="https://www.linkedin.com/in/leonardo-favale-5312218b"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/80 hover:text-violet-300 font-extrabold transition-all duration-200 border-b border-dashed border-white/30 hover:border-violet-300/50 pb-0.5"
+            >
+              {t("credit.author")}
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   )

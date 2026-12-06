@@ -177,6 +177,10 @@
         "whatsappLabel": "WhatsApp",
         "whatsapp": "Escríbenos por WhatsApp",
         "whatsappMessage": "¡Hola! Quería hacerles una consulta.",
+        "credit": {
+          "prefix": "Sitio creado por",
+          "author": "Leo & Sofi"
+        },
         "errors": {
           "nameRequired": "Escribe tu nombre",
           "nameTooLong": "El nombre no puede superar los 100 caracteres",
