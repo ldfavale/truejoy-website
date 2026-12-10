@@ -6,7 +6,7 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 ## Stack and non-obvious structure
 - Next.js 16 App Router, React 19, TypeScript strict, Tailwind 4, shadcn/Radix (`components/ui/`), Supabase via `@supabase/ssr`. Bootstrapped from v0.
 - Read the version-matched docs in `node_modules/next/dist/docs/` before writing Next.js code.
-- `next dev` (16.3+) upserts a `<!-- BEGIN:nextjs-agent-rules -->` block into this file; keep project rules outside it and commit the block when it appears.
+- `next dev` upserts agent blocks into `AGENTS.md` (older versions wrote one into this file); keep project rules outside those blocks and commit them when they appear.
 - `proxy.ts` is Next 16's middleware: refreshes the session and protects `/perfil`. There is no `middleware.ts`.
 - Supabase clients: `lib/supabase/server.ts` for Server Components, route handlers and server actions; `lib/supabase/client.ts` only inside `context/auth-context.tsx` and `lib/admin/upload-photo.ts` (photos upload browser → Storage).
 - Admin panel (`app/admin/`): role is `app_metadata.role = 'admin'`, enforced by RLS, `proxy.ts` and `requireAdmin`; writes go through the `save_product` RPC. See `docs/product-admin.md`.
@@ -52,7 +52,7 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 - E2E: none yet
 - Tests live in: `tests/` (pure rules only, `node --test`)
 - CI (`.github/workflows/ci.yml`, pull requests): typecheck, lint of changed files, build with placeholder Supabase env, report-only `npm audit`
-- Known baseline failures (not regressions): full `npm run lint` fails with 13 errors, mostly `react-hooks/set-state-in-effect`, in `components/catalog-page-client.tsx`, `components/catalog-section.tsx`, `context/*`, `hooks/use-mobile.ts`, `components/ui/*`, `app/perfil/page.tsx`; `npm audit` reports a critical `next` advisory plus high `sharp` and `source-map-js`
+- Known baseline failures (not regressions): full `npm run lint` fails with 4 errors (`react-hooks`) in `components/ui/{carousel,sidebar,use-mobile}.tsx` and `hooks/use-mobile.ts`; `npm audit` was clean on 2026-12-10
 - Noisy commands: run through `node ~/.claude/harness/bin/run-quiet.mjs --label <name> -- <cmd>`
 
 ## High-risk areas
