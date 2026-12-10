@@ -207,7 +207,7 @@ export function ContactSection() {
           <p>
             {t("credit.prefix")}{" "}
             <a
-              href="https://www.linkedin.com/in/leonardo-favale-5312218b"
+              href="https://www.linkedin.com/in/leonardo-favale/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-white/80 hover:text-violet-300 font-extrabold transition-all duration-200 border-b border-dashed border-white/30 hover:border-violet-300/50 pb-0.5"
