@@ -50,7 +50,7 @@ export function TutorialVideoCard({ poster, video, alt, onClick }: TutorialVideo
 
   return (
     <div
-      className="relative w-full aspect-square bg-true-beige rounded-2xl overflow-hidden cursor-pointer transition-transform duration-300 ease-out hover:scale-105 hover:z-20 shadow-sm hover:shadow-lg group/card"
+      className="relative w-full aspect-square bg-white rounded-2xl overflow-hidden cursor-pointer transition-transform duration-300 ease-out hover:scale-105 hover:z-20 shadow-sm hover:shadow-lg group/card"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
@@ -88,8 +88,8 @@ export function TutorialVideoCard({ poster, video, alt, onClick }: TutorialVideo
       {/* Botón de Play Central (desaparece inmediatamente al hacer hover vía CSS y estado) */}
       <div
         className={`absolute inset-0 z-30 flex items-center justify-center transition-all duration-300 pointer-events-none ${
-          isHovered ? "opacity-0 scale-90" : "opacity-100 scale-100 bg-black/20"
-        } group-hover/card:opacity-0 group-hover/card:scale-90 group-hover/card:bg-transparent`}
+          isHovered ? "opacity-0 scale-90" : "opacity-100 scale-100"
+        } group-hover/card:opacity-0 group-hover/card:scale-90`}
       >
         <div className="w-11 h-11 rounded-full bg-true-orange text-white flex items-center justify-center shadow-lg transition-transform duration-300 group-hover/card:scale-110">
           <Play className="w-5 h-5 fill-white ml-0.5" />
