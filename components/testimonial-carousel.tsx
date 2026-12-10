@@ -1,15 +1,26 @@
 "use client";
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { SectionTitle } from './section-title';
 import { Card } from './card';
-import { ScrollReveal } from './scroll-reveal';
+import { ScrollReveal, StaggerContainer, StaggerItem } from './scroll-reveal';
+import { carouselOrder, quoteParagraphs } from '@/lib/testimonial-rules';
+import type { Testimonial } from '@/lib/types';
 
-// Textos en messages/es-UY.json (storefront.home.testimonials.items.<id>)
-const people = ["gerardo", "yasmir"] as const;
+const TRUE_GRAY_LIGHT = 'var(--true-lighter-gray)';
 
-const TestimonialCarousel = () => {
+const TestimonialCarousel = ({ testimonials }: { testimonials: Testimonial[] }) => {
   const t = useTranslations("storefront.home.testimonials");
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  if (testimonials.length === 0) return null;
+
+  // La lista puede achicarse desde el panel mientras la página está abierta
+  const selected = Math.min(activeIndex, testimonials.length - 1);
+  const active = testimonials[selected];
+  const paragraphs = quoteParagraphs(active.quote);
 
   return (
     <div className="relative w-full max-w-6xl mx-auto text-center py-16 px-4 sm:px-6">
@@ -17,28 +28,68 @@ const TestimonialCarousel = () => {
         {t("title")}
       </SectionTitle>
       <ScrollReveal variant="scale" delay={0.15}>
-        <Card className="flex-col w-full text-center mb-12">
-          {people.map((person) => (
-            <figure key={person} className="mb-6 last:mb-0">
-              <blockquote className="text-lg md:text-xl font-sans mb-2 text-gray-800">
-                {t("quote", { text: t(`items.${person}.text`) })}
-              </blockquote>
-              <figcaption className="font-sans font-bold text-true-navy">
-                {t(`items.${person}.author`)}
-              </figcaption>
-            </figure>
-          ))}
-        </Card>
-        <div className="inline-block p-1 rounded-full ring-[3px] ring-(--true-lighter-gray)">
-          <Image
-            src="/images/gerardo-yasmir.jpg"
-            alt={t("photoAlt")}
-            width={192}
-            height={192}
-            className="rounded-full object-cover w-40 h-40 md:w-48 md:h-48"
-          />
-        </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={active.id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-16 min-h-[16rem] flex flex-col justify-center items-center w-full"
+        >
+          <Card className="flex-col w-full text-center">
+            <blockquote className="text-lg md:text-xl font-sans mb-6 text-gray-800 whitespace-pre-line space-y-6">
+              {/* Con varias frases firmadas no se encierra todo entre comillas */}
+              {paragraphs.length === 1 ? (
+                <p>{t("quote", { text: paragraphs[0] })}</p>
+              ) : (
+                paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)
+              )}
+            </blockquote>
+            <p className="font-sans font-bold text-true-navy">{active.author}</p>
+          </Card>
+        </motion.div>
+      </AnimatePresence>
       </ScrollReveal>
+
+      <StaggerContainer className="flex justify-center items-center gap-4 flex-wrap" stagger={0.08}>
+        {carouselOrder(testimonials.length, selected).map((index) => {
+          const testimonial = testimonials[index];
+          const isActive = selected === index;
+          return (
+            <StaggerItem key={testimonial.id} variant="pop">
+            <motion.button
+              layout
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              aria-pressed={isActive}
+              className={`focus:outline-none focus-visible:ring-2 focus-visible:ring-true-orange rounded-full ${isActive ? 'mx-2' : ''}`}
+              animate={isActive ? "active" : "inactive"}
+              whileHover={isActive ? "active" : "hover"}
+              transition={{ type: "spring", stiffness: 500, damping: 30, mass: 1 }}
+            >
+              <motion.div
+                className="p-1 rounded-full"
+                variants={{
+                  inactive: { scale: 0.9, boxShadow: `0 0 0 0px ${TRUE_GRAY_LIGHT}` },
+                  active:   { scale: 1, boxShadow: `0 0 0 3px ${TRUE_GRAY_LIGHT}` },
+                  hover:    { scale: 1, boxShadow: `0 0 0 3px ${TRUE_GRAY_LIGHT}` }
+                }}
+                transition={{ duration: 0.3 }}
+              >
+                <Image
+                  src={testimonial.image_url}
+                  alt={testimonial.author}
+                  width={160}
+                  height={160}
+                  className={`rounded-full object-cover ${isActive ? 'w-32 h-32 md:w-40 md:h-40' : 'w-16 h-16 md:w-20 md:h-20'}`}
+                />
+              </motion.div>
+            </motion.button>
+            </StaggerItem>
+          )}
+        )}
+      </StaggerContainer>
     </div>
   );
 };

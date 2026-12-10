@@ -193,18 +193,7 @@
       },
       "testimonials": {
         "title": "Qué dicen de nuestros juegos...",
-        "quote": "“{text}”",
-        "photoAlt": "Gerardo y Yasmir",
-        "items": {
-          "gerardo": {
-            "text": "Juegos del saber cristiano para aprender más de la Palabra del Señor. Entretiene y enseña para crecer en el conocimiento del Señor. Muy contento y feliz por este proyecto pensado para educar, entretener y saber más de la Palabra del Señor.",
-            "author": "Gerardo"
-          },
-          "yasmir": {
-            "text": "Es una bendición este proyecto en el Señor. Participé en el juego PALIPALI y me gustó mucho, fue muy divertido y con pensamiento bíblico. Muy bendecida y feliz por ustedes. Éxitos en su emprendimiento. Que el Señor los use y bendiga.",
-            "author": "Yasmir"
-          }
-        }
+        "quote": "“{text}”"
       },
       "tutorials": {
         "title": "Tutoriales",
@@ -272,10 +261,21 @@
       "saveFailed": "No pudimos guardar el producto. Probá de nuevo.",
       "uploadFailed": "No pudimos subir la imagen. Probá de nuevo.",
       "loadFailed": "No pudimos cargar los productos. Probá de nuevo.",
-      "quickSaveFailed": "No se pudo guardar el cambio. Probá de nuevo."
+      "quickSaveFailed": "No se pudo guardar el cambio. Probá de nuevo.",
+      "testimonialAuthorRequired": "Escribe un nombre",
+      "testimonialAuthorTooLong": "El nombre puede tener hasta 120 caracteres",
+      "testimonialQuoteRequired": "Escribe el testimonio",
+      "testimonialQuoteTooLong": "El testimonio puede tener hasta 1500 caracteres",
+      "testimonialPhotoRequired": "Agrega una foto",
+      "testimonialNotFound": "El testimonio ya no existe",
+      "testimonialSaveFailed": "No pudimos guardar el testimonio. Prueba de nuevo.",
+      "testimonialsLoadFailed": "No pudimos cargar los testimonios. Prueba de nuevo."
     },
     "nav": {
-      "panel": "Panel admin"
+      "panel": "Panel admin",
+      "label": "Secciones del panel",
+      "products": "Productos",
+      "testimonials": "Testimonios"
     },
     "list": {
       "title": "Productos",
@@ -365,6 +365,30 @@
       "moveBack": "Mover antes",
       "moveForward": "Mover después",
       "drag": "Arrastrar para ordenar"
+    },
+    "testimonials": {
+      "title": "Testimonios",
+      "new": "Nuevo testimonio",
+      "empty": "No hay testimonios todavía.",
+      "photo": "Foto",
+      "author": "Nombre",
+      "published": "Publicado",
+      "actions": "Acciones",
+      "edit": "Editar",
+      "publishedLabel": "Publicado: {author}",
+      "createTitle": "Nuevo testimonio",
+      "editTitle": "Editar testimonio",
+      "back": "Volver al listado",
+      "quote": "Testimonio",
+      "quoteHint": "Si firman varias personas, separa cada frase con una línea en blanco y empieza con el nombre.",
+      "photoHint": "JPG, PNG o WebP de hasta 5 MB. Se muestra en un círculo: conviene una foto cuadrada con las caras al centro.",
+      "uploading": "Subiendo…",
+      "photoAlt": "Foto del testimonio",
+      "isActiveHint": "Si lo desactivas, no se ve en la página de inicio.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Testimonio guardado",
+      "fixErrors": "Revisa los campos marcados."
     }
   },
   "common": {
