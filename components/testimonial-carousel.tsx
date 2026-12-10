@@ -81,9 +81,9 @@ const TestimonialCarousel = ({ testimonials }: { testimonials: Testimonial[] }) 
                 <Image
                   src={testimonial.image_url}
                   alt={testimonial.author}
-                  width={160}
-                  height={160}
-                  className={`rounded-full object-cover ${isActive ? 'w-32 h-32 md:w-40 md:h-40' : 'w-16 h-16 md:w-20 md:h-20'}`}
+                  width={96}
+                  height={96}
+                  className={`rounded-full object-cover ${isActive ? 'w-20 h-20 md:w-24 md:h-24' : 'w-16 h-16 md:w-20 md:h-20'}`}
                 />
               </motion.div>
             </motion.button>
