@@ -21,3 +21,4 @@ L1: "Si dejalo con el carrousel como antes y con las fotos de 80px como antes y 
 - PR #25 was already merged, hence a new branch.
 - Verification of 6ac90c2: S2 blocker (row wrapped on 375px with 4+ items) fixed with a single-row window; stale edit forms now rejected. Recheck pending.
 - ab874c8: recheck passed at 375px and 1280px. Native review declined by the user for this candidate. Pending: apply the SQL, push and PR.
+- 2026-12-10: at the user's request ("crea tu la tabla en supabase con el mcp") the SQL file was applied to production via the Supabase MCP; RLS, policies and the seed row verified. Pending: push and PR.
