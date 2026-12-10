@@ -32,7 +32,7 @@ test("E1: un mensaje válido manda un mail con asunto, reply_to y texto plano", 
   assert.equal(calls[0].url, "https://api.resend.com/emails")
   assert.equal((calls[0].init.headers as Record<string, string>).Authorization, "Bearer re_test")
   const body = JSON.parse(calls[0].init.body as string)
-  assert.equal(body.from, "onboarding@resend.dev")
+  assert.equal(body.from, "Truejoy <contacto@truejoyhome.com>")
   assert.deepEqual(body.to, ["inbox@example.com"])
   assert.equal(body.reply_to, "jose@example.com")
   assert.equal(body.subject, "Nuevo mensaje de contacto — José Núñez")
