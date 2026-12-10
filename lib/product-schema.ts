@@ -29,7 +29,7 @@ function optionalNumber(parse: (raw: string) => number | null, message: AdminErr
   return z.string().transform((raw, ctx) => {
     if (!raw.trim()) return null
     const value = parse(raw)
-    if (value === null) ctx.addIssue({ code: z.ZodIssueCode.custom, message })
+    if (value === null) ctx.addIssue({ code: "custom", message })
     return value
   })
 }
@@ -38,7 +38,7 @@ function requiredNumber(parse: (raw: string) => number | null, message: AdminErr
   return z.string().transform((raw, ctx) => {
     const value = parse(raw)
     if (value === null) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message })
+      ctx.addIssue({ code: "custom", message })
       return z.NEVER
     }
     return value
@@ -67,7 +67,7 @@ const schema = z.object({
   tutorialUrl: z.string().transform((raw, ctx) => {
     if (!raw.trim()) return null
     const url = normalizeYouTubeUrl(raw)
-    if (!url) ctx.addIssue({ code: z.ZodIssueCode.custom, message: adminError("youtube") })
+    if (!url) ctx.addIssue({ code: "custom", message: adminError("youtube") })
     return url
   }),
   isActive: z.boolean(),
@@ -143,7 +143,7 @@ export function parseProductInput(
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       // Un tipo equivocado no viene del formulario: es un payload inválido
-      if (issue.code === z.ZodIssueCode.invalid_type) {
+      if (issue.code === "invalid_type") {
         return { success: false, errors: {}, message: adminError("invalidData") }
       }
       const field = issue.path[0] as ProductField
