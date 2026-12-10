@@ -9,6 +9,18 @@ export function homeProductsApiPath(): string {
   return `/api/products?${new URLSearchParams({ limit: String(limit), sort, featured: String(featured) })}`
 }
 
+/** Tutoriales: todos los destacados, para priorizar antes de recortar. */
+export const TUTORIAL_PRODUCTS_QUERY = { limit: 48, sort: "featured-newest", featured: true } as const
+
+const TUTORIALS_SHOWN = 4
+
+/** Primero los juegos con video tutorial; dentro de cada grupo se respeta el orden recibido. */
+export function pickTutorialProducts<T extends { tutorial_url: string | null }>(products: T[]): T[] {
+  return [...products]
+    .sort((a, b) => Number(Boolean(b.tutorial_url)) - Number(Boolean(a.tutorial_url)))
+    .slice(0, TUTORIALS_SHOWN)
+}
+
 const isSectionLink = (href: string) => href.startsWith("/#")
 
 /** Solo los links a una página se marcan activos; las secciones del inicio no. */

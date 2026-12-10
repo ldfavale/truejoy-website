@@ -3,72 +3,30 @@
 import { useState, useEffect } from "react"
 import { CloudBackground } from "./cloud-background"
 import Image from "next/image"
-import { X, Play, Info } from "lucide-react"
+import { X, Play } from "lucide-react"
 import { useTranslations } from "next-intl"
+import type { Product } from "@/lib/types"
 import { StaggerContainer, StaggerItem } from "./scroll-reveal"
 import { TutorialVideoCard } from "./tutorial-video-card"
 
 const tutorialVariants = ["flip", "scale", "fadeUp", "rotateIn", "slideRight"] as const
 
-interface TutorialItem {
-  name: string
-  poster: string
-  previewVideo: string
-  youtubeId: string
-  alt: string
-  gameDescription: string
+const COMING_SOON_VIDEO = "/videos/coming-soon.mp4"
+
+function autoplayUrl(embedUrl: string) {
+  return `${embedUrl}?autoplay=1&rel=0`
 }
 
-// Textos en messages/es-UY.json (storefront.home.tutorials.items.<id>)
-const tutorials = [
-  {
-    id: "luzBibliaAccion",
-    poster: "/images/products/luz-biblia-accion.jpg",
-    previewVideo: "/videos/preview-1.mp4",
-    youtubeId: "YelNpnXzk9U",
-  },
-  {
-    id: "quienSoy",
-    poster: "/images/products/quien-soy.jpg",
-    previewVideo: "/videos/preview-2.mp4",
-    youtubeId: "7iiE-cE03So",
-  },
-  {
-    id: "recuerdasNoe",
-    poster: "/images/products/recuerdas-arca-de-noe.jpg",
-    previewVideo: "/videos/preview-3.mp4",
-    youtubeId: "W2i8z7l7xHc",
-  },
-  {
-    id: "recuerdasEster",
-    poster: "/images/products/recuerdas-reina-ester.jpg",
-    previewVideo: "/videos/preview-4.mp4",
-    youtubeId: "TpGIZSUScmU",
-  },
-  {
-    id: "recuerdasDavid",
-    poster: "/images/products/recuerdas-rey-david.jpg",
-    previewVideo: "/videos/preview-5.mp4",
-    youtubeId: "I_9SXK-NCjY",
-  }
-] as const
-
-export function TutorialsSection() {
+export function TutorialsSection({ products }: { products: Product[] }) {
   const t = useTranslations("storefront.home.tutorials")
-  const items: TutorialItem[] = tutorials.map(({ id, ...media }) => ({
-    ...media,
-    name: t(`items.${id}.name`),
-    alt: t(`items.${id}.alt`),
-    gameDescription: t(`items.${id}.description`),
-  }))
-  const [selectedTutorial, setSelectedTutorial] = useState<TutorialItem | null>(null)
+  const [selected, setSelected] = useState<Product | null>(null)
 
   // Cerrar modal con tecla Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedTutorial(null)
+      if (e.key === "Escape") setSelected(null)
     }
-    if (selectedTutorial) {
+    if (selected) {
       document.body.style.overflow = "hidden"
       window.addEventListener("keydown", handleKeyDown)
     } else {
@@ -78,7 +36,7 @@ export function TutorialsSection() {
       document.body.style.overflow = ""
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [selectedTutorial])
+  }, [selected])
 
   return (
     <section id="tutoriales" className="relative bg-true-sky overflow-hidden py-20 sm:py-12">
@@ -103,26 +61,26 @@ export function TutorialsSection() {
       <div className="px-4 sm:px-6 pt-4 pb-4 sm:pt-0 relative z-10">
         <div className="mx-auto max-w-5xl">
           <StaggerContainer
-            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10 sm:gap-4 md:gap-6"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-4 md:gap-6"
             stagger={0.1}
           >
-            {items.map((tutorial, index) => (
+            {products.map((product, index) => (
               <StaggerItem
-                key={index}
+                key={product.id}
                 variant={tutorialVariants[index % tutorialVariants.length]}
                 className="relative flex w-full flex-col items-center group"
               >
                 <TutorialVideoCard
-                  poster={tutorial.poster}
-                  video={tutorial.previewVideo}
-                  alt={tutorial.alt}
-                  onClick={() => setSelectedTutorial(tutorial)}
+                  poster={product.image_url || "/images/placeholder.jpg"}
+                  video={product.tutorial_url ? undefined : COMING_SOON_VIDEO}
+                  alt={t("videoTitle", { name: product.name })}
+                  onClick={() => setSelected(product)}
                 />
                 <button
-                  onClick={() => setSelectedTutorial(tutorial)}
-                  className="text-gray-700 group-hover:text-gray-900 transition-colors tracking-[0.08em] font-sans font-bold text-center text-xs mt-3 line-clamp-1 cursor-pointer focus:outline-none"
+                  onClick={() => setSelected(product)}
+                  className="text-gray-700 group-hover:text-gray-900 transition-colors tracking-[0.08em] font-sans font-bold text-center text-xs mt-3 line-clamp-2 cursor-pointer focus:outline-none"
                 >
-                  {tutorial.name}
+                  {product.name}
                 </button>
               </StaggerItem>
             ))}
@@ -130,16 +88,16 @@ export function TutorialsSection() {
         </div>
       </div>
 
-      {/* ── Modal de Video Tutorial de YouTube ─────────────────────────────── */}
-      {selectedTutorial && (
+      {/* ── Modal de Video Tutorial ─────────────────────────────── */}
+      {selected && (
         <div
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setSelectedTutorial(null)}
+          onClick={() => setSelected(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl relative border border-true-beige-border flex flex-col"
+            className={`bg-white rounded-3xl ${selected.tutorial_url ? "max-w-3xl" : "max-w-[min(32rem,70vh)]"} w-full overflow-hidden shadow-2xl relative border border-true-beige-border flex flex-col`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header del modal */}
@@ -148,15 +106,12 @@ export function TutorialsSection() {
                 <Play className="w-5 h-5 text-true-orange fill-true-orange" />
                 <div>
                   <h3 className="font-manjari font-bold text-lg text-true-navy leading-tight">
-                    {t("modalTitle", { name: selectedTutorial.name })}
+                    {t("modalTitle", { name: selected.name })}
                   </h3>
-                  <p className="text-xs text-true-gray">
-                    {selectedTutorial.gameDescription}
-                  </p>
                 </div>
               </div>
               <button
-                onClick={() => setSelectedTutorial(null)}
+                onClick={() => setSelected(null)}
                 className="p-2 rounded-full hover:bg-true-neutral text-true-gray hover:text-true-navy transition-colors cursor-pointer"
                 aria-label={t("close")}
               >
@@ -164,24 +119,27 @@ export function TutorialsSection() {
               </button>
             </div>
 
-            {/* Reproductor de YouTube */}
-            <div className="aspect-video w-full bg-black">
-              <iframe
-                src={`https://www.youtube.com/embed/${selectedTutorial.youtubeId}?autoplay=1&rel=0`}
-                title={t("videoTitle", { name: selectedTutorial.name })}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
+            {selected.tutorial_url ? (
+              <div className="aspect-video w-full bg-black">
+                <iframe
+                  src={autoplayUrl(selected.tutorial_url)}
+                  title={t("videoTitle", { name: selected.name })}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <video
+                src={COMING_SOON_VIDEO}
+                aria-label={t("videoTitle", { name: selected.name })}
+                className="aspect-square w-full object-contain"
+                autoPlay
+                muted
+                loop
+                playsInline
               />
-            </div>
-
-            {/* Banner de aclaración de muestra para portfolio */}
-            <div className="px-6 py-3.5 bg-blue-50/80 border-t border-blue-100 flex items-center gap-2.5 text-xs text-blue-900 font-medium">
-              <Info className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>
-                {t.rich("demoNotice", { strong: (chunks) => <strong>{chunks}</strong> })}
-              </span>
-            </div>
+            )}
           </div>
         </div>
       )}

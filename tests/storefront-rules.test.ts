@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   HOME_PRODUCTS_QUERY,
+  pickTutorialProducts,
   homeProductsApiPath,
   isNavLinkActive,
   scrollsInPage,
@@ -42,4 +43,18 @@ test("E6: scroll-to-top shows only after scrolling more than one viewport", () =
 test("edge: reduced motion makes the scroll-to-top jump instantly", () => {
   assert.equal(scrollTopBehavior(true), "instant")
   assert.equal(scrollTopBehavior(false), "smooth")
+})
+
+const game = (id: string, tutorial_url: string | null) => ({ id, tutorial_url })
+
+test("tutorials: games with a video go first and keep their order", () => {
+  const picked = pickTutorialProducts([game("a", null), game("b", "v"), game("c", null), game("d", "v")])
+  assert.deepEqual(picked.map((p) => p.id), ["b", "d", "a", "c"])
+})
+
+test("tutorials: priority applies before the limit of 4", () => {
+  const picked = pickTutorialProducts([
+    game("a", null), game("b", null), game("c", null), game("d", null), game("e", "v"),
+  ])
+  assert.deepEqual(picked.map((p) => p.id), ["e", "a", "b", "c"])
 })

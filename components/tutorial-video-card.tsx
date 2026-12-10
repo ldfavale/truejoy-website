@@ -6,7 +6,8 @@ import { Play } from "lucide-react"
 
 type TutorialVideoCardProps = {
   poster: string
-  video: string
+  /** Sin video, la tarjeta queda en la imagen */
+  video?: string
   alt: string
   onClick?: () => void
 }
@@ -55,23 +56,25 @@ export function TutorialVideoCard({ poster, video, alt, onClick }: TutorialVideo
       onClick={onClick}
     >
       {/* Clean Video Element (sin controles, sin UI de YouTube, en bucle continuo y silenciado) */}
-      <video
-        ref={videoRef}
-        src={video}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className={`absolute inset-0 z-10 size-full object-cover transition-opacity duration-300 ${
-          isHovered ? "opacity-100" : "opacity-0"
-        } group-hover/card:opacity-100`}
-      />
+      {video && (
+        <video
+          ref={videoRef}
+          src={video}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className={`absolute inset-0 z-10 size-full object-cover transition-opacity duration-300 ${
+            isHovered ? "opacity-100" : "opacity-0"
+          } group-hover/card:opacity-100`}
+        />
+      )}
 
       {/* Poster Image (se desvanece suavemente al hacer hover tanto por CSS como por estado) */}
       <div
         className={`absolute inset-0 z-20 transition-opacity duration-300 pointer-events-none ${
-          isHovered ? "opacity-0" : "opacity-100"
-        } group-hover/card:opacity-0`}
+          video && isHovered ? "opacity-0" : "opacity-100"
+        } ${video ? "group-hover/card:opacity-0" : ""}`}
       >
         <Image
           src={poster}

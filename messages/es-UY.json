@@ -199,35 +199,7 @@
         "title": "Tutoriales",
         "modalTitle": "Tutorial: {name}",
         "close": "Cerrar tutorial",
-        "videoTitle": "Tutorial de {name}",
-        "demoNotice": "<strong>Demostración para Portfolio:</strong> Este video es un tutorial de muestra en YouTube. El video tutorial oficial de True Joy estará disponible muy pronto.",
-        "items": {
-          "luzBibliaAccion": {
-            "name": "Luz, Biblia, Acción",
-            "alt": "Tutorial Luz, Biblia, Acción",
-            "description": "Juego de mímica y equipo con historias bíblicas"
-          },
-          "quienSoy": {
-            "name": "¿Quién Soy? Biblia",
-            "alt": "Tutorial ¿Quién Soy?",
-            "description": "Deducción rápida de personajes bíblicos"
-          },
-          "recuerdasNoe": {
-            "name": "¿Recuerdas? Noé",
-            "alt": "Tutorial El Arca de Noé",
-            "description": "Memoria visual y atención para primera infancia"
-          },
-          "recuerdasEster": {
-            "name": "¿Recuerdas? Ester",
-            "alt": "Tutorial La Reina Ester",
-            "description": "Juego didáctico y formativo en familia"
-          },
-          "recuerdasDavid": {
-            "name": "¿Recuerdas? David",
-            "alt": "Tutorial El Rey David",
-            "description": "Concentración y valores bíblicos para niños"
-          }
-        }
+        "videoTitle": "Tutorial de {name}"
       }
     }
   },
