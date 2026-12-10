@@ -19,3 +19,4 @@ Branch `feat/testimonials-admin` (from main 23d3b5b). Delivery: ask-on-risk, one
 ## Log
 L1: "Si dejalo con el carrousel como antes y con las fotos de 80px como antes y que la foto del seleccionado quede mas grande en el medio. Ademas crea en el panel admin una saccion para cargar los testimonios"
 - PR #25 was already merged, hence a new branch.
+- Verification of 6ac90c2: S2 blocker (row wrapped on 375px with 4+ items) fixed with a single-row window; stale edit forms now rejected. Recheck pending.

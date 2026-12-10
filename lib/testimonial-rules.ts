@@ -60,14 +60,18 @@ export function isAllowedTestimonialImage(url: string, testimonialId: string, su
 }
 
 /**
- * Orden de las miniaturas del carrusel: el seleccionado va al medio.
+ * Miniaturas visibles del carrusel, con el seleccionado exactamente al medio: una cantidad
+ * impar de hasta 5, en una sola fila. Los demás se alcanzan avanzando por los vecinos.
+ * En el celular solo entran el seleccionado y uno a cada lado (wideOnly oculta el resto).
  * Con menos de tres no hay centro posible y moverlas solo las intercambiaría.
  */
-export function carouselOrder(count: number, activeIndex: number): number[] {
-  const indexes = Array.from({ length: count }, (_, index) => index)
-  if (count < 3) return indexes
-  const middle = Math.floor(count / 2)
-  return indexes.map((index) => (activeIndex + index - middle + count) % count)
+export function carouselWindow(count: number, activeIndex: number): { index: number; wideOnly: boolean }[] {
+  if (count < 3) return Array.from({ length: count }, (_, index) => ({ index, wideOnly: false }))
+  const radius = Math.min(2, Math.floor((count - 1) / 2))
+  return Array.from({ length: radius * 2 + 1 }, (_, position) => {
+    const offset = position - radius
+    return { index: (activeIndex + offset + count) % count, wideOnly: Math.abs(offset) > 1 }
+  })
 }
 
 /** Párrafos separados por una línea en blanco (un testimonio puede firmar varias frases). */

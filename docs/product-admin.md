@@ -85,4 +85,4 @@ where (schemaname = 'public' and tablename = 'testimonials')
    or (schemaname = 'storage' and tablename = 'objects');
 ```
 
-**Using it:** open **Testimonios** in the panel. Each testimonial has a name, a text and one photo. For several signed quotes, separate them with a blank line. **Publicado** controls whether it shows on the home page; there is no delete. The home page lists them oldest first and the selected photo is shown larger, in the middle once there are three or more.
+**Using it:** open **Testimonios** in the panel. Each testimonial has a name, a text and one photo. For several signed quotes, separate them with a blank line. **Publicado** controls whether it shows on the home page; there is no delete. The home page lists them oldest first. The selected photo is larger and in the middle once there are three or more (with two there is no middle). The row shows up to five photos, three on phones; the rest are reached by tapping the neighbours.

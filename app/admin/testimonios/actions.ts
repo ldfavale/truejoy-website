@@ -24,7 +24,8 @@ function revalidateTestimonials() {
   revalidatePath("/admin/testimonios")
 }
 
-export async function saveTestimonial(input: TestimonialInput, isNew: boolean): Promise<SaveTestimonialResult> {
+/** expectedUpdatedAt null = alta. */
+export async function saveTestimonial(input: TestimonialInput, expectedUpdatedAt: string | null): Promise<SaveTestimonialResult> {
   const supabase = await adminClient()
   if (!supabase) return { ok: false, message: adminError("notAuthorized") }
 
@@ -40,18 +41,25 @@ export async function saveTestimonial(input: TestimonialInput, isNew: boolean): 
   const row = { author, quote, image_url: imageUrl, is_active: isActive }
   let previousUrl: string | null = null
 
-  if (isNew) {
+  if (expectedUpdatedAt === null) {
     const { error } = await supabase.from("testimonials").insert({ id, ...row })
     if (error) {
       console.error("Falló el alta del testimonio:", error.code, error.message)
       return { ok: false, message: adminError("testimonialSaveFailed") }
     }
   } else {
-    const { data: current } = await supabase.from("testimonials").select("image_url").eq("id", id).maybeSingle()
+    const { data: current } = await supabase.from("testimonials").select("image_url, updated_at").eq("id", id).maybeSingle()
     if (!current) return { ok: false, message: adminError("testimonialNotFound") }
+    if (current.updated_at !== expectedUpdatedAt) return { ok: false, message: adminError("testimonialStale") }
     previousUrl = current.image_url
 
-    const { data, error } = await supabase.from("testimonials").update(row).eq("id", id).select("id")
+    const { data, error } = await supabase
+      .from("testimonials")
+      .update(row)
+      .eq("id", id)
+      // Si alguien guardó entre la lectura y esta escritura, no se pisa
+      .eq("updated_at", expectedUpdatedAt)
+      .select("id")
     // RLS no devuelve error si no puede escribir: se comprueba que haya cambiado una fila
     if (error || !data?.length) {
       console.error("Falló la edición del testimonio:", error?.code, error?.message)

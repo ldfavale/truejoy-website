@@ -39,4 +39,5 @@ export interface Testimonial {
   image_url: string
   is_active: boolean
   created_at: string
+  updated_at: string
 }

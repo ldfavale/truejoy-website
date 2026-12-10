@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   buildTestimonialPhotoPath,
-  carouselOrder,
+  carouselWindow,
   isAllowedTestimonialImage,
   parseTestimonialInput,
   quoteParagraphs,
@@ -14,20 +14,29 @@ const supabaseUrl = "https://example.supabase.co"
 const base = `${supabaseUrl}/storage/v1/object/public/product-images`
 const valid = { id, author: " Ana ", quote: " Hola\r\n\r\nChau ", imageUrl: "/images/a.jpg", isActive: true }
 
-test("carouselOrder centers the selected testimonial", () => {
-  for (const count of [3, 4, 5]) {
+test("carouselWindow centers the selected one in an odd window of up to five", () => {
+  for (const [count, size] of [[3, 3], [4, 3], [5, 5], [6, 5], [9, 5]]) {
     for (let active = 0; active < count; active++) {
-      const order = carouselOrder(count, active)
-      assert.equal(order[Math.floor(count / 2)], active)
-      assert.equal(new Set(order).size, count)
+      const items = carouselWindow(count, active)
+      assert.equal(items.length, size)
+      assert.equal(items[(size - 1) / 2].index, active)
+      assert.equal(new Set(items.map((item) => item.index)).size, size)
     }
   }
 })
 
-test("carouselOrder keeps the order with fewer than three", () => {
-  assert.deepEqual(carouselOrder(0, 0), [])
-  assert.deepEqual(carouselOrder(1, 0), [0])
-  assert.deepEqual(carouselOrder(2, 1), [0, 1])
+test("carouselWindow keeps only the neighbours on phones", () => {
+  assert.deepEqual(
+    carouselWindow(5, 0).map((item) => item.wideOnly),
+    [true, false, false, false, true],
+  )
+})
+
+test("carouselWindow keeps the order with fewer than three", () => {
+  const indexes = (count: number, active: number) => carouselWindow(count, active).map((item) => item.index)
+  assert.deepEqual(indexes(0, 0), [])
+  assert.deepEqual(indexes(1, 0), [0])
+  assert.deepEqual(indexes(2, 1), [0, 1])
 })
 
 test("quoteParagraphs splits on blank lines", () => {

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { SectionTitle } from './section-title';
 import { Card } from './card';
 import { ScrollReveal, StaggerContainer, StaggerItem } from './scroll-reveal';
-import { carouselOrder, quoteParagraphs } from '@/lib/testimonial-rules';
+import { carouselWindow, quoteParagraphs } from '@/lib/testimonial-rules';
 import type { Testimonial } from '@/lib/types';
 
 const TRUE_GRAY_LIGHT = 'var(--true-lighter-gray)';
@@ -52,12 +52,12 @@ const TestimonialCarousel = ({ testimonials }: { testimonials: Testimonial[] }) 
       </AnimatePresence>
       </ScrollReveal>
 
-      <StaggerContainer className="flex justify-center items-center gap-4 flex-wrap" stagger={0.08}>
-        {carouselOrder(testimonials.length, selected).map((index) => {
+      <StaggerContainer className="flex justify-center items-center gap-2 sm:gap-4" stagger={0.08}>
+        {carouselWindow(testimonials.length, selected).map(({ index, wideOnly }) => {
           const testimonial = testimonials[index];
           const isActive = selected === index;
           return (
-            <StaggerItem key={testimonial.id} variant="pop">
+            <StaggerItem key={testimonial.id} variant="pop" className={wideOnly ? 'hidden sm:block' : undefined}>
             <motion.button
               layout
               type="button"

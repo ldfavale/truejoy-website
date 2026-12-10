@@ -59,7 +59,7 @@ export function TestimonialForm({ testimonial }: { testimonial: Testimonial | nu
     setFormError(null)
 
     try {
-      const result = await saveTestimonial({ id, author, quote, imageUrl, isActive }, testimonial === null)
+      const result = await saveTestimonial({ id, author, quote, imageUrl, isActive }, testimonial?.updated_at ?? null)
       if (result.ok) {
         toast.success(t("saved"))
         router.push("/admin/testimonios")

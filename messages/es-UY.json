@@ -268,6 +268,7 @@
       "testimonialQuoteTooLong": "El testimonio puede tener hasta 1500 caracteres",
       "testimonialPhotoRequired": "Agrega una foto",
       "testimonialNotFound": "El testimonio ya no existe",
+      "testimonialStale": "Este testimonio fue modificado por otra persona. Recarga para ver los cambios.",
       "testimonialSaveFailed": "No pudimos guardar el testimonio. Prueba de nuevo.",
       "testimonialsLoadFailed": "No pudimos cargar los testimonios. Prueba de nuevo."
     },
