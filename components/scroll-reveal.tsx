@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  motion,
-  useReducedMotion,
-  type HTMLMotionProps,
-  type Variants,
-} from "framer-motion"
+import { motion, type HTMLMotionProps, type Variants } from "framer-motion"
 import { type ReactNode } from "react"
 
 export type ScrollVariant =
@@ -109,12 +104,7 @@ export function ScrollReveal({
   viewportMargin = "-60px",
   ...props
 }: ScrollRevealProps) {
-  const reducedMotion = useReducedMotion()
   const Component = motion[as as "div"] as typeof motion.div
-
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>
-  }
 
   const isSpring = springTransitions.includes(variant)
   const transition = isSpring
@@ -170,12 +160,6 @@ export function StaggerContainer({
   stagger = 0.12,
   delayChildren = 0.08,
 }: StaggerContainerProps) {
-  const reducedMotion = useReducedMotion()
-
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>
-  }
-
   return (
     <motion.div
       className={className}
@@ -205,12 +189,6 @@ export function StaggerItem({
   variant = "fadeUp",
   className,
 }: StaggerItemProps) {
-  const reducedMotion = useReducedMotion()
-
-  if (reducedMotion) {
-    return <div className={className}>{children}</div>
-  }
-
   const isSpring = springTransitions.includes(variant)
 
   return (

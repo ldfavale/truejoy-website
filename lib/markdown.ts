@@ -4,12 +4,13 @@ const META_DESCRIPTION_LENGTH = 160
 
 // Un delimitador abre pegado a un texto y cierra pegado a un texto: "2 * 3 * 4" no es cursiva.
 // Con "_" además tiene que estar en el borde de una palabra: "precio_de_lista" se conserva.
-const EMPHASIS = [
-  /\*\*\*(?=\S)(.*?\S)\*\*\*/g,
-  /\*\*(?=\S)(.*?\S)\*\*/g,
-  /(?<![\p{L}\p{N}_])__(?=\S)(.*?\S)__(?![\p{L}\p{N}_])/gu,
-  /\*(?=[^\s*])([^*]*?[^\s*])\*/g,
-  /(?<![\p{L}\p{N}_])_(?=[^\s_])(.*?[^\s_])_(?![\p{L}\p{N}_])/gu,
+// Sin lookbehind: Safari anterior a 16.4 no puede ni parsear el archivo. El borde se captura y se repone.
+const EMPHASIS: [RegExp, string][] = [
+  [/\*\*\*(?=\S)(.*?\S)\*\*\*/g, "$1"],
+  [/\*\*(?=\S)(.*?\S)\*\*/g, "$1"],
+  [/(^|[^\p{L}\p{N}_])__(?=\S)(.*?\S)__(?![\p{L}\p{N}_])/gu, "$1$2"],
+  [/\*(?=[^\s*])([^*]*?[^\s*])\*/g, "$1"],
+  [/(^|[^\p{L}\p{N}_])_(?=[^\s_])(.*?[^\s_])_(?![\p{L}\p{N}_])/gu, "$1$2"],
 ]
 
 const BLOCK_PREFIX = /^\s*(?:>\s?|#{1,6}\s+|[-*+]\s+|\d{1,9}[.)]\s+)/
@@ -36,7 +37,7 @@ export function stripMarkdown(markdown: string | null | undefined): string {
     .join("\n")
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
-  for (const pattern of EMPHASIS) text = text.replace(pattern, "$1")
+  for (const [pattern, replacement] of EMPHASIS) text = text.replace(pattern, replacement)
   return text
     .replace(/[-]/g, (char) => String.fromCharCode(char.charCodeAt(0) - ESCAPE_BASE))
     .replace(/\s+/g, " ")

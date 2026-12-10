@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { CartProvider } from '@/context/cart-context'
 import { AuthProvider } from '@/context/auth-context'
 import { Toaster } from '@/components/ui/sonner'
+import { MotionProvider } from '@/components/motion-provider'
 import './globals.css'
 
 const manjari = Manjari({
@@ -78,7 +79,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <AuthProvider>
             <CartProvider>
-              {children}
+              <MotionProvider>{children}</MotionProvider>
               <Toaster position="top-center" richColors />
               {process.env.NODE_ENV === 'production' && <Analytics />}
             </CartProvider>

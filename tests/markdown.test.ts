@@ -20,6 +20,10 @@ test("D11: text that only looks like Markdown is kept", () => {
   assert.equal(stripMarkdown("literal \\*asteriscos\\*"), "literal *asteriscos*")
 })
 
+test("D11: underscore emphasis is stripped at the start, side by side and after punctuation", () => {
+  assert.equal(stripMarkdown("_uno_ _dos_ (__tres__) ¡_cuatro_!"), "uno dos (tres) ¡cuatro!")
+})
+
 test("E15: HTML stays as literal text", () => {
   assert.equal(stripMarkdown("<script>alert(1)</script>"), "<script>alert(1)</script>")
 })
