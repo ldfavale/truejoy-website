@@ -18,7 +18,7 @@ export function AboutSection() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <ScrollReveal variant="slideRight" delay={0.1} className="md:col-span-2">
             <Card className="h-full">
-              <p className="font-sans text-base md:text-lg leading-relaxed">
+              <p className="font-sans text-base md:text-lg leading-relaxed whitespace-pre-line">
                 {t("body")}
               </p>
             </Card>
