@@ -3,6 +3,7 @@ import { test } from "node:test"
 import {
   HOME_PRODUCTS_QUERY,
   pickTutorialProducts,
+  pickActiveCard,
   homeProductsApiPath,
   isNavLinkActive,
   scrollsInPage,
@@ -57,4 +58,18 @@ test("tutorials: priority applies before the limit of 4", () => {
     game("a", null), game("b", null), game("c", null), game("d", null), game("e", "v"),
   ])
   assert.deepEqual(picked.map((p) => p.id), ["e", "a", "b", "c"])
+})
+
+test("preview: the visible card closest to the middle of the screen plays", () => {
+  const cards = [{ top: -100, bottom: 300 }, { top: 330, bottom: 730 }, { top: 760, bottom: 1160 }]
+  assert.equal(pickActiveCard(cards, 800), 1)
+})
+
+test("preview: nothing plays while no card is at least half visible", () => {
+  assert.equal(pickActiveCard([{ top: 700, bottom: 1100 }, { top: -300, bottom: 100 }], 800), null)
+  assert.equal(pickActiveCard([{ top: 0, bottom: 0 }], 800), null)
+})
+
+test("preview: cards side by side play one at a time", () => {
+  assert.equal(pickActiveCard([{ top: 200, bottom: 600 }, { top: 200, bottom: 600 }], 800), 0)
 })

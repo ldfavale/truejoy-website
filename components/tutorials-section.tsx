@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { CloudBackground } from "./cloud-background"
 import Image from "next/image"
 import { X, Play } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { Product } from "@/lib/types"
+import { pickActiveCard } from "@/lib/storefront-rules"
 import { StaggerContainer, StaggerItem } from "./scroll-reveal"
 import { TutorialVideoCard } from "./tutorial-video-card"
 
@@ -20,6 +21,30 @@ function autoplayUrl(embedUrl: string) {
 export function TutorialsSection({ products }: { products: Product[] }) {
   const t = useTranslations("storefront.home.tutorials")
   const [selected, setSelected] = useState<Product | null>(null)
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([])
+  const [activeCard, setActiveCard] = useState<number | null>(null)
+
+  // Sin mouse, el preview corre al pasar por la tarjeta con el scroll
+  useEffect(() => {
+    if (!window.matchMedia("(hover: none)").matches) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const rects = cardRefs.current.map((card) => card?.getBoundingClientRect() ?? { top: 0, bottom: 0 })
+      setActiveCard(pickActiveCard(rects, window.innerHeight))
+    }
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update)
+    }
+    schedule()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+    }
+  }, [])
 
   // Cerrar modal con tecla Escape
   useEffect(() => {
@@ -70,12 +95,20 @@ export function TutorialsSection({ products }: { products: Product[] }) {
                 variant={tutorialVariants[index % tutorialVariants.length]}
                 className="relative flex w-full flex-col items-center group"
               >
-                <TutorialVideoCard
-                  poster={product.image_url || "/images/placeholder.jpg"}
-                  video={product.tutorial_url ? undefined : COMING_SOON_VIDEO}
-                  alt={t("videoTitle", { name: product.name })}
-                  onClick={() => setSelected(product)}
-                />
+                <div
+                  className="w-full"
+                  ref={(card) => {
+                    cardRefs.current[index] = card
+                  }}
+                >
+                  <TutorialVideoCard
+                    poster={product.image_url || "/images/placeholder.jpg"}
+                    video={product.tutorial_url ? undefined : COMING_SOON_VIDEO}
+                    alt={t("videoTitle", { name: product.name })}
+                    active={!selected && activeCard === index}
+                    onClick={() => setSelected(product)}
+                  />
+                </div>
                 <button
                   onClick={() => setSelected(product)}
                   className="text-gray-700 group-hover:text-gray-900 transition-colors tracking-[0.08em] font-sans font-bold text-center text-xs mt-3 line-clamp-2 cursor-pointer focus:outline-none"
