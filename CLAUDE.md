@@ -6,7 +6,7 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 ## Stack and non-obvious structure
 - Next.js 16 App Router, React 19, TypeScript strict, Tailwind 4, shadcn/Radix (`components/ui/`), Supabase via `@supabase/ssr`. Bootstrapped from v0.
 - Read the version-matched docs in `node_modules/next/dist/docs/` before writing Next.js code.
-- `next dev` upserts agent blocks into `AGENTS.md` (older versions wrote one into this file); keep project rules outside those blocks and commit them when they appear.
+- `next dev` upserts agent blocks into `AGENTS.md` (imported at the end of this file); keep project rules in this file and commit those blocks when they change.
 - `proxy.ts` is Next 16's middleware: refreshes the session and protects `/perfil`. There is no `middleware.ts`.
 - Supabase clients: `lib/supabase/server.ts` for Server Components, route handlers and server actions; `lib/supabase/client.ts` only inside `context/auth-context.tsx` and `lib/admin/upload-photo.ts` (photos upload browser → Storage).
 - Admin panel (`app/admin/`): role is `app_metadata.role = 'admin'`, enforced by RLS, `proxy.ts` and `requireAdmin`; writes go through the `save_product` RPC. See `docs/product-admin.md`.
@@ -64,12 +64,4 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 - `next.config.mjs`, `package.json`, `.github/workflows/*`: build and delivery, item 5.
 - Tests cover only pure rules (not run in CI yet): logic changes in `lib/products-query.ts` and `context/cart-context.tsx` are item 6.
 
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+@AGENTS.md
