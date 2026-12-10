@@ -29,7 +29,14 @@ export function AboutSection() {
               src="/images/about-photo.jpg"
               alt={t("photoAlt")}
               fill
-              className="object-cover"
+              className="object-cover md:hidden"
+            />
+            {/* Marco vertical: misma foto con más cielo y pasto para que entren los dos globos */}
+            <Image
+              src="/images/about-photo-tall.jpg"
+              alt={t("photoAlt")}
+              fill
+              className="object-cover hidden md:block"
             />
           </ScrollReveal>
         </div>
