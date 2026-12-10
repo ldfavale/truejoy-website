@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Menu, X, Search, User, ShoppingCart, LogOut, UserCircle, Settings } from "lucide-react"
+import { Menu, X, Search, ShoppingCart, LogOut, UserCircle, Settings } from "lucide-react"
 import { useCart } from "@/context/cart-context"
 import { useAuth } from "@/context/auth-context"
 import { CartDrawer } from "@/components/cart-drawer"
@@ -47,7 +47,7 @@ function getInitials(name: string | null | undefined, email: string | undefined)
   return email ? email[0].toUpperCase() : "?"
 }
 
-/** Botón de usuario en desktop: ícono si no logueado, avatar con dropdown si logueado */
+/** Avatar con dropdown en desktop; sin sesión no se muestra nada (se entra por /login) */
 function NavbarUserButton() {
   const t = useTranslations()
   const { user, isLoading } = useAuth()
@@ -65,21 +65,7 @@ function NavbarUserButton() {
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  if (isLoading) {
-    return <div className="w-8 h-8 rounded-full bg-gray-200 animate-pulse" />
-  }
-
-  if (!user) {
-    return (
-      <Link
-        href="/login"
-        className="text-true-gray hover:text-true-orange transition-colors"
-        aria-label={t("common.nav.login")}
-      >
-        <User className="w-5 h-5 md:w-6 md:h-6" />
-      </Link>
-    )
-  }
+  if (isLoading || !user) return null
 
   const fullName = user.user_metadata?.full_name as string | undefined
   const initials = getInitials(fullName, user.email)
@@ -146,21 +132,10 @@ function MobileUserLink() {
   const t = useTranslations()
   const { user, isLoading } = useAuth()
 
-  if (isLoading) return null
-
-  if (!user) {
-    return (
-      <Link
-        href="/login"
-        className="text-true-gray hover:text-true-orange transition-colors font-sans text-sm tracking-[0.2em]"
-      >
-        {t("common.nav.login")}
-      </Link>
-    )
-  }
+  if (isLoading || !user) return null
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <li className="pt-2 border-t border-gray-100 w-full flex flex-col items-center gap-2">
       <Link
         href="/perfil"
         className="text-true-gray hover:text-true-orange transition-colors font-sans text-sm tracking-[0.2em]"
@@ -183,7 +158,7 @@ function MobileUserLink() {
           {t("common.nav.signOut")}
         </button>
       </SignOutForm>
-    </div>
+    </li>
   )
 }
 
@@ -362,9 +337,7 @@ export function Navbar() {
                   </Link>
                 </li>
               ))}
-              <li className="pt-2 border-t border-gray-100 w-full text-center">
-                <MobileUserLink />
-              </li>
+              <MobileUserLink />
             </ul>
           </nav>
         </div>

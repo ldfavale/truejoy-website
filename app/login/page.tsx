@@ -117,17 +117,6 @@ function LoginForm() {
           t("auth.login.submit")
         )}
       </button>
-
-      {/* Register link */}
-      <p className="text-center text-sm text-true-gray pt-2">
-        {t("auth.login.noAccount")}{" "}
-        <Link
-          href="/register"
-          className="text-true-orange font-semibold hover:underline"
-        >
-          {t("auth.login.createAccount")}
-        </Link>
-      </p>
     </form>
   )
 }
