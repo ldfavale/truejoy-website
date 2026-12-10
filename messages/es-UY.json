@@ -194,31 +194,15 @@
       "testimonials": {
         "title": "Qué dicen de nuestros juegos...",
         "quote": "“{text}”",
+        "photoAlt": "Gerardo y Yasmir",
         "items": {
-          "garcia": {
-            "text": "Desde que compramos 'Luz, Biblia, Acción', nuestras tardes de domingo cambiaron por completo. Es increíble ver cómo mis hijos dejan las pantallas para sentarse juntos a jugar, hacer mímica y reír aprendiendo historias de la Biblia. ¡Totalmente recomendado!",
-            "author": "Familia García",
-            "role": "Jugadores frecuentes"
-          },
-          "roberto": {
-            "text": "Como abuelo, a veces me costaba encontrar actividades para compartir con mis nietos. Los juegos de memoria '¿Recuerdas?' han sido un puente maravilloso. Son fáciles de aprender y nos mantienen la mente ágil.",
-            "author": "Roberto y sus nietos",
-            "role": "Abuelo de 3 niños"
+          "gerardo": {
+            "text": "Juegos del saber cristiano para aprender más de la Palabra del Señor. Entretiene y enseña para crecer en el conocimiento del Señor. Muy contento y feliz por este proyecto pensado para educar, entretener y saber más de la Palabra del Señor.",
+            "author": "Gerardo"
           },
           "yasmir": {
-            "text": "Mis hijos y sus amigos siempre buscan juegos rápidos y divertidos para sus tardes. '¿Quién Soy?' en edición personajes bíblicos es un éxito rotundo. Las partidas son súper dinámicas y siempre los dejan con ganas de más.",
-            "author": "Yasmir (Mamá de Sofia)",
-            "role": "Grupo de amigos"
-          },
-          "perez": {
-            "text": "La calidad de los materiales y las ilustraciones es excepcional. A mis hijas pequeñas les encantan las cartas y las historias bíblicas adaptadas. Además, las mecánicas son claras y fáciles de entender para ellas.",
-            "author": "Familia Pérez",
-            "role": "Padres de dos niñas"
-          },
-          "laura": {
-            "text": "En la escuela dominical y grupos de niños lo usamos como herramienta didáctica y los chicos están fascinados. Aprenden valores bíblicos, a colaborar y a esperar su turno de una forma alegre y participativa.",
-            "author": "Laura M. y sus alumnos",
-            "role": "Docente y líder de niños"
+            "text": "Es una bendición este proyecto en el Señor. Participé en el juego PALIPALI y me gustó mucho, fue muy divertido y con pensamiento bíblico. Muy bendecida y feliz por ustedes. Éxitos en su emprendimiento. Que el Señor los use y bendiga.",
+            "author": "Yasmir"
           }
         }
       },
