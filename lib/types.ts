@@ -31,3 +31,13 @@ export interface ProductMedia {
 }
 
 export type ProductWithMedia = Product & { media: ProductMedia[] }
+
+export interface Testimonial {
+  id: string
+  author: string
+  quote: string
+  image_url: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}

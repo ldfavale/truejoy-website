@@ -71,3 +71,18 @@ A token that was already issued keeps the role until it expires (one hour by def
 - The first photo is the main one (catalog, cart and social preview). Publishing needs at least one.
 - Photos uploaded and then not saved stay in Storage. This is expected for now; their paths are `products/<product_id>/<uuid>.<ext>`, so a later cleanup can compare the bucket with `product_media`.
 - If a Storage file cannot be deleted after a save, the product is still saved and the file is left behind as one more orphan; the server logs the path.
+
+## Testimonials
+
+**Rollout:** apply `supabase/2026-12-testimonials.sql` in the SQL Editor **before** deploying the code. Preview deployments use the same database. Until it is applied, the home page hides the testimonials section and the panel reports a load error. The script also inserts the testimonial that used to be hardcoded.
+
+**Check after applying** (read-only): the only write policies on `testimonials` must be `testimonials_admin_insert` and `testimonials_admin_update`, and the new Storage policy only allows admins to upload under `testimonials/`.
+
+```sql
+select schemaname, tablename, policyname, cmd, roles, qual, with_check
+from pg_policies
+where (schemaname = 'public' and tablename = 'testimonials')
+   or (schemaname = 'storage' and tablename = 'objects');
+```
+
+**Using it:** open **Testimonios** in the panel. Each testimonial has a name, a text and one photo. For several signed quotes, separate them with a blank line. **Publicado** controls whether it shows on the home page; there is no delete. The home page lists them oldest first. The selected photo is larger and in the middle once there are three or more (with two there is no middle). The row shows up to five photos, three on phones; the rest are reached by tapping the neighbours.

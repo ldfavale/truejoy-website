@@ -8,9 +8,13 @@ import { ContactSection } from "@/components/contact-section"
 import TestimonialCarousel from "@/components/testimonial-carousel"
 import { queryProducts } from "@/lib/products-query"
 import { HOME_PRODUCTS_QUERY } from "@/lib/storefront-rules"
+import { listPublicTestimonials } from "@/lib/testimonials-query"
 
 export default async function Home() {
-  const { products } = await queryProducts(HOME_PRODUCTS_QUERY)
+  const [{ products }, testimonials] = await Promise.all([
+    queryProducts(HOME_PRODUCTS_QUERY),
+    listPublicTestimonials(),
+  ])
 
   return (
     <main>
@@ -20,7 +24,7 @@ export default async function Home() {
       <TutorialsSection />
       <AboutSection />
       <GozateSection />
-      <TestimonialCarousel />
+      <TestimonialCarousel testimonials={testimonials} />
       <ContactSection />
     </main>
   )
