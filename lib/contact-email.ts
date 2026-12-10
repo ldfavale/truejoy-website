@@ -2,7 +2,8 @@
 import { LOCALE } from "./i18n/config.ts"
 
 const RESEND_URL = "https://api.resend.com/emails"
-const FROM = "onboarding@resend.dev"
+// Dominio verificado en Resend: permite entregar a cualquier casilla
+const FROM = "Truejoy <contacto@truejoyhome.com>"
 
 export type ContactMessage = { name: string; email: string; message: string }
 
