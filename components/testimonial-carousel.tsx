@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl';
 import { SectionTitle } from './section-title';
 import { Card } from './card';
 import { ScrollReveal, StaggerContainer, StaggerItem } from './scroll-reveal';
-import { carouselWindow, quoteParagraphs } from '@/lib/testimonial-rules';
+import { carouselItems, quoteParagraphs } from '@/lib/testimonial-rules';
 import type { Testimonial } from '@/lib/types';
 
 const TRUE_GRAY_LIGHT = 'var(--true-lighter-gray)';
+const VISIBILITY_CLASS = { all: undefined, wide: 'hidden sm:block', none: 'hidden' } as const;
 
 const TestimonialCarousel = ({ testimonials }: { testimonials: Testimonial[] }) => {
   const t = useTranslations("storefront.home.testimonials");
@@ -53,11 +54,11 @@ const TestimonialCarousel = ({ testimonials }: { testimonials: Testimonial[] }) 
       </ScrollReveal>
 
       <StaggerContainer className="flex justify-center items-center gap-2 sm:gap-4" stagger={0.08}>
-        {carouselWindow(testimonials.length, selected).map(({ index, wideOnly }) => {
+        {carouselItems(testimonials.length, selected).map(({ index, visibility }) => {
           const testimonial = testimonials[index];
           const isActive = selected === index;
           return (
-            <StaggerItem key={testimonial.id} variant="pop" className={wideOnly ? 'hidden sm:block' : undefined}>
+            <StaggerItem key={testimonial.id} variant="pop" className={VISIBILITY_CLASS[visibility]}>
             <motion.button
               layout
               type="button"

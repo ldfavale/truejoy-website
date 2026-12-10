@@ -60,17 +60,22 @@ export function isAllowedTestimonialImage(url: string, testimonialId: string, su
 }
 
 /**
- * Miniaturas visibles del carrusel, con el seleccionado exactamente al medio: una cantidad
- * impar de hasta 5, en una sola fila. Los demás se alcanzan avanzando por los vecinos.
- * En el celular solo entran el seleccionado y uno a cada lado (wideOnly oculta el resto).
+ * Orden y visibilidad de las miniaturas. Se ven hasta 5 en una sola fila, siempre una
+ * cantidad impar para que el seleccionado quede exactamente al medio; en el celular solo
+ * él y uno a cada lado. A las demás se llega avanzando por los vecinos.
+ * Devuelve siempre todas: si se montaran recién al entrar en la fila, quedarían invisibles
+ * (la animación de aparición corre una sola vez).
  * Con menos de tres no hay centro posible y moverlas solo las intercambiaría.
  */
-export function carouselWindow(count: number, activeIndex: number): { index: number; wideOnly: boolean }[] {
-  if (count < 3) return Array.from({ length: count }, (_, index) => ({ index, wideOnly: false }))
+export function carouselItems(count: number, activeIndex: number): { index: number; visibility: "all" | "wide" | "none" }[] {
+  const indexes = Array.from({ length: count }, (_, index) => index)
+  if (count < 3) return indexes.map((index) => ({ index, visibility: "all" }))
+
   const radius = Math.min(2, Math.floor((count - 1) / 2))
-  return Array.from({ length: radius * 2 + 1 }, (_, position) => {
-    const offset = position - radius
-    return { index: (activeIndex + offset + count) % count, wideOnly: Math.abs(offset) > 1 }
+  return indexes.map((position) => {
+    const index = (activeIndex + position - radius + count) % count
+    if (position > radius * 2) return { index, visibility: "none" }
+    return { index, visibility: Math.abs(position - radius) > 1 ? "wide" : "all" }
   })
 }
 

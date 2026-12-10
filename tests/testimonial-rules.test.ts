@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   buildTestimonialPhotoPath,
-  carouselWindow,
+  carouselItems,
   isAllowedTestimonialImage,
   parseTestimonialInput,
   quoteParagraphs,
@@ -14,29 +14,32 @@ const supabaseUrl = "https://example.supabase.co"
 const base = `${supabaseUrl}/storage/v1/object/public/product-images`
 const valid = { id, author: " Ana ", quote: " Hola\r\n\r\nChau ", imageUrl: "/images/a.jpg", isActive: true }
 
-test("carouselWindow centers the selected one in an odd window of up to five", () => {
+test("carouselItems centers the selected one in an odd row of up to five", () => {
   for (const [count, size] of [[3, 3], [4, 3], [5, 5], [6, 5], [9, 5]]) {
     for (let active = 0; active < count; active++) {
-      const items = carouselWindow(count, active)
-      assert.equal(items.length, size)
-      assert.equal(items[(size - 1) / 2].index, active)
-      assert.equal(new Set(items.map((item) => item.index)).size, size)
+      const visible = carouselItems(count, active).filter((item) => item.visibility !== "none")
+      assert.equal(visible.length, size)
+      assert.equal(visible[(size - 1) / 2].index, active)
     }
   }
 })
 
-test("carouselWindow keeps only the neighbours on phones", () => {
+test("carouselItems always returns every testimonial so none mounts late", () => {
+  for (const count of [0, 1, 2, 4, 9]) {
+    const indexes = carouselItems(count, 0).map((item) => item.index)
+    assert.deepEqual(indexes.sort((a, b) => a - b), Array.from({ length: count }, (_, index) => index))
+  }
+})
+
+test("carouselItems keeps only the neighbours on phones", () => {
   assert.deepEqual(
-    carouselWindow(5, 0).map((item) => item.wideOnly),
-    [true, false, false, false, true],
+    carouselItems(6, 0).map((item) => item.visibility),
+    ["wide", "all", "all", "all", "wide", "none"],
   )
 })
 
-test("carouselWindow keeps the order with fewer than three", () => {
-  const indexes = (count: number, active: number) => carouselWindow(count, active).map((item) => item.index)
-  assert.deepEqual(indexes(0, 0), [])
-  assert.deepEqual(indexes(1, 0), [0])
-  assert.deepEqual(indexes(2, 1), [0, 1])
+test("carouselItems keeps the order with fewer than three", () => {
+  assert.deepEqual(carouselItems(2, 1).map((item) => item.index), [0, 1])
 })
 
 test("quoteParagraphs splits on blank lines", () => {
