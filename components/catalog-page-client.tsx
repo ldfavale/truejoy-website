@@ -11,8 +11,7 @@ import { ProductSortOption } from "@/lib/products-query"
 import { useCart } from "@/context/cart-context"
 import { formatPrice } from "@/lib/i18n/config"
 import { stripMarkdown } from "@/lib/markdown"
-import { AGE_RANGES } from "@/lib/product-schema"
-import { normalizeTags, toggleTag } from "@/lib/product-tags"
+import { AGE_RANGES, formatAgeRanges, normalizeTags, toggleTag } from "@/lib/product-tags"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
 import { ScrollToTopButton } from "@/components/scroll-to-top-button"
@@ -313,7 +312,7 @@ export function CatalogPageClient() {
 
                     {product.age_ranges.length > 0 && (
                       <span className="absolute top-3 left-3 bg-true-orange text-white text-[10px] font-[1000] tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
-                        {t("ageBadge", { range: product.age_ranges.join(", ") })}
+                        {t("ageBadge", { range: formatAgeRanges(product.age_ranges) })}
                       </span>
                     )}
                   </div>

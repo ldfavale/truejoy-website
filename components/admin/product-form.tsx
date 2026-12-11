@@ -16,9 +16,8 @@ import { Switch } from "@/components/ui/switch"
 import { adminError, type AdminErrorKey } from "@/lib/i18n/keys"
 import { clampSteppedValue } from "@/lib/admin/number-input-rules"
 import { slugify } from "@/lib/product-rules"
-import { normalizeTags, toggleTag } from "@/lib/product-tags"
+import { AGE_RANGES, normalizeTags, toggleTag } from "@/lib/product-tags"
 import {
-  AGE_RANGES,
   parseProductInput,
   type ProductErrors,
   type ProductField,

@@ -4,7 +4,6 @@ import { normalizeTags } from "./product-tags.ts"
 import { adminError, type AdminErrorKey } from "./i18n/keys.ts"
 import { isUuid, MAX_PHOTOS, normalizeYouTubeUrl } from "./product-rules.ts"
 
-export const AGE_RANGES = ["2 - 5", "6 - 12", "12 - 120"] as const
 export const MAX_NAME_LENGTH = 120
 const MAX_PRICE = 99999999 // numeric(10, 2)
 const MAX_INT = 2147483647

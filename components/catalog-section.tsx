@@ -15,15 +15,18 @@ const gameCardVariants = ["scale", "pop", "fadeUp", "rotateIn", "wobble"] as con
 
 const ageCategories = [
   {
-    range: "2 - 5",
+    label: "0 - 6",
+    ranges: ["0 - 2", "2 - 4", "4 - 6"],
     bgColor: "bg-true-light-gray",
   },
   {
-    range: "6 - 12",
+    label: "6 - 10",
+    ranges: ["6 - 8", "8 - 10"],
     bgColor: "bg-true-blue",
   },
   {
-    range: "12 - 120",
+    label: "10+",
+    ranges: ["10+", "16+", "18+"],
     bgColor: "bg-true-sky",
     textColor: "text-true-gray",
   },
@@ -74,18 +77,18 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
           <StaggerContainer className="flex flex-col sm:flex-row gap-4 md:gap-6 w-full" stagger={0.15}>
             {ageCategories.map((cat, i) => (
               <StaggerItem
-                key={cat.range}
+                key={cat.label}
                 variant={ageCardVariants[i % ageCardVariants.length]}
                 className="flex-1 w-full"
               >
                 <Link
-                  href={`/productos?age=${encodeURIComponent(cat.range)}`}
+                  href={`/productos?${new URLSearchParams(cat.ranges.map((range) => ["age", range]))}`}
                   className={`${cat.bgColor} ${cat.textColor || "text-white"} rounded-2xl p-6 md:p-8 text-center relative cursor-pointer hover:scale-105 transition-transform h-full block`}
                 >
                   <button className="absolute top-3 right-3 w-6 h-6 rounded-full bg-white/30 flex items-center justify-center pointer-events-none">
                     <Plus className="w-4 h-4" />
                   </button>
-                  <p className="text-4xl md:text-5xl font-bold leading-none mt-4 font-tt-milks">{cat.range}</p>
+                  <p className="text-4xl md:text-5xl font-bold leading-none mt-4 font-tt-milks">{cat.label}</p>
                   <p className="text-3xl mt-1 font-manjari font-[1000] tracking-[0.005em]">{t("ageLabel")}</p>
                 </Link>
               </StaggerItem>
