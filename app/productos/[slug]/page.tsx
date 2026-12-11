@@ -9,6 +9,7 @@ import { Navbar } from "@/components/navbar"
 import { ProductGallery } from "@/components/product-gallery"
 import { Footer } from "@/components/footer"
 import { metaDescription } from "@/lib/markdown"
+import { formatAgeRanges } from "@/lib/product-tags"
 import { getPublicProductBySlug } from "@/lib/products-query"
 import { formatPrice } from "@/lib/i18n/config"
 import { AddToCartButton } from "./add-to-cart-button"
@@ -90,14 +91,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
               {/* Badges and tags */}
               <div className="flex flex-wrap gap-2">
-                {product.category && (
-                  <span className="bg-true-sky text-true-navy text-xs font-bold px-3 py-1.5 rounded-full">
-                    {product.category}
+                {product.categories.map((category) => (
+                  <span key={category} className="bg-true-sky text-true-navy text-xs font-bold px-3 py-1.5 rounded-full">
+                    {category}
                   </span>
-                )}
-                {product.age_range && (
+                ))}
+                {product.age_ranges.length > 0 && (
                   <span className="bg-true-orange/15 text-true-orange-dark text-xs font-bold px-3 py-1.5 rounded-full">
-                    {t("ageBadge", { ageRange: product.age_range })}
+                    {t("ageBadge", { ageRange: formatAgeRanges(product.age_ranges) })}
                   </span>
                 )}
               </div>

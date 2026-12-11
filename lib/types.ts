@@ -6,8 +6,8 @@ export interface Product {
   image_url: string | null
   tutorial_url: string | null
   stock: number
-  category: string | null
-  age_range: string | null
+  categories: string[]
+  age_ranges: string[]
   created_at: string
   slug: string
   is_active: boolean

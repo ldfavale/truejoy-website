@@ -1,4 +1,5 @@
 import { statusFilter, type AdminStatus } from "@/lib/admin/list-rules"
+import { collectTags, normalizeTags, toPgArrayLiteral } from "@/lib/product-tags"
 import { createClient } from "@/lib/supabase/server"
 import { Product, ProductMedia, ProductWithMedia } from "@/lib/types"
 
@@ -14,8 +15,10 @@ export interface ProductsQueryParams {
   page?: number
   limit?: number
   search?: string
-  category?: string
-  age?: string
+  /** Un producto entra si tiene al menos una de las categorías pedidas */
+  categories?: string[]
+  /** Igual que las categorías */
+  ages?: string[]
   sort?: ProductSortOption
   /** true = solo destacados */
   featured?: boolean
@@ -55,18 +58,13 @@ export function buildAccentInsensitiveRegex(term: string): string {
   return regexWords.join(".*")
 }
 
-function getCategoriesFromRows(rows: { category: string | null }[]): string[] {
-  const allCategories = rows.map((p) => p.category).filter(Boolean) as string[]
-  return ["Todos", ...Array.from(new Set(allCategories))]
-}
-
 export async function queryProducts(params: ProductsQueryParams): Promise<ProductsQueryResult> {
   const page = Math.max(1, params.page ?? 1)
   const limit = Math.max(1, Math.min(params.limit ?? DEFAULT_LIMIT, 48))
   const sort = params.sort ?? "relevance"
   const search = params.search?.trim() ?? ""
-  const category = params.category
-  const age = params.age
+  const selectedCategories = normalizeTags(params.categories ?? [])
+  const selectedAges = normalizeTags(params.ages ?? [])
 
   try {
     const supabase = await createClient()
@@ -88,12 +86,12 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
       query = query.eq("featured", true)
     }
 
-    if (category && category !== "Todos") {
-      query = query.eq("category", category)
+    if (selectedCategories.length > 0) {
+      query = query.filter("categories", "ov", toPgArrayLiteral(selectedCategories))
     }
 
-    if (age && age !== "Todos") {
-      query = query.eq("age_range", age)
+    if (selectedAges.length > 0) {
+      query = query.filter("age_ranges", "ov", toPgArrayLiteral(selectedAges))
     }
 
     if (sort === "relevance") {
@@ -137,11 +135,10 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
 
     const { data: categoryRows } = await supabase
       .from("products")
-      .select("category")
+      .select("categories")
       .eq("is_active", true)
-      .not("category", "is", null)
 
-    const categories = getCategoriesFromRows(categoryRows ?? [])
+    const categories = ["Todos", ...collectTags((categoryRows ?? []).map((row) => row.categories))]
     const total = count ?? 0
 
     return {
@@ -230,9 +227,8 @@ export async function getAdminProduct(id: string): Promise<ProductWithMedia | nu
 
 export async function listAdminCategories(): Promise<string[]> {
   const supabase = await createClient()
-  const { data, error } = await supabase.from("products").select("category").not("category", "is", null)
+  const { data, error } = await supabase.from("products").select("categories")
   if (error) throw new Error(error.message)
 
-  const names = data.map((row) => String(row.category).trim()).filter(Boolean)
-  return [...new Set(names)].sort((a, b) => a.localeCompare(b, "es"))
+  return collectTags(data.map((row) => row.categories))
 }

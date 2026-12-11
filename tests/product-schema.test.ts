@@ -11,8 +11,8 @@ const base: ProductFormInput = {
   price: "890",
   compareAtPrice: "",
   stock: "0",
-  category: "  Juegos Familiares  ",
-  ageRange: "6 - 12",
+  categories: ["  Juegos Familiares  ", "Memoria", "Memoria"],
+  ageRanges: ["6 - 12", "12 - 120"],
   playersMin: "",
   playersMax: "",
   durationMinutes: "",
@@ -34,7 +34,8 @@ test("valid input is normalized to database columns", () => {
   assert.ok(result.success)
   assert.equal(result.data.product.price, 890)
   assert.equal(result.data.product.stock, 0)
-  assert.equal(result.data.product.category, "Juegos Familiares")
+  assert.deepEqual(result.data.product.categories, ["Juegos Familiares", "Memoria"])
+  assert.deepEqual(result.data.product.age_ranges, ["6 - 12", "12 - 120"])
   assert.equal(result.data.product.compare_at_price, null)
   assert.equal(result.data.product.players_min, null)
   assert.equal(result.data.product.tutorial_url, null)

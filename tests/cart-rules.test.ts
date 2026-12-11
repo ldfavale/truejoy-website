@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { readFileSync } from "node:fs"
-import { addLine, setLineQuantity, type CartLine } from "../lib/cart-rules.ts"
+import { addLine, setLineQuantity, type CartLine, parseStoredCart } from "../lib/cart-rules.ts"
 import type { Product } from "../lib/types.ts"
 import messages from "../messages/es-UY.json" with { type: "json" }
 
@@ -67,4 +67,9 @@ test("E8: the home 'Ver todos' tile has no 'Catálogo' label and keeps its link"
   const source = readFileSync(new URL("../components/catalog-section.tsx", import.meta.url), "utf8")
   assert.ok(!source.includes('t("catalog")'))
   assert.match(source, /href="\/productos"/)
+})
+
+test("a cart saved with a single category keeps showing it", () => {
+  const stored = JSON.stringify([{ product: { id: "1", category: "Juegos Familiares" }, quantity: 1 }])
+  assert.deepEqual(parseStoredCart(stored)[0].product.categories, ["Juegos Familiares"])
 })

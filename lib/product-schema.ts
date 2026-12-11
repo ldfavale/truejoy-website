@@ -1,12 +1,14 @@
 // Esquema único de validación: lo usan el formulario (cliente) y la server action.
 import { z } from "zod"
+import { normalizeTags } from "./product-tags.ts"
 import { adminError, type AdminErrorKey } from "./i18n/keys.ts"
 import { isUuid, MAX_PHOTOS, normalizeYouTubeUrl } from "./product-rules.ts"
 
-export const AGE_RANGES = ["2 - 5", "6 - 12", "12 - 120"] as const
 export const MAX_NAME_LENGTH = 120
 const MAX_PRICE = 99999999 // numeric(10, 2)
 const MAX_INT = 2147483647
+
+const tagList = z.array(z.string()).transform(normalizeTags)
 
 const optionalText = z
   .string()
@@ -57,8 +59,8 @@ const schema = z.object({
   price: requiredNumber(toPrice, adminError("price")),
   compareAtPrice: optionalNumber(toPrice, adminError("compareAtPrice")),
   stock: requiredNumber((raw) => toInteger(raw, 0), adminError("stock")),
-  category: optionalText,
-  ageRange: optionalText,
+  categories: tagList,
+  ageRanges: tagList,
   playersMin: optionalNumber((raw) => toInteger(raw, 1), adminError("playersMin")),
   playersMax: optionalNumber((raw) => toInteger(raw, 1), adminError("playersMin")),
   durationMinutes: optionalNumber((raw) => toInteger(raw, 1), adminError("duration")),
@@ -107,8 +109,8 @@ function toDatabase(data: Parsed) {
       price: data.price,
       compare_at_price: data.compareAtPrice,
       stock: data.stock,
-      category: data.category,
-      age_range: data.ageRange,
+      categories: data.categories,
+      age_ranges: data.ageRanges,
       players_min: data.playersMin,
       players_max: data.playersMax,
       duration_minutes: data.durationMinutes,
