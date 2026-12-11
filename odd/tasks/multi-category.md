@@ -11,7 +11,7 @@ Delivery: ask-on-risk. Tests: `npm test`.
 ## Tasks
 - T1 (S1, S2) inline: schema SQL, pure rules, query, catalog, product page, cart, admin form. done, UI check pending SQL; `npm test`, typecheck, lint, build pass; SQL run twice on PGlite.
 - T2 (S3, S4) inline: proposal table shown and confirmed 2026-12-10 (L3).
-- T3 (S3) inline: data SQL and age ranges prepared (e7c1e09), verified on PGlite; user applies it after deploy. pending
+- T3 (S3) inline: data SQL and age ranges prepared (e7c1e09), verified on PGlite; user applies it after deploy. done (applied 2026-12-10)
 
 ## Log
 - L1 (2026-12-10): "Necesito Poder agregar mas de una categoria o rango de edad a los productos del catalogo desde el panel admin. Y por supuesto que los filtros se adapten, es decir, si un producto tiene 2 o mas categorias debe aparecer por cada una por separado y por todas a la vez, lo mismo con el rango de edad. Ademas recomiendame nuevas categorias y rangos de edad y ajusta todos los productos  existentes cargandoles las categorias y rangos de edad correspondientes. Infiere lo mas posible pero preguntame los que no sepas. De todas maneras muestrame como va a quedar antes del ajuste para que lo confirme. Hazlo en una nuevo worktree desde main porque hay otro agente trabajando en esta rama"
@@ -21,3 +21,4 @@ Delivery: ask-on-risk. Tests: `npm test`.
 - L2 assumptions: 9+ maps to the "8 - 10" bucket upwards and 12+ to "10+" upwards; the 13 published products only. Data SQL prepared, to apply after deploy.
 - L3 (2026-12-10): "si" (confirms the table, Pali Pali shown as 8+ and Charlas as 10+).
 - Verification (2026-12-10): independent verifier, S1/S2/S4 pass, S3 pending data SQL; one blocker (legacy cart category) fixed with a regression test.
+- L4 (2026-12-10): "aplicalas con el mcp". Both SQL files applied to production with the Supabase MCP; data written to the new columns only, so the deployed code is unaffected. T3 done.

@@ -1,5 +1,5 @@
 -- Categorías y rangos de edad de los productos publicados.
--- Aplicar A MANO en el SQL Editor de Supabase DESPUÉS de desplegar el código.
+-- Escribe solo las columnas nuevas: category y age_range las sigue usando el código anterior.
 -- Requiere 2026-12-multi-category.sql. Si no encuentra los 13 productos, no cambia nada.
 
 begin;
@@ -10,9 +10,7 @@ declare
 begin
   update public.products p set
     categories = v.categories,
-    age_ranges = v.age_ranges,
-    category = v.categories[1],
-    age_range = v.age_ranges[1]
+    age_ranges = v.age_ranges
   from (values
     ('quien-soy-edicion-personas-de-la-biblia', array['Juegos Familiares', 'Preguntas y adivinanzas'], array['6 - 8', '8 - 10', '10+', '16+', '18+']),
     ('quien-soy-edicion-personas-de-la-biblia-lata', array['Juegos Familiares', 'Preguntas y adivinanzas'], array['6 - 8', '8 - 10', '10+', '16+', '18+']),
