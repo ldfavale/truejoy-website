@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getFormatter, getTranslations } from "next-intl/server"
-import { ArrowLeft, Play, Truck } from "lucide-react"
+import { ArrowLeft, Package, Play, Truck } from "lucide-react"
 import { Markdown } from "@/components/markdown"
 import { Navbar } from "@/components/navbar"
 import { ProductGallery } from "@/components/product-gallery"
@@ -139,6 +139,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
                     <Truck className="w-5 h-5 text-true-orange" />
                     <span>{t("shipping")}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm text-true-navy font-semibold">
+                    <Package className="w-5 h-5 text-true-orange" />
+                    <span>{t("subjectToStock")}</span>
                   </div>
                 </div>
               </div>
