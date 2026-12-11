@@ -33,7 +33,7 @@ export function AboutSection() {
             />
             {/* Desde 72rem el marco es vertical y alcanza para esta versión: misma foto con más cielo y pasto para que entren los dos globos */}
             <Image
-              src="/images/about-photo-tall.jpg"
+              src="/images/about-photo-sky.jpg"
               alt={t("photoAlt")}
               fill
               className="object-cover hidden min-[72rem]:block"
