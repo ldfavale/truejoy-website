@@ -10,8 +10,8 @@ Delivery: ask-on-risk. Tests: `npm test`.
 
 ## Tasks
 - T1 (S1, S2) inline: schema SQL, pure rules, query, catalog, product page, cart, admin form. done, UI check pending SQL; `npm test`, typecheck, lint, build pass; SQL run twice on PGlite.
-- T2 (S3, S4) inline: proposal table shown to the user. shown 2026-12-10, awaiting confirmation (T1 commit dd72112)
-- T3 (S3) inline: data SQL and `AGE_RANGES` after confirmation. pending
+- T2 (S3, S4) inline: proposal table shown and confirmed 2026-12-10 (L3).
+- T3 (S3) inline: data SQL and age ranges prepared (e7c1e09), verified on PGlite; user applies it after deploy. pending
 
 ## Log
 - L1 (2026-12-10): "Necesito Poder agregar mas de una categoria o rango de edad a los productos del catalogo desde el panel admin. Y por supuesto que los filtros se adapten, es decir, si un producto tiene 2 o mas categorias debe aparecer por cada una por separado y por todas a la vez, lo mismo con el rango de edad. Ademas recomiendame nuevas categorias y rangos de edad y ajusta todos los productos  existentes cargandoles las categorias y rangos de edad correspondientes. Infiere lo mas posible pero preguntame los que no sepas. De todas maneras muestrame como va a quedar antes del ajuste para que lo confirme. Hazlo en una nuevo worktree desde main porque hay otro agente trabajando en esta rama"
@@ -19,3 +19,4 @@ Delivery: ask-on-risk. Tests: `npm test`.
 - Expand-only schema: `category`/`age_range` stay and mirror the first array value until a later cleanup.
 - L2 (2026-12-10): "Mejor utiliza estos rangos: [imagen: 0-2 años, 2 a 4 años, 4 a 6 años, 6 a 8 años, 8 a 10 años, 10+, +16, +18] Quien soy: 6 en adelante Didacticos: 4-6 Pali-Pali: 9 en adelante Charlas de mesa: 12 en adelante ¿Recuerdas? no didacticos: 6 en adelante"
 - L2 assumptions: 9+ maps to the "8 - 10" bucket upwards and 12+ to "10+" upwards; the 13 published products only. Data SQL prepared, to apply after deploy.
+- L3 (2026-12-10): "si" (confirms the table, Pali Pali shown as 8+ and Charlas as 10+).
