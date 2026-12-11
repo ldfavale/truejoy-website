@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { readFileSync } from "node:fs"
-import { addLine, setLineQuantity, type CartLine } from "../lib/cart-rules.ts"
+import { addLine, setLineQuantity, type CartLine, parseStoredCart } from "../lib/cart-rules.ts"
 import type { Product } from "../lib/types.ts"
 import messages from "../messages/es-UY.json" with { type: "json" }
 
