@@ -10,7 +10,7 @@ Delivery: ask-on-risk. Tests: `npm test`.
 
 ## Tasks
 - T1 (S1, S2) inline: schema SQL, pure rules, query, catalog, product page, cart, admin form. done, UI check pending SQL; `npm test`, typecheck, lint, build pass; SQL run twice on PGlite.
-- T2 (S3, S4) inline: proposal table shown to the user. pending
+- T2 (S3, S4) inline: proposal table shown to the user. shown 2026-12-10, awaiting confirmation (T1 commit dd72112)
 - T3 (S3) inline: data SQL and `AGE_RANGES` after confirmation. pending
 
 ## Log
