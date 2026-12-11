@@ -163,9 +163,10 @@ export function CartDrawer() {
                         <p className="font-manjari font-bold text-true-navy text-sm leading-tight line-clamp-2">
                           {product.name}
                         </p>
-                        {product.category && (
+                        {/* Un carrito guardado antes puede no traer la lista */}
+                        {product.categories?.length > 0 && (
                           <p className="text-[10px] text-true-gray uppercase tracking-wider font-bold mt-0.5">
-                            {product.category}
+                            {product.categories.join(" · ")}
                           </p>
                         )}
                       </div>

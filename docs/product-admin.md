@@ -86,3 +86,8 @@ where (schemaname = 'public' and tablename = 'testimonials')
 ```
 
 **Using it:** open **Testimonios** in the panel. Each testimonial has a name, a text and one photo. For several signed quotes, separate them with a blank line. **Publicado** controls whether it shows on the home page; there is no delete. The home page lists them oldest first. The selected photo is larger and in the middle once there are three or more (with two there is no middle). The row shows up to five photos, three on phones; the rest are reached by tapping the neighbours.
+
+## Varias categorías y rangos de edad
+
+1. Aplicar `supabase/2026-12-multi-category.sql` en el SQL Editor **antes** de desplegar el código (el preview de Vercel usa la misma base, así que también lo necesita).
+2. Desplegar. `category` y `age_range` siguen existiendo como copia del primer valor.

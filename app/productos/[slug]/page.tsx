@@ -90,16 +90,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
               {/* Badges and tags */}
               <div className="flex flex-wrap gap-2">
-                {product.category && (
-                  <span className="bg-true-sky text-true-navy text-xs font-bold px-3 py-1.5 rounded-full">
-                    {product.category}
+                {product.categories.map((category) => (
+                  <span key={category} className="bg-true-sky text-true-navy text-xs font-bold px-3 py-1.5 rounded-full">
+                    {category}
                   </span>
-                )}
-                {product.age_range && (
-                  <span className="bg-true-orange/15 text-true-orange-dark text-xs font-bold px-3 py-1.5 rounded-full">
-                    {t("ageBadge", { ageRange: product.age_range })}
+                ))}
+                {product.age_ranges.map((range) => (
+                  <span
+                    key={range}
+                    className="bg-true-orange/15 text-true-orange-dark text-xs font-bold px-3 py-1.5 rounded-full"
+                  >
+                    {t("ageBadge", { ageRange: range })}
                   </span>
-                )}
+                ))}
               </div>
             </div>
 

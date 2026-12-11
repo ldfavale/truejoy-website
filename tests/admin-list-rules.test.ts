@@ -23,8 +23,8 @@ const row: ProductWithMedia = {
   image_url: "/images/products/quien-soy.jpg",
   tutorial_url: "https://www.youtube.com/embed/ABC123",
   stock: 3,
-  category: "Juegos Familiares",
-  age_range: "6 - 12",
+  categories: ["Juegos Familiares", "Memoria"],
+  age_ranges: ["6 - 12"],
   created_at: "2026-01-01T00:00:00Z",
   is_active: false,
   players_min: 2,
@@ -119,7 +119,7 @@ test("E7: a quick update changes one column and keeps everything else", () => {
 test("a quick update sends every column the full form sends to save_product", () => {
   const form = parseProductInput({
     id: row.id, name: "a", slug: "a", description: "", price: "1", compareAtPrice: "", stock: "0",
-    category: "", ageRange: "", playersMin: "", playersMax: "", durationMinutes: "", sku: "",
+    categories: [], ageRanges: [], playersMin: "", playersMax: "", durationMinutes: "", sku: "",
     contents: "", tutorialUrl: "", isActive: false, featured: false, media: [],
   })
   assert.ok(form.success)

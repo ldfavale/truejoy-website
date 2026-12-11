@@ -9,13 +9,14 @@ import { MarkdownEditor } from "@/components/admin/markdown-editor"
 import { NumberInput } from "@/components/admin/number-input"
 import { PhotoManager, type PhotoDraft } from "@/components/admin/photo-manager"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { adminError, type AdminErrorKey } from "@/lib/i18n/keys"
 import { clampSteppedValue } from "@/lib/admin/number-input-rules"
 import { slugify } from "@/lib/product-rules"
+import { normalizeTags, toggleTag } from "@/lib/product-tags"
 import {
   AGE_RANGES,
   parseProductInput,
@@ -45,10 +46,6 @@ function unreadableNumberErrors(form: HTMLFormElement): ProductErrors | null {
   return Object.keys(result).length > 0 ? result : null
 }
 
-// Radix Select no admite valores vacíos
-const NONE = "__none__"
-const NEW_CATEGORY = "__new__"
-
 type Values = Omit<ProductFormInput, "id" | "media">
 
 const toText = (value: string | number | null | undefined) => (value == null ? "" : String(value))
@@ -61,8 +58,8 @@ function initialValues(product: ProductWithMedia | null): Values {
     price: toText(product?.price),
     compareAtPrice: toText(product?.compare_at_price),
     stock: product ? String(product.stock) : "0",
-    category: toText(product?.category),
-    ageRange: toText(product?.age_range),
+    categories: product?.categories ?? [],
+    ageRanges: product?.age_ranges ?? [],
     playersMin: toText(product?.players_min),
     playersMax: toText(product?.players_max),
     durationMinutes: toText(product?.duration_minutes),
@@ -106,6 +103,43 @@ function Field({ name, label, error, hint, children }: FieldProps) {
   )
 }
 
+interface CheckboxGroupProps {
+  name: "categories" | "ageRanges"
+  legend: string
+  options: string[]
+  selected: string[]
+  optionLabel: (option: string) => string
+  onToggle: (option: string) => void
+  error?: string
+  children?: ReactNode
+}
+
+function CheckboxGroup({ name, legend, options, selected, optionLabel, onToggle, error, children }: CheckboxGroupProps) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <div className="flex flex-wrap gap-x-5 gap-y-3">
+        {options.map((option, index) => (
+          <Label key={option} htmlFor={`product-${name}-${index}`} className="font-normal">
+            <Checkbox
+              id={`product-${name}-${index}`}
+              checked={selected.includes(option)}
+              onCheckedChange={() => onToggle(option)}
+            />
+            {optionLabel(option)}
+          </Label>
+        ))}
+      </div>
+      {children}
+      {error && (
+        <p id={`product-${name}-error`} className="text-sm font-semibold text-red-600">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  )
+}
+
 interface ProductFormProps {
   product: ProductWithMedia | null
   categories: string[]
@@ -124,7 +158,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
   const [values, setValues] = useState(() => initialValues(product))
   const [photos, setPhotos] = useState(() => initialPhotos(product))
   const [slugTouched, setSlugTouched] = useState(Boolean(product))
-  const [addingCategory, setAddingCategory] = useState(false)
+  const [newCategory, setNewCategory] = useState("")
   const [errors, setErrors] = useState<ProductErrors>({})
   const [formError, setFormError] = useState<AdminErrorKey | "admin.form.fixErrors" | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -135,7 +169,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
   const set = <Key extends keyof Values>(key: Key, value: Values[Key]) =>
     setValues((current) => ({ ...current, [key]: value }))
 
-  const inputProps = (name: Exclude<keyof Values, "isActive" | "featured">) => ({
+  const inputProps = (name: Exclude<keyof Values, "isActive" | "featured" | "categories" | "ageRanges">) => ({
     id: `product-${name}`,
     value: values[name],
     onChange: (event: { target: { value: string } }) => set(name, event.target.value),
@@ -164,15 +198,11 @@ export function ProductForm({ product, categories }: ProductFormProps) {
     const unreadable = unreadableNumberErrors(event.currentTarget as HTMLFormElement)
     if (unreadable) return showFailure(unreadable, undefined)
 
-    const input: ProductFormInput = { ...values, id: productId, media: photos }
+    // Una categoría escrita y sin agregar también se guarda
+    const categories = normalizeTags([...values.categories, newCategory])
+    const input: ProductFormInput = { ...values, categories, id: productId, media: photos }
     const parsed = parseProductInput(input)
-    // Vacía se confundiría con "Sin categoría" y borraría la actual
-    const categoryError =
-      addingCategory && !values.category.trim()
-        ? { category: adminError("newCategoryRequired") }
-        : null
-    if (!parsed.success) return showFailure({ ...parsed.errors, ...categoryError }, parsed.message)
-    if (categoryError) return showFailure(categoryError, undefined)
+    if (!parsed.success) return showFailure(parsed.errors, parsed.message)
 
     inFlight.current = true
     setSubmitting(true)
@@ -185,6 +215,8 @@ export function ProductForm({ product, categories }: ProductFormProps) {
       if (!result.ok) return showFailure(result.errors, result.message)
 
       toast.success(t("saved"))
+      set("categories", categories)
+      setNewCategory("")
       setUpdatedAt(result.updatedAt)
       set("tutorialUrl", result.tutorialUrl ?? "")
       if (!product) {
@@ -203,9 +235,14 @@ export function ProductForm({ product, categories }: ProductFormProps) {
     }
   }
 
-  // Incluye el valor actual aunque no esté en las listas
-  const categoryOptions = [...new Set([...categories, values.category].filter(Boolean))]
-  const ageOptions = [...new Set<string>([...AGE_RANGES, values.ageRange].filter(Boolean))]
+  // Incluye los valores actuales aunque no estén en las listas
+  const categoryOptions = normalizeTags([...categories, ...values.categories])
+  const ageOptions = normalizeTags([...AGE_RANGES, ...values.ageRanges])
+
+  const addCategory = () => {
+    set("categories", normalizeTags([...values.categories, newCategory]))
+    setNewCategory("")
+  }
 
   return (
     <form onSubmit={handleSubmit} noValidate>
@@ -248,58 +285,42 @@ export function ProductForm({ product, categories }: ProductFormProps) {
             <Input {...inputProps("sku")} />
           </Field>
 
-          <Field name="category" label={t("category")} error={errorText(errors.category)}>
-            <Select
-              disabled={submitting}
-              value={addingCategory ? NEW_CATEGORY : values.category || NONE}
-              onValueChange={(value) => {
-                // Radix puede emitir "" al sincronizar opciones
-                if (!value) return
-                setAddingCategory(value === NEW_CATEGORY)
-                set("category", value === NEW_CATEGORY || value === NONE ? "" : value)
-              }}
-            >
-              <SelectTrigger id="product-category" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE}>{t("noCategory")}</SelectItem>
-                {(addingCategory ? categories : categoryOptions).map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {category}
-                  </SelectItem>
-                ))}
-                <SelectItem value={NEW_CATEGORY}>{t("newCategory")}</SelectItem>
-              </SelectContent>
-            </Select>
-            {addingCategory && (
+          <CheckboxGroup
+            name="categories"
+            legend={t("categories")}
+            options={categoryOptions}
+            selected={values.categories}
+            optionLabel={(category) => category}
+            onToggle={(category) => set("categories", toggleTag(values.categories, category))}
+            error={errorText(errors.categories)}
+          >
+            <div className="flex gap-2">
               <Input
                 aria-label={t("newCategoryName")}
                 placeholder={t("newCategoryName")}
-                value={values.category}
-                onChange={(event) => set("category", event.target.value)}
+                value={newCategory}
+                onChange={(event) => setNewCategory(event.target.value)}
+                onKeyDown={(event) => {
+                  // Enter agrega la categoría en vez de guardar el producto
+                  if (event.key !== "Enter") return
+                  event.preventDefault()
+                  addCategory()
+                }}
               />
-            )}
-          </Field>
-          <Field name="ageRange" label={t("ageRange")} error={errorText(errors.ageRange)}>
-            <Select
-              disabled={submitting}
-              value={values.ageRange || NONE}
-              onValueChange={(value) => value && set("ageRange", value === NONE ? "" : value)}
-            >
-              <SelectTrigger id="product-ageRange" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE}>{t("noAgeRange")}</SelectItem>
-                {ageOptions.map((range) => (
-                  <SelectItem key={range} value={range}>
-                    {t("ageOption", { range })}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+              <Button type="button" variant="outline" onClick={addCategory} disabled={!newCategory.trim()}>
+                {t("addCategory")}
+              </Button>
+            </div>
+          </CheckboxGroup>
+          <CheckboxGroup
+            name="ageRanges"
+            legend={t("ageRanges")}
+            options={ageOptions}
+            selected={values.ageRanges}
+            optionLabel={(range) => t("ageOption", { range })}
+            onToggle={(range) => set("ageRanges", toggleTag(values.ageRanges, range))}
+            error={errorText(errors.ageRanges)}
+          />
 
           <Field name="playersMin" label={t("playersMin")} error={errorText(errors.playersMin)}>
             <NumberInput {...inputProps("playersMin")} min={1} step={1} />

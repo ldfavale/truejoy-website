@@ -24,8 +24,8 @@ export async function GET(request: NextRequest) {
     page: Number.isFinite(page) ? page : 1,
     limit: Number.isFinite(limit) ? limit : 12,
     search: searchParams.get("search") ?? undefined,
-    category: searchParams.get("category") ?? undefined,
-    age: searchParams.get("age") ?? undefined,
+    categories: searchParams.getAll("category"),
+    ages: searchParams.getAll("age"),
     sort,
     featured: searchParams.get("featured") === "true",
   })

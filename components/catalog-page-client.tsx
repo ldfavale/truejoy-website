@@ -11,6 +11,8 @@ import { ProductSortOption } from "@/lib/products-query"
 import { useCart } from "@/context/cart-context"
 import { formatPrice } from "@/lib/i18n/config"
 import { stripMarkdown } from "@/lib/markdown"
+import { AGE_RANGES } from "@/lib/product-schema"
+import { normalizeTags, toggleTag } from "@/lib/product-tags"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
 import { ScrollToTopButton } from "@/components/scroll-to-top-button"
@@ -27,6 +29,13 @@ function useDebouncedValue<T>(value: T, delay: number): T {
   }, [value, delay])
 
   return debouncedValue
+}
+
+/** Igual que useStateFromParam, para un parámetro repetido en la URL. */
+function useListFromParam(values: string[]) {
+  const [encoded, setEncoded] = useStateFromParam(JSON.stringify(normalizeTags(values)), "[]")
+  const setList = (list: string[]) => setEncoded(JSON.stringify(list))
+  return [JSON.parse(encoded) as string[], setList] as const
 }
 
 /** Estado editable que vuelve a tomar el valor de la URL cuando el parámetro cambia. */
@@ -60,13 +69,13 @@ export function CatalogPageClient() {
   const format = useFormatter()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const categoryParam = searchParams.get("category")
-  const ageParam = searchParams.get("age")
+  const categoryParams = searchParams.getAll("category")
+  const ageParams = searchParams.getAll("age")
   const searchParam = searchParams.get("search")
 
   const [searchQuery, setSearchQuery] = useStateFromParam(searchParam, "")
-  const [selectedCategory, setSelectedCategory] = useStateFromParam(categoryParam, "Todos")
-  const [selectedAge, setSelectedAge] = useStateFromParam(ageParam, "Todos")
+  const [selectedCategories, setSelectedCategories] = useListFromParam(categoryParams)
+  const [selectedAges, setSelectedAges] = useListFromParam(ageParams)
   const [sortBy, setSortBy] = useState<ProductSortOption>("relevance")
   const [pageState, setPageState] = useState({ filters: "", page: 1 })
   const [result, setResult] = useState<CatalogResult>(EMPTY_RESULT)
@@ -76,7 +85,7 @@ export function CatalogPageClient() {
   const gridRef = useRef<HTMLDivElement>(null)
 
   // La página vuelve a 1 cuando cambia algún filtro
-  const filters = JSON.stringify([debouncedSearch, selectedCategory, selectedAge, sortBy])
+  const filters = JSON.stringify([debouncedSearch, selectedCategories, selectedAges, sortBy])
   // Se guarda el reinicio: volver a un filtro anterior no debe revivir su página
   if (pageState.filters !== filters) {
     setPageState({ filters, page: 1 })
@@ -90,8 +99,8 @@ export function CatalogPageClient() {
     sort: sortBy,
   })
   if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim())
-  if (selectedCategory !== "Todos") params.set("category", selectedCategory)
-  if (selectedAge !== "Todos") params.set("age", selectedAge)
+  selectedCategories.forEach((category) => params.append("category", category))
+  selectedAges.forEach((age) => params.append("age", age))
   const query = params.toString()
 
   useEffect(() => {
@@ -138,9 +147,7 @@ export function CatalogPageClient() {
 
   const ageFilters = [
     { label: t("allAges"), value: "Todos" },
-    { label: t("ageOption", { range: "2 - 5" }), value: "2 - 5" },
-    { label: t("ageOption", { range: "6 - 12" }), value: "6 - 12" },
-    { label: t("ageOption", { range: "12 - 120" }), value: "12 - 120" },
+    ...AGE_RANGES.map((range) => ({ label: t("ageOption", { range }), value: range })),
   ]
 
   // Flag para activar/desactivar videos en tarjetas de catálogo mientras se preparan los tutoriales oficiales
@@ -148,8 +155,8 @@ export function CatalogPageClient() {
 
   const resetFilters = () => {
     setSearchQuery("")
-    setSelectedCategory("Todos")
-    setSelectedAge("Todos")
+    setSelectedCategories([])
+    setSelectedAges([])
     setSortBy("relevance")
     setPageState({ filters: "", page: 1 })
   }
@@ -196,19 +203,25 @@ export function CatalogPageClient() {
               <SlidersHorizontal className="w-4 h-4 text-true-orange" />
               {t("category")}
             </span>
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? "bg-true-blue text-white shadow-sm"
-                    : "bg-true-beige-light text-true-navy hover:bg-true-beige/35"
-                }`}
-              >
-                {cat === "Todos" ? t("allCategories") : cat}
-              </button>
-            ))}
+            {categories.map((cat) => {
+              // "Todos" limpia la selección; el resto se puede combinar
+              const active = cat === "Todos" ? selectedCategories.length === 0 : selectedCategories.includes(cat)
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedCategories(cat === "Todos" ? [] : toggleTag(selectedCategories, cat))}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? "bg-true-blue text-white shadow-sm"
+                      : "bg-true-beige-light text-true-navy hover:bg-true-beige/35"
+                  }`}
+                >
+                  {cat === "Todos" ? t("allCategories") : cat}
+                </button>
+              )
+            })}
           </div>
 
           <div className="flex flex-wrap gap-2 items-center">
@@ -216,19 +229,24 @@ export function CatalogPageClient() {
               <HelpCircle className="w-4 h-4 text-true-orange-medium" />
               {t("ageRange")}
             </span>
-            {ageFilters.map((age) => (
-              <button
-                key={age.value}
-                onClick={() => setSelectedAge(age.value)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  selectedAge === age.value
-                    ? "bg-true-orange text-white shadow-sm"
-                    : "bg-true-beige-light text-true-navy hover:bg-true-beige/35"
-                }`}
-              >
-                {age.label}
-              </button>
-            ))}
+            {ageFilters.map((age) => {
+              const active = age.value === "Todos" ? selectedAges.length === 0 : selectedAges.includes(age.value)
+              return (
+                <button
+                  key={age.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedAges(age.value === "Todos" ? [] : toggleTag(selectedAges, age.value))}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? "bg-true-orange text-white shadow-sm"
+                      : "bg-true-beige-light text-true-navy hover:bg-true-beige/35"
+                  }`}
+                >
+                  {age.label}
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>
@@ -293,9 +311,9 @@ export function CatalogPageClient() {
                       </button>
                     )}
 
-                    {product.age_range && (
+                    {product.age_ranges.length > 0 && (
                       <span className="absolute top-3 left-3 bg-true-orange text-white text-[10px] font-[1000] tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
-                        {t("ageBadge", { range: product.age_range })}
+                        {t("ageBadge", { range: product.age_ranges.join(", ") })}
                       </span>
                     )}
                   </div>
@@ -303,7 +321,7 @@ export function CatalogPageClient() {
                   <div className="p-5 flex flex-col justify-between flex-1 gap-4">
                     <div>
                       <span className="text-[10px] text-true-gray tracking-wider uppercase font-[1000]">
-                        {product.category || t("defaultCategory")}
+                        {product.categories.join(" · ") || t("defaultCategory")}
                       </span>
                       <h3 className="text-lg font-manjari font-bold text-true-navy mt-1 group-hover:text-true-orange transition-colors">
                         {product.name}
