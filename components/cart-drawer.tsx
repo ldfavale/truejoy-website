@@ -227,6 +227,8 @@ export function CartDrawer() {
               </span>
             </div>
 
+            <p className="-mt-2 text-xs text-true-gray">{t("subjectToStock")}</p>
+
             {/* Separador */}
             <div className="border-t border-true-neutral" />
 

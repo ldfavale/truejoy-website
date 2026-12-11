@@ -147,6 +147,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               <div className="flex flex-col gap-3">
                 <AddToCartButton product={product} />
                 <WhatsAppProductButton product={product} />
+                <p className="text-center text-xs text-true-gray">{t("subjectToStock")}</p>
               </div>
             </div>
           </div>

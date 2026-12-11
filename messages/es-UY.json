@@ -79,6 +79,7 @@
       "previousPrice": "Precio anterior:",
       "currentPrice": "Precio actual:",
       "shipping": "Envíos a todo Uruguay",
+      "subjectToStock": "Sujeto a stock",
       "howToPlay": "¿Cómo se juega? Ver video tutorial",
       "videoTitle": "Video tutorial de {productName}"
     },
@@ -405,6 +406,7 @@
     "checkout": "Proceder al pago",
     "checkoutSoon": "Los pagos se activarán en la Fase 4 🚀",
     "keepShopping": "Seguir comprando →",
+    "subjectToStock": "Sujeto a stock",
     "whatsappItem": "• {quantity}x *{productName}* ({price})",
     "whatsappMessage": "¡Hola True Joy! 🎲 Me interesa encargar los siguientes juegos:\n\n{items}\n*Total:* {total}\n\n¿Me indican cómo coordinar el pago (Transferencia / Mercado Pago) y el envío en Uruguay?"
   }
