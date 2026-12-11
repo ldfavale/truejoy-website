@@ -11,7 +11,7 @@ import { ProductSortOption } from "@/lib/products-query"
 import { useCart } from "@/context/cart-context"
 import { formatPrice } from "@/lib/i18n/config"
 import { stripMarkdown } from "@/lib/markdown"
-import { AGE_RANGES, formatAgeRanges, normalizeTags, toggleTag } from "@/lib/product-tags"
+import { AGE_RANGES, formatAgeRanges, normalizeTags } from "@/lib/product-tags"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
 import { ScrollToTopButton } from "@/components/scroll-to-top-button"
@@ -203,14 +203,14 @@ export function CatalogPageClient() {
               {t("category")}
             </span>
             {categories.map((cat) => {
-              // "Todos" limpia la selección; el resto se puede combinar
+              // Se elige de a una; "Todos" limpia la selección
               const active = cat === "Todos" ? selectedCategories.length === 0 : selectedCategories.includes(cat)
               return (
                 <button
                   key={cat}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setSelectedCategories(cat === "Todos" ? [] : toggleTag(selectedCategories, cat))}
+                  onClick={() => setSelectedCategories(cat === "Todos" ? [] : [cat])}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     active
                       ? "bg-true-blue text-white shadow-sm"
@@ -235,7 +235,7 @@ export function CatalogPageClient() {
                   key={age.value}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setSelectedAges(age.value === "Todos" ? [] : toggleTag(selectedAges, age.value))}
+                  onClick={() => setSelectedAges(age.value === "Todos" ? [] : [age.value])}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     active
                       ? "bg-true-orange text-white shadow-sm"

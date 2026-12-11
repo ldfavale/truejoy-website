@@ -4,7 +4,7 @@ Delivery: ask-on-risk. Tests: `npm test`.
 
 ## Specs
 - S1: "Necesito Poder agregar mas de una categoria o rango de edad a los productos del catalogo desde el panel admin."
-- S2: "que los filtros se adapten, es decir, si un producto tiene 2 o mas categorias debe aparecer por cada una por separado y por todas a la vez, lo mismo con el rango de edad." Assumption: filter chips become multi-select (OR inside a group, AND between groups), same look.
+- S2: "que los filtros se adapten, es decir, si un producto tiene 2 o mas categorias debe aparecer por cada una por separado y por todas a la vez, lo mismo con el rango de edad." Superseded by L5: the catalog chips select one category and one age range at a time.
 - S3: "recomiendame nuevas categorias y rangos de edad y ajusta todos los productos existentes cargandoles las categorias y rangos de edad correspondientes. Infiere lo mas posible pero preguntame los que no sepas."
 - S4: "De todas maneras muestrame como va a quedar antes del ajuste para que lo confirme."
 
@@ -22,3 +22,4 @@ Delivery: ask-on-risk. Tests: `npm test`.
 - L3 (2026-12-10): "si" (confirms the table, Pali Pali shown as 8+ and Charlas as 10+).
 - Verification (2026-12-10): independent verifier, S1/S2/S4 pass, S3 pending data SQL; one blocker (legacy cart category) fixed with a regression test.
 - L4 (2026-12-10): "aplicalas con el mcp". Both SQL files applied to production with the Supabase MCP; data written to the new columns only, so the deployed code is unaffected. T3 done.
+- L5 (2026-12-10): "Que al editar el juego le pueda poner varias categorias o rango de edad pero al seleccionar en el catalogo que no se sumen las categorias o rangos de edad a la seleccion sino que se seleccione una a la vez"
