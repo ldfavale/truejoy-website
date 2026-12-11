@@ -15,21 +15,28 @@ export function AboutSection() {
           {t("title")}
         </SectionTitle>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <ScrollReveal variant="slideRight" delay={0.1} className="md:col-span-2">
+        <div className="grid grid-cols-1 min-[72rem]:grid-cols-3 gap-6">
+          <ScrollReveal variant="slideRight" delay={0.1} className="min-[72rem]:col-span-2">
             <Card className="h-full">
-              <p className="font-sans text-base md:text-lg leading-relaxed">
+              <p className="font-sans text-base md:text-lg leading-relaxed whitespace-pre-line">
                 {t("body")}
               </p>
             </Card>
           </ScrollReveal>
 
-          <ScrollReveal variant="scale" delay={0.25} className="relative rounded-3xl overflow-hidden min-h-[300px] md:min-h-full">
+          <ScrollReveal variant="scale" delay={0.25} className="relative rounded-3xl overflow-hidden min-h-[300px] sm:aspect-[3/2] min-[72rem]:aspect-auto min-[72rem]:min-h-full">
             <Image
               src="/images/about-photo.jpg"
               alt={t("photoAlt")}
               fill
-              className="object-cover"
+              className="object-cover min-[72rem]:hidden"
+            />
+            {/* Desde 72rem el marco es vertical y alcanza para esta versión: misma foto con más cielo y pasto para que entren los dos globos */}
+            <Image
+              src="/images/about-photo-tall.jpg"
+              alt={t("photoAlt")}
+              fill
+              className="object-cover hidden min-[72rem]:block"
             />
           </ScrollReveal>
         </div>

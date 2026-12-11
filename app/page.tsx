@@ -7,12 +7,13 @@ import { GozateSection } from "@/components/gozate-section"
 import { ContactSection } from "@/components/contact-section"
 import TestimonialCarousel from "@/components/testimonial-carousel"
 import { queryProducts } from "@/lib/products-query"
-import { HOME_PRODUCTS_QUERY } from "@/lib/storefront-rules"
+import { HOME_PRODUCTS_QUERY, pickTutorialProducts, TUTORIAL_PRODUCTS_QUERY } from "@/lib/storefront-rules"
 import { listPublicTestimonials } from "@/lib/testimonials-query"
 
 export default async function Home() {
-  const [{ products }, testimonials] = await Promise.all([
+  const [{ products }, { products: featured }, testimonials] = await Promise.all([
     queryProducts(HOME_PRODUCTS_QUERY),
+    queryProducts(TUTORIAL_PRODUCTS_QUERY),
     listPublicTestimonials(),
   ])
 
@@ -21,7 +22,7 @@ export default async function Home() {
       <Navbar />
       <HeroSection />
       <CatalogSection initialProducts={products} />
-      <TutorialsSection />
+      <TutorialsSection products={pickTutorialProducts(featured)} />
       <AboutSection />
       <GozateSection />
       <TestimonialCarousel testimonials={testimonials} />

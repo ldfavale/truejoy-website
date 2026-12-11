@@ -5,9 +5,8 @@ import Image from "next/image"
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
 
 const MOBILE_MQ = "(max-width: 767px)"
-const CLOUD_SIZE_MOBILE = 120
+const CLOUD_SIZE_MOBILE = 80
 const MOBILE_ROWS = 20
-const MOBILE_PER_ROW = 3
 const CLOUD_SIZE_DESKTOP = 150
 
 function subscribeMobileMq(onStoreChange: () => void) {
@@ -37,30 +36,30 @@ type CloudConfig = {
 
 /**
  * Narrow viewports: the section is tall (one card per row), so clouds are generated
- * in staggered rows to keep a density similar to desktop instead of a few fixed ones.
+ * in a brick pattern: rows alternate between two centred clouds and three that
+ * include the edges. Speed and opacity are shared so parallax keeps the grid aligned.
  */
-function buildMobileClouds(rows: number, perRow: number): CloudConfig[] {
+function buildMobileClouds(rows: number): CloudConfig[] {
   const clouds: CloudConfig[] = []
   for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < perRow; col++) {
-      const n = row * perRow + col
-      // Filas escalonadas; pequeñas variaciones deterministas (sin Math.random: evita desajustes de hidratación)
-      const offset = row % 2 === 0 ? 0 : 50 / perRow
+    const centers = row % 2 === 0 ? [25, 75] : [0, 50, 100]
+    centers.forEach((center, col) => {
+      const n = row + col
       clouds.push({
-        top: `${(row / rows) * 100 + (n % 3)}%`,
-        left: `${(col / perRow) * 100 - 8 + offset + (n % 4) * 2}%`,
+        top: `${((row + 0.25) / rows) * 100}%`,
+        left: `calc(${center}% - ${CLOUD_SIZE_MOBILE / 2}px)`,
         size: CLOUD_SIZE_MOBILE,
-        speed: 0.25 + (n % 5) * 0.07,
-        opacity: 0.68 + (n % 4) * 0.07,
+        speed: 0.35,
+        opacity: 0.8,
         floatDuration: 5.5 + (n % 6) * 0.6,
         floatDelay: (n % 7) * 0.25,
       })
-    }
+    })
   }
   return clouds
 }
 
-const CLOUDS_MOBILE: CloudConfig[] = buildMobileClouds(MOBILE_ROWS, MOBILE_PER_ROW)
+const CLOUDS_MOBILE: CloudConfig[] = buildMobileClouds(MOBILE_ROWS)
 
 /**
  * Organized staggered grid — 5 rows, alternating offsets for a natural but tidy rhythm.

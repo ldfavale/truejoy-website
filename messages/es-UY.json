@@ -147,7 +147,7 @@
       },
       "about": {
         "title": "Sobre nosotros",
-        "body": "Somos una familia apasionada por compartir la Palabra de Dios a través del juego. Creemos que los momentos más significativos nacen cuando nos sentamos juntos a la mesa, riendo, aprendiendo y creciendo en fe. Cada uno de nuestros juegos está diseñado con amor para llevar alegría verdadera a tu hogar.",
+        "body": "Somos Leo y Sofi, un matrimonio que ama al Señor y anhela que otros puedan recibir a Jesús en su corazón, crecer en Él, en unidad con la iglesia y experimentar la sanidad que trae el verdadero gozo.\n\nTrueJoy comenzó con el anhelo de, como familia, sentarnos a la mesa con Jesús y llevar a otros a ese lugar de compartir, conocerle más, conversar, reír, preguntar, enseñar, aprender, jugar y disfrutar. La mesa es un lugar que Jesús eligió para dar algunas de sus enseñanzas más profundas y mostrarse cercano a las personas. Siempre que Jesús se sentó a la mesa con otras personas, lo cotidiano se convirtió en una oportunidad para un encuentro transformador con el Creador, un milagro sobrenatural, conocer la verdad que trae libertad, paz y verdadero gozo a quienes estuvieron a la mesa con el corazón abierto a Jesús. Aun hoy Jesús sigue golpeando a la puerta y llamando. Nuestro deseo es que estos juegos sean instrumentos para que las personas abran su corazón a Él.",
         "photoAlt": "Familia"
       },
       "gozate": {
@@ -199,35 +199,7 @@
         "title": "Tutoriales",
         "modalTitle": "Tutorial: {name}",
         "close": "Cerrar tutorial",
-        "videoTitle": "Tutorial de {name}",
-        "demoNotice": "<strong>Demostración para Portfolio:</strong> Este video es un tutorial de muestra en YouTube. El video tutorial oficial de True Joy estará disponible muy pronto.",
-        "items": {
-          "luzBibliaAccion": {
-            "name": "Luz, Biblia, Acción",
-            "alt": "Tutorial Luz, Biblia, Acción",
-            "description": "Juego de mímica y equipo con historias bíblicas"
-          },
-          "quienSoy": {
-            "name": "¿Quién Soy? Biblia",
-            "alt": "Tutorial ¿Quién Soy?",
-            "description": "Deducción rápida de personajes bíblicos"
-          },
-          "recuerdasNoe": {
-            "name": "¿Recuerdas? Noé",
-            "alt": "Tutorial El Arca de Noé",
-            "description": "Memoria visual y atención para primera infancia"
-          },
-          "recuerdasEster": {
-            "name": "¿Recuerdas? Ester",
-            "alt": "Tutorial La Reina Ester",
-            "description": "Juego didáctico y formativo en familia"
-          },
-          "recuerdasDavid": {
-            "name": "¿Recuerdas? David",
-            "alt": "Tutorial El Rey David",
-            "description": "Concentración y valores bíblicos para niños"
-          }
-        }
+        "videoTitle": "Tutorial de {name}"
       }
     }
   },

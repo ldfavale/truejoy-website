@@ -114,7 +114,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
       <div className="px-4 sm:px-6 py-12">
         <div className="mx-auto max-w-5xl">
           <StaggerContainer
-            className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6"
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10 sm:gap-4 md:gap-6"
             stagger={0.08}
             delayChildren={0.05}
           >
@@ -134,7 +134,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
                       src={product.image_url || "/images/placeholder.jpg"}
                       alt={product.name}
                       fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
                       className="object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
                     />
                   </div>
