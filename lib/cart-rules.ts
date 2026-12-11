@@ -29,12 +29,19 @@ const isCartLine = (value: unknown): value is CartLine => {
   return hasId && typeof quantity === "number" && Number.isInteger(quantity) && quantity > 0
 }
 
+/** Un carrito anterior guardó una sola categoría en "category". */
+function upgradeLine(line: CartLine): CartLine {
+  const { category } = line.product as Product & { category?: unknown }
+  if (line.product.categories || typeof category !== "string") return line
+  return { ...line, product: { ...line.product, categories: [category] } }
+}
+
 /** Lee el carrito guardado; JSON roto o con otra forma da un carrito vacío. */
 export function parseStoredCart(raw: string | null): CartLine[] {
   if (!raw) return []
   try {
     const parsed: unknown = JSON.parse(raw)
-    return Array.isArray(parsed) && parsed.every(isCartLine) ? parsed : []
+    return Array.isArray(parsed) && parsed.every(isCartLine) ? parsed.map(upgradeLine) : []
   } catch {
     return []
   }

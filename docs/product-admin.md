@@ -91,3 +91,4 @@ where (schemaname = 'public' and tablename = 'testimonials')
 
 1. Aplicar `supabase/2026-12-multi-category.sql` en el SQL Editor **antes** de desplegar el código (el preview de Vercel usa la misma base, así que también lo necesita).
 2. Desplegar. `category` y `age_range` siguen existiendo como copia del primer valor.
+3. Justo después, aplicar `supabase/2026-12-multi-category-data.sql` (carga las categorías y edades de los 13 productos). Aplicarlo una sola vez: repetirlo pisa lo editado en el panel.

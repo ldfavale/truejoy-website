@@ -20,3 +20,4 @@ Delivery: ask-on-risk. Tests: `npm test`.
 - L2 (2026-12-10): "Mejor utiliza estos rangos: [imagen: 0-2 años, 2 a 4 años, 4 a 6 años, 6 a 8 años, 8 a 10 años, 10+, +16, +18] Quien soy: 6 en adelante Didacticos: 4-6 Pali-Pali: 9 en adelante Charlas de mesa: 12 en adelante ¿Recuerdas? no didacticos: 6 en adelante"
 - L2 assumptions: 9+ maps to the "8 - 10" bucket upwards and 12+ to "10+" upwards; the 13 published products only. Data SQL prepared, to apply after deploy.
 - L3 (2026-12-10): "si" (confirms the table, Pali Pali shown as 8+ and Charlas as 10+).
+- Verification (2026-12-10): independent verifier, S1/S2/S4 pass, S3 pending data SQL; one blocker (legacy cart category) fixed with a regression test.

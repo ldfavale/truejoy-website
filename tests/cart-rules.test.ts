@@ -68,3 +68,8 @@ test("E8: the home 'Ver todos' tile has no 'Catálogo' label and keeps its link"
   assert.ok(!source.includes('t("catalog")'))
   assert.match(source, /href="\/productos"/)
 })
+
+test("a cart saved with a single category keeps showing it", () => {
+  const stored = JSON.stringify([{ product: { id: "1", category: "Juegos Familiares" }, quantity: 1 }])
+  assert.deepEqual(parseStoredCart(stored)[0].product.categories, ["Juegos Familiares"])
+})
