@@ -12,6 +12,7 @@ import { metaDescription } from "@/lib/markdown"
 import { formatAgeRanges } from "@/lib/product-tags"
 import { getPublicProductBySlug } from "@/lib/products-query"
 import { formatPrice } from "@/lib/i18n/config"
+import { DEFAULT_OG_IMAGE, SITE_OPEN_GRAPH } from "@/lib/seo"
 import { AddToCartButton } from "./add-to-cart-button"
 import { WhatsAppProductButton } from "./whatsapp-product-button"
 
@@ -37,10 +38,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     description,
     alternates: { canonical: url },
     openGraph: {
+      ...SITE_OPEN_GRAPH,
       title: product.name,
       description,
       url,
-      images: product.image_url ? [product.image_url] : undefined,
+      images: product.image_url ? [product.image_url] : [DEFAULT_OG_IMAGE],
     },
   }
 }

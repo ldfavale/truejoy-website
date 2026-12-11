@@ -8,6 +8,7 @@ import { CartProvider } from '@/context/cart-context'
 import { AuthProvider } from '@/context/auth-context'
 import { Toaster } from '@/components/ui/sonner'
 import { MotionProvider } from '@/components/motion-provider'
+import { DEFAULT_OG_IMAGE, SITE_OPEN_GRAPH, SITE_URL } from '@/lib/seo'
 import './globals.css'
 
 const manjari = Manjari({
@@ -59,8 +60,10 @@ const ttMilksScript = localFont({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common.metadata')
   return {
+    metadataBase: new URL(SITE_URL),
     title: t('title'),
     description: t('description'),
+    openGraph: { ...SITE_OPEN_GRAPH, images: [DEFAULT_OG_IMAGE] },
     generator: 'v0.app',
   }
 }
