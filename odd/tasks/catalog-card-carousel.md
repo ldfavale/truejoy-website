@@ -23,8 +23,8 @@ En el catálogo (`/productos`), cada tarjeta muestra todas las fotos del product
 ## Tasks
 - [x] T1 Query + tipos: traer `media` ordenado en `queryProducts`.
 - [x] T2 Regla pura `catalogPhotos(product)` en `lib/product-rules.ts` + test en `tests/product-rules.test.ts`.
-- [ ] T3 Componente `CatalogCardCarousel` + mensajes.
-- [ ] T4 Integrar en `catalog-page-client.tsx`.
+- [x] T3 Componente `CatalogCardCarousel` + mensajes.
+- [x] T4 Integrar en `catalog-page-client.tsx`.
 
 ## Checks
 typecheck, `npm test`, eslint de archivos tocados, build, revisión manual en `npm run dev`.
@@ -34,4 +34,7 @@ TDD: no configurado (checks funcionales ordinarios). Runner: `node --test` (test
 Delegated direct: un writer (4+ archivos no triviales).
 
 ## Progress
-Pendiente.
+- T1+T2 commit 358ac05: `queryProducts` embebe `media:product_media(*)` ordenado por `position` (null -> []); `CatalogProduct` en `lib/types.ts`; `catalogPhotos` + 2 tests. Observado: `npm run typecheck` ok, `npm test` 138/138 pass, eslint de archivos tocados ok.
+- T3+T4 (commit siguiente): `components/catalog-card-carousel.tsx` (embla, flechas visibles en hover/foco en md+, puntos, 1 foto = imagen simple, controles con stopPropagation), claves `storefront.catalog.{photoAlt,previousPhoto,nextPhoto,goToPhoto}`, integrado en `catalog-page-client.tsx` (se descarta `group-hover:scale-105`). Observado: typecheck, `npm test`, eslint de los 2 archivos y `npm run build` (env placeholder de CI) ok.
+- Cartas: `npm ci` se corrió porque faltaba node_modules (sin cambios de dependencias).
+- Pendiente: revisión manual en `npm run dev` (no hay BD de desarrollo en este entorno).

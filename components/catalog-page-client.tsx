@@ -6,12 +6,13 @@ import Link from "next/link"
 import { useSearchParams, useRouter } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
 import { Search, Eye, Play, X, SlidersHorizontal, ArrowUpDown, HelpCircle, ShoppingCart } from "lucide-react"
-import { Product } from "@/lib/types"
+import { CatalogProduct, Product } from "@/lib/types"
 import { ProductSortOption } from "@/lib/products-query"
 import { useCart } from "@/context/cart-context"
 import { formatPrice } from "@/lib/i18n/config"
 import { stripMarkdown } from "@/lib/markdown"
 import { AGE_RANGES, formatAgeRanges, normalizeTags } from "@/lib/product-tags"
+import { CatalogCardCarousel } from "@/components/catalog-card-carousel"
 import { CatalogProductSkeleton } from "@/components/catalog-product-skeleton"
 import { CatalogPagination } from "@/components/catalog-pagination"
 import { ScrollToTopButton } from "@/components/scroll-to-top-button"
@@ -49,7 +50,7 @@ function useStateFromParam(param: string | null, fallback: string) {
 
 interface CatalogResult {
   query: string | null
-  products: Product[]
+  products: CatalogProduct[]
   total: number
   totalPages: number
   categories: string[]
@@ -287,15 +288,7 @@ export function CatalogPageClient() {
                   className="bg-white rounded-3xl overflow-hidden border border-true-beige-border/50 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex flex-col justify-between group cursor-pointer"
                   onClick={() => router.push(`/productos/${product.slug}`)}
                 >
-                  <div className="relative aspect-square w-full bg-true-beige-light border-b border-true-neutral/50 overflow-hidden">
-                    <Image
-                      src={product.image_url || "/images/placeholder.jpg"}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 25vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-
+                  <CatalogCardCarousel product={product}>
                     {SHOW_CATALOG_VIDEO_PREVIEWS && product.tutorial_url && (
                       <button
                         onClick={(e) => {
@@ -303,7 +296,7 @@ export function CatalogPageClient() {
                           setModalProduct(product)
                           setModalType("video")
                         }}
-                        className="absolute bottom-2 right-2 w-10 h-10 bg-true-orange rounded-full flex items-center justify-center shadow-lg hover:bg-true-orange-hover transition-colors opacity-0 group-hover:opacity-100"
+                        className="absolute bottom-2 right-2 z-20 w-10 h-10 bg-true-orange rounded-full flex items-center justify-center shadow-lg hover:bg-true-orange-hover transition-colors opacity-0 group-hover:opacity-100"
                         aria-label={t("watchVideoOf", { productName: product.name })}
                       >
                         <Play className="w-5 h-5 text-white fill-white ml-0.5" />
@@ -311,11 +304,11 @@ export function CatalogPageClient() {
                     )}
 
                     {product.age_ranges.length > 0 && (
-                      <span className="absolute top-3 left-3 bg-true-orange text-white text-[10px] font-[1000] tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
+                      <span className="pointer-events-none absolute top-3 left-3 z-10 bg-true-orange text-white text-[10px] font-[1000] tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
                         {t("ageBadge", { range: formatAgeRanges(product.age_ranges) })}
                       </span>
                     )}
-                  </div>
+                  </CatalogCardCarousel>
 
                   <div className="p-5 flex flex-col justify-between flex-1 gap-4">
                     <div>
