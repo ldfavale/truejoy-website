@@ -1,7 +1,7 @@
 import { statusFilter, type AdminStatus } from "@/lib/admin/list-rules"
 import { collectTags, normalizeTags, toPgArrayLiteral } from "@/lib/product-tags"
 import { createClient } from "@/lib/supabase/server"
-import { Product, ProductMedia, ProductWithMedia } from "@/lib/types"
+import { CatalogProduct, Product, ProductMedia, ProductWithMedia } from "@/lib/types"
 
 export type ProductSortOption =
   | "relevance"
@@ -25,7 +25,7 @@ export interface ProductsQueryParams {
 }
 
 export interface ProductsQueryResult {
-  products: Product[]
+  products: CatalogProduct[]
   total: number
   page: number
   limit: number
@@ -72,7 +72,7 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
     // El filtro es explícito: con sesión de admin, RLS también devuelve los archivados
     let query = supabase
       .from("products")
-      .select("*", { count: "exact" })
+      .select("*, media:product_media(*)", { count: "exact" })
       .eq("is_active", true)
 
     if (search) {
@@ -118,6 +118,8 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
     const from = (page - 1) * limit
     const to = from + limit - 1
     query = query.range(from, to)
+    // Las fotos de cada tarjeta salen en el orden definido en el admin
+    query = query.order("position", { referencedTable: "product_media" })
 
     const { data, error, count } = await query
 
@@ -142,7 +144,7 @@ export async function queryProducts(params: ProductsQueryParams): Promise<Produc
     const total = count ?? 0
 
     return {
-      products: (data ?? []) as Product[],
+      products: ((data ?? []) as CatalogProduct[]).map((product) => ({ ...product, media: product.media ?? [] })),
       total,
       page,
       limit,

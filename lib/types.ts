@@ -32,6 +32,9 @@ export interface ProductMedia {
 
 export type ProductWithMedia = Product & { media: ProductMedia[] }
 
+/** Producto del catálogo: trae sus fotos para el carrusel de la tarjeta. */
+export type CatalogProduct = Product & { media?: ProductMedia[] }
+
 export interface Testimonial {
   id: string
   author: string

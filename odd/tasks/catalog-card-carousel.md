@@ -21,8 +21,8 @@ En el catálogo (`/productos`), cada tarjeta muestra todas las fotos del product
 - Solo `loading` normal de next/image en la primera foto; el resto lazy.
 
 ## Tasks
-- [ ] T1 Query + tipos: traer `media` ordenado en `queryProducts`.
-- [ ] T2 Regla pura `catalogPhotos(product)` en `lib/product-rules.ts` + test en `tests/product-rules.test.ts`.
+- [x] T1 Query + tipos: traer `media` ordenado en `queryProducts`.
+- [x] T2 Regla pura `catalogPhotos(product)` en `lib/product-rules.ts` + test en `tests/product-rules.test.ts`.
 - [ ] T3 Componente `CatalogCardCarousel` + mensajes.
 - [ ] T4 Integrar en `catalog-page-client.tsx`.
 
