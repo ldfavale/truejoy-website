@@ -70,10 +70,9 @@ export function HeroSection() {
         delay={0.55}
         className="pointer-events-none absolute bottom-6 left-1/2 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 md:bottom-8"
       >
-        {/* h1 de la home: en celular se corta en 2 líneas parejas, en escritorio va en una */}
+        {/* h1 de la home */}
         <h1 className="text-center text-base font-bold uppercase tracking-[0.12em] text-white font-sans md:whitespace-nowrap md:text-xl md:tracking-[0.2em]">
-          {t("taglineStart")} <br className="md:hidden" />
-          {t("taglineEnd")}
+          {t("tagline")}
         </h1>
       </ScrollReveal>
     </section>

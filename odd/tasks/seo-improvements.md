@@ -5,7 +5,7 @@ Help truejoyhome.com rank for niche searches (juegos de mesa cristianos / bíbli
 
 ## Decisions (user)
 - Home title: `True Joy - Juegos de mesa bíblicos`. Meta description stays as is.
-- Home h1: `Juegos de mesa bíblicos para todos` (replaces the hero tagline, same look).
+- Home h1: `Juegos para todos` (the hero tagline, same look). Changed back from "Juegos de mesa bíblicos para todos" on user request.
 - Product titles stay `{name} - True Joy` (no keywords added).
 - No "Uruguay" in titles (keep open to other countries); Uruguay/Maldonado only in structured data.
 
@@ -18,7 +18,7 @@ Help truejoyhome.com rank for niche searches (juegos de mesa cristianos / bíbli
 - [x] T1 Home title → "True Joy - Juegos de mesa bíblicos" (`common.metadata.title`)
 - [x] T2 Organization/OnlineStore + WebSite JSON-LD on home (pure fns in `lib/seo.ts` + tests)
 - [x] T3 Product + BreadcrumbList JSON-LD on product pages (pure fns + tests)
-- [x] T4 h1: home tagline → h1 "Juegos de mesa bíblicos para todos"; catalog title → h1 (CloudTitle `as` prop)
+- [x] T4 h1: home tagline → h1 "Juegos para todos"; catalog title → h1 (CloudTitle `as` prop)
 - [x] T5 Review `alt` of product photos
 
 ## Verification
@@ -36,6 +36,8 @@ Inline (small, understood edits; delegation skipped deliberately, session tool g
 - Commits: 915f8f3 (T1+T4), 4bb1d80 (T2), a84b356 (T3). Delivery: ~330 authored lines, under the 400 budget → single PR.
 
 - Hero line breaks (user request): mobile quote in 3 lines and h1 in 2 via split i18n keys + `md:` toggles. Measured in Chromium: 360px and 390px → quote ["El corazón alegre","es una buena","medicina..."], h1 ["Juegos de mesa","bíblicos para todos"]; 1280px → quote 2 lines, h1 1 line. typecheck ✓, eslint ✓, build ✓. Native review: medium risk, user declined for this candidate.
+
+- User dropped the keyword text block idea (no code written).
 
 ## Next step
 Open PR (user decision), validate JSON-LD in Google Rich Results on the preview, then request indexing in Search Console. Out of scope for now: blog/keyword text block, Facebook in sameAs.
