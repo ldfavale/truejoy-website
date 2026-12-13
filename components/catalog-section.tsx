@@ -161,7 +161,7 @@ export function CatalogSection({ initialProducts = [] }: CatalogSectionProps) {
                   <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center mb-2 group-hover:bg-white/30 transition-colors">
                     <ArrowRight className="w-6 h-6 text-white transition-transform group-hover:translate-x-1" />
                   </div>
-                  <span className="font-tt-milks text-2xl sm:text-3xl text-white leading-tight">
+                  <span className="font-tt-milks text-3xl text-white leading-tight">
                     {t("seeAll")}
                   </span>
                 </div>
