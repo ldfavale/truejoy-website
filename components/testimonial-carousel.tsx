@@ -40,12 +40,10 @@ const TestimonialCarousel = ({ testimonials }: { testimonials: Testimonial[] }) 
         >
           <Card className="flex-col w-full text-center">
             <blockquote className="text-lg md:text-xl font-sans mb-6 text-gray-800 whitespace-pre-line space-y-6">
-              {/* Con varias frases firmadas no se encierra todo entre comillas */}
-              {paragraphs.length === 1 ? (
-                <p>{t("quote", { text: paragraphs[0] })}</p>
-              ) : (
-                paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)
-              )}
+              {/* Cada párrafo va entre comillas, también cuando el testimonio tiene varios */}
+              {paragraphs.map((paragraph, index) => (
+                <p key={index}>{t("quote", { text: paragraph })}</p>
+              ))}
             </blockquote>
             <p className="font-sans font-bold text-true-navy">{active.author}</p>
           </Card>

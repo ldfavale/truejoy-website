@@ -152,7 +152,7 @@
       },
       "about": {
         "title": "Sobre nosotros",
-        "body": "Somos Leo y Sofi, un matrimonio que ama al Señor y anhela que otros puedan recibir a Jesús en su corazón, crecer en Él, en unidad con la iglesia y experimentar la sanidad que trae el verdadero gozo.\n\nTrueJoy comenzó con el anhelo de, como familia, sentarnos a la mesa con Jesús y llevar a otros a ese lugar de compartir, conocerle más, conversar, reír, preguntar, enseñar, aprender, jugar y disfrutar. La mesa es un lugar que Jesús eligió para dar algunas de sus enseñanzas más profundas y mostrarse cercano a las personas. Siempre que Jesús se sentó a la mesa con otras personas, lo cotidiano se convirtió en una oportunidad para un encuentro transformador con el Creador, un milagro sobrenatural, conocer la verdad que trae libertad, paz y verdadero gozo a quienes estuvieron a la mesa con el corazón abierto a Jesús. Aun hoy Jesús sigue golpeando a la puerta y llamando. Nuestro deseo es que estos juegos sean instrumentos para que las personas abran su corazón a Él.",
+        "body": "Somos Leo y Sofi, un matrimonio que ama al Señor y anhela que otros puedan recibir a Jesús en su corazón, crecer en Él, en unidad con la iglesia y experimentar la sanidad que trae el verdadero gozo.\n\nTrueJoy comenzó con el anhelo de, como familia, sentarnos a la mesa con Jesús y llevar a otros a ese lugar de compartir, conocerle más, conversar, reír, preguntar, enseñar, aprender, jugar y disfrutar. La mesa es un lugar que Jesús eligió para dar algunas de sus enseñanzas más profundas y mostrarse cercano a las personas. Siempre que Jesús se sentó a la mesa con otras personas, lo cotidiano se convirtió en una oportunidad para un encuentro transformador con el Creador, un milagro sobrenatural, conocer la verdad que trae libertad, paz y verdadero gozo a quienes estaban a la mesa con el corazón abierto a Jesús. Aun hoy Jesús sigue golpeando a la puerta y llamando. Nuestro deseo es que estos juegos sean instrumentos para que las personas abran su corazón a Él.",
         "photoAlt": "Familia"
       },
       "gozate": {
@@ -355,7 +355,7 @@
       "editTitle": "Editar testimonio",
       "back": "Volver al listado",
       "quote": "Testimonio",
-      "quoteHint": "Si firman varias personas, separa cada frase con una línea en blanco y empieza con el nombre.",
+      "quoteHint": "Cada voz va entre comillas. Si firman varias personas, deja una línea en blanco entre una voz y otra. Un salto de línea simple mantiene el texto dentro de la misma voz.",
       "photoHint": "JPG, PNG o WebP de hasta 5 MB. Se muestra en un círculo: conviene una foto cuadrada con las caras al centro.",
       "uploading": "Subiendo…",
       "photoAlt": "Foto del testimonio",

@@ -223,7 +223,8 @@ export function Navbar() {
                 src="/images/logo-truejoy.png"
                 alt={t("logoAlt")}
                 fill
-                className="object-contain"
+                // En celular el logo se alinea a la izquierda en lugar de quedar centrado en su caja
+                className="object-contain object-left sm:object-center"
               />
             </div>
           </Link>
