@@ -144,8 +144,10 @@
         "seeAll": "Ver todos"
       },
       "hero": {
-        "quoteStart": "\"El corazón alegre es",
-        "quoteEnd": "una buena medicina...\"",
+        "quoteLead": "\"El corazón alegre",
+        "quoteIs": "es",
+        "quoteGood": "una buena",
+        "quoteEnd": "medicina...\"",
         "quoteSource": "PROVERBIOS 17:22",
         "logoAlt": "True Joy - a la mesa con Jesús",
         "tagline": "Juegos para todos"
@@ -389,7 +391,7 @@
       "openMenu": "Abrir menú"
     },
     "metadata": {
-      "title": "True Joy - A la mesa con Jesús",
+      "title": "True Joy - Juegos de mesa bíblicos",
       "description": "Juegos cristianos para toda la familia. Gózate en la Palabra de Dios con nuestros juegos de mesa."
     }
   },
