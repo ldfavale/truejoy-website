@@ -77,6 +77,65 @@ export function homeJsonLd(description: string) {
   return { "@context": "https://schema.org", "@graph": [organizationJsonLd(description), websiteJsonLd()] }
 }
 
+/** Moneda de los precios del catálogo (la misma que `formats` en lib/i18n/config.ts) */
+const PRICE_CURRENCY = "UYU"
+
+function absoluteUrl(url: string): string {
+  if (/^https?:\/\//.test(url)) return url
+  return `${SITE_URL}${url.startsWith("/") ? "" : "/"}${url}`
+}
+
+type ProductForJsonLd = Pick<Product, "name" | "slug" | "price" | "stock" | "sku" | "image_url"> & {
+  media: { url: string }[]
+}
+
+export interface BreadcrumbLabels {
+  home: string
+  catalog: string
+}
+
+/**
+ * Ficha de producto + migas de pan. El precio y el stock permiten que Google muestre
+ * precio y disponibilidad en el resultado. `description` ya viene sin Markdown.
+ */
+export function productPageJsonLd(product: ProductForJsonLd, description: string | undefined, labels: BreadcrumbLabels) {
+  const url = `${SITE_URL}/productos/${product.slug}`
+  const photos = product.media.length > 0 ? product.media.map((photo) => photo.url) : product.image_url ? [product.image_url] : []
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${url}#product`,
+        name: product.name,
+        description,
+        url,
+        image: photos.length > 0 ? photos.map(absoluteUrl) : undefined,
+        sku: product.sku ?? undefined,
+        category: "Juegos de mesa",
+        brand: { "@type": "Brand", name: SITE_NAME },
+        offers: {
+          "@type": "Offer",
+          url,
+          price: product.price,
+          priceCurrency: PRICE_CURRENCY,
+          availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          seller: { "@id": ORGANIZATION_ID },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { name: labels.home, item: `${SITE_URL}/` },
+          { name: labels.catalog, item: `${SITE_URL}/productos` },
+          { name: product.name, item: url },
+        ].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb })),
+      },
+    ],
+  }
+}
+
 /** Serializa para un <script>: escapa `<` así un texto con "</script>" no puede cerrar la etiqueta */
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c")

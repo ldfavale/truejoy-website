@@ -17,7 +17,7 @@ Help truejoyhome.com rank for niche searches (juegos de mesa cristianos / bíbli
 ## Tasks
 - [x] T1 Home title → "True Joy - Juegos de mesa bíblicos" (`common.metadata.title`)
 - [x] T2 Organization/OnlineStore + WebSite JSON-LD on home (pure fns in `lib/seo.ts` + tests)
-- [ ] T3 Product + BreadcrumbList JSON-LD on product pages (pure fns + tests)
+- [x] T3 Product + BreadcrumbList JSON-LD on product pages (pure fns + tests)
 - [x] T4 h1: home tagline → h1 "Juegos de mesa bíblicos para todos"; catalog title → h1 (CloudTitle `as` prop)
 - [ ] T5 Review `alt` of product photos
 
@@ -30,4 +30,5 @@ Inline (small, understood edits; delegation skipped deliberately, session tool g
 ## Progress / evidence
 - T1+T4 (one commit, both only touch copy/headings): typecheck ✓, npm test 63 pass ✓, eslint of touched files ✓, build ✓ (placeholder Supabase env). Browser check: one h1 on home ("Juegos de mesa bíblicos para todos"), title "True Joy - Juegos de mesa bíblicos"; on 360px the h1 wraps to 2 lines with text-balance. Local screenshots were flaky only because Supabase is a placeholder (500 on /api/products).
 - T2: typecheck ✓, npm test ✓ (2 new tests in tests/seo.test.ts), eslint ✓, build ✓. Served home HTML has 1 valid ld+json block (@graph: OnlineStore + WebSite, Maldonado/UY, sameAs Instagram). Gotcha: `pkill -f "next start"` leaves `next-server` alive; kill it by PID or later checks hit a stale build.
-- Route per task: T1/T4/T2 inline.
+- T3: typecheck ✓, npm test 143 pass / 0 fail ✓ (3 new tests: UYU price, stock → availability, absolute images, breadcrumbs), eslint ✓, build ✓. NOT verified in a browser: local env has no real Supabase, so no product page renders; validate with Google Rich Results on the PR preview.
+- Route per task: T1/T4/T2/T3 inline.

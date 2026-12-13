@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getFormatter, getTranslations } from "next-intl/server"
 import { ArrowLeft, Package, Play, Truck } from "lucide-react"
+import { JsonLd } from "@/components/json-ld"
 import { Markdown } from "@/components/markdown"
 import { Navbar } from "@/components/navbar"
 import { ProductGallery } from "@/components/product-gallery"
@@ -12,7 +13,7 @@ import { metaDescription } from "@/lib/markdown"
 import { formatAgeRanges } from "@/lib/product-tags"
 import { getPublicProductBySlug } from "@/lib/products-query"
 import { formatPrice } from "@/lib/i18n/config"
-import { DEFAULT_OG_IMAGE, SITE_OPEN_GRAPH } from "@/lib/seo"
+import { DEFAULT_OG_IMAGE, SITE_OPEN_GRAPH, productPageJsonLd } from "@/lib/seo"
 import { AddToCartButton } from "./add-to-cart-button"
 import { WhatsAppProductButton } from "./whatsapp-product-button"
 
@@ -57,6 +58,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   }
 
   const t = await getTranslations("storefront.product")
+  const tNav = await getTranslations("common.nav.links")
   const format = await getFormatter()
 
   const compareAtPrice =
@@ -72,6 +74,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   return (
     <div className="min-h-screen bg-true-cream flex flex-col">
+      <JsonLd
+        data={productPageJsonLd(product, metaDescription(product.description), {
+          home: tNav("home"),
+          catalog: tNav("catalog"),
+        })}
+      />
       <Navbar />
 
       <main className="flex-1 py-12 px-4 sm:px-6">

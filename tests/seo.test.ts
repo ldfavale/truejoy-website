@@ -6,6 +6,7 @@ import {
   SITE_URL,
   homeJsonLd,
   organizationJsonLd,
+  productPageJsonLd,
   robotsRules,
   serializeJsonLd,
   sitemapEntries,
@@ -59,4 +60,52 @@ test("serialized JSON-LD cannot close the script tag", () => {
 
   assert.equal(json.includes("<"), false)
   assert.equal(JSON.parse(json).name, "</script><script>alert(1)</script>")
+})
+
+const labels = { home: "Inicio", catalog: "Catálogo" }
+const baseProduct = {
+  name: "Quién soy",
+  slug: "quien-soy",
+  price: 990,
+  stock: 3,
+  sku: "QS-1",
+  image_url: "/images/products/quien-soy.jpg",
+  media: [],
+}
+
+test("product structured data carries price in UYU, availability and absolute images", () => {
+  const [product] = productPageJsonLd(baseProduct, "Un juego", labels)["@graph"]
+
+  assert.equal(product["@type"], "Product")
+  assert.equal(product.name, "Quién soy")
+  assert.equal(product.sku, "QS-1")
+  assert.deepEqual(product.image, [`${SITE_URL}/images/products/quien-soy.jpg`])
+  assert.equal(product.offers?.price, 990)
+  assert.equal(product.offers?.priceCurrency, "UYU")
+  assert.equal(product.offers?.availability, "https://schema.org/InStock")
+})
+
+test("product without stock is out of stock and gallery photos win over the main image", () => {
+  const [product] = productPageJsonLd(
+    { ...baseProduct, stock: 0, media: [{ url: "https://cdn.example.com/a.jpg" }, { url: "/b.jpg" }] },
+    undefined,
+    labels,
+  )["@graph"]
+
+  assert.equal(product.offers?.availability, "https://schema.org/OutOfStock")
+  assert.deepEqual(product.image, ["https://cdn.example.com/a.jpg", `${SITE_URL}/b.jpg`])
+  assert.equal(product.description, undefined)
+})
+
+test("breadcrumbs go home, catalog, product with 1-based positions", () => {
+  const [, breadcrumbs] = productPageJsonLd(baseProduct, undefined, labels)["@graph"]
+
+  assert.deepEqual(
+    breadcrumbs.itemListElement?.map(({ position, name, item }) => [position, name, item]),
+    [
+      [1, "Inicio", `${SITE_URL}/`],
+      [2, "Catálogo", `${SITE_URL}/productos`],
+      [3, "Quién soy", `${SITE_URL}/productos/quien-soy`],
+    ],
+  )
 })
