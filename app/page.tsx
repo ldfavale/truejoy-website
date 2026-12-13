@@ -1,3 +1,6 @@
+import { getTranslations } from "next-intl/server"
+import { JsonLd } from "@/components/json-ld"
+import { homeJsonLd } from "@/lib/seo"
 import { Navbar } from "@/components/navbar"
 import { HeroSection } from "@/components/hero-section"
 import { CatalogSection } from "@/components/catalog-section"
@@ -11,6 +14,7 @@ import { HOME_PRODUCTS_QUERY, pickTutorialProducts, TUTORIAL_PRODUCTS_QUERY } fr
 import { listPublicTestimonials } from "@/lib/testimonials-query"
 
 export default async function Home() {
+  const tMeta = await getTranslations("common.metadata")
   const [{ products }, { products: featured }, testimonials] = await Promise.all([
     queryProducts(HOME_PRODUCTS_QUERY),
     queryProducts(TUTORIAL_PRODUCTS_QUERY),
@@ -19,6 +23,7 @@ export default async function Home() {
 
   return (
     <main>
+      <JsonLd data={homeJsonLd(tMeta("description"))} />
       <Navbar />
       <HeroSection />
       <CatalogSection initialProducts={products} />
