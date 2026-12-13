@@ -19,7 +19,7 @@ Help truejoyhome.com rank for niche searches (juegos de mesa cristianos / bíbli
 - [x] T2 Organization/OnlineStore + WebSite JSON-LD on home (pure fns in `lib/seo.ts` + tests)
 - [x] T3 Product + BreadcrumbList JSON-LD on product pages (pure fns + tests)
 - [x] T4 h1: home tagline → h1 "Juegos de mesa bíblicos para todos"; catalog title → h1 (CloudTitle `as` prop)
-- [ ] T5 Review `alt` of product photos
+- [x] T5 Review `alt` of product photos
 
 ## Verification
 `npm run typecheck`, `npm test`, `npx eslint <touched files>`, `npm run build`; validate JSON-LD with Google Rich Results on the PR preview.
@@ -31,4 +31,9 @@ Inline (small, understood edits; delegation skipped deliberately, session tool g
 - T1+T4 (one commit, both only touch copy/headings): typecheck ✓, npm test 63 pass ✓, eslint of touched files ✓, build ✓ (placeholder Supabase env). Browser check: one h1 on home ("Juegos de mesa bíblicos para todos"), title "True Joy - Juegos de mesa bíblicos"; on 360px the h1 wraps to 2 lines with text-balance. Local screenshots were flaky only because Supabase is a placeholder (500 on /api/products).
 - T2: typecheck ✓, npm test ✓ (2 new tests in tests/seo.test.ts), eslint ✓, build ✓. Served home HTML has 1 valid ld+json block (@graph: OnlineStore + WebSite, Maldonado/UY, sameAs Instagram). Gotcha: `pkill -f "next start"` leaves `next-server` alive; kill it by PID or later checks hit a stale build.
 - T3: typecheck ✓, npm test 143 pass / 0 fail ✓ (3 new tests: UYU price, stock → availability, absolute images, breadcrumbs), eslint ✓, build ✓. NOT verified in a browser: local env has no real Supabase, so no product page renders; validate with Google Rich Results on the PR preview.
-- Route per task: T1/T4/T2/T3 inline.
+- T5: reviewed all <Image> usages. Product photos already get "{name} - foto X de Y" (messages photoAlt); catalog/cart/modal use product.name; thumbnails and clouds are decorative (alt=""). No code change needed.
+- Route per task: all inline.
+- Commits: 915f8f3 (T1+T4), 4bb1d80 (T2), a84b356 (T3). Delivery: ~330 authored lines, under the 400 budget → single PR.
+
+## Next step
+Open PR (user decision), validate JSON-LD in Google Rich Results on the preview, then request indexing in Search Console. Out of scope for now: blog/keyword text block, Facebook in sameAs.
