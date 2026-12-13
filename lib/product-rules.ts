@@ -1,4 +1,5 @@
 // Reglas puras de productos: sin dependencias de Next ni de Supabase, para poder testearlas.
+import type { CatalogProduct } from "./types.ts"
 import { adminError, type AdminErrorKey } from "./i18n/keys.ts"
 
 export const PRODUCT_IMAGES_BUCKET = "product-images"
@@ -112,4 +113,18 @@ export function getAdminRedirect(
 /** Texto alternativo cargado por el admin, o null: la interfaz muestra entonces "<nombre> - foto N de M". */
 export function customPhotoAlt(alt: string | null | undefined): string | null {
   return alt?.trim() || null
+}
+
+export const CATALOG_PLACEHOLDER = "/images/placeholder.jpg"
+
+/** Fotos de la tarjeta del catálogo: `media` por posición; si no hay, `image_url`; si no, el placeholder. */
+export function catalogPhotos(
+  product: Pick<CatalogProduct, "image_url" | "media">,
+): { url: string; alt: string | null }[] {
+  const media = [...(product.media ?? [])]
+    .filter((photo) => photo.url)
+    .sort((a, b) => a.position - b.position)
+    .map((photo) => ({ url: photo.url, alt: customPhotoAlt(photo.alt) }))
+  if (media.length > 0) return media
+  return [{ url: product.image_url || CATALOG_PLACEHOLDER, alt: null }]
 }

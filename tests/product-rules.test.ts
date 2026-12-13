@@ -7,6 +7,7 @@ import {
   isUuid,
   normalizeYouTubeUrl,
   customPhotoAlt,
+  catalogPhotos,
   slugify,
   storagePathFromUrl,
   validatePhotoFile,
@@ -128,4 +129,32 @@ test("D19: alt falls back to the product name and position", () => {
   assert.equal(shown(null, 1), "Quién Soy - foto 2 de 4")
   assert.equal(shown("  ", 0), "Quién Soy - foto 1 de 4")
   assert.equal(shown("Caja del juego", 0), "Caja del juego")
+})
+
+const photo = (url: string, position: number, alt: string | null = null) => ({
+  id: url,
+  product_id: ID,
+  type: "image" as const,
+  url,
+  alt,
+  position,
+})
+
+test("catalogPhotos: media sorted by position with custom alt", () => {
+  const photos = catalogPhotos({
+    image_url: "/cover.jpg",
+    media: [photo("/b.jpg", 2), photo("/a.jpg", 1, " Caja "), photo("/c.jpg", 3, "  ")],
+  })
+  assert.deepEqual(photos, [
+    { url: "/a.jpg", alt: "Caja" },
+    { url: "/b.jpg", alt: null },
+    { url: "/c.jpg", alt: null },
+  ])
+})
+
+test("catalogPhotos: falls back to image_url, then to the placeholder", () => {
+  assert.deepEqual(catalogPhotos({ image_url: "/cover.jpg", media: [] }), [{ url: "/cover.jpg", alt: null }])
+  assert.deepEqual(catalogPhotos({ image_url: "/cover.jpg" }), [{ url: "/cover.jpg", alt: null }])
+  assert.deepEqual(catalogPhotos({ image_url: null, media: [] }), [{ url: "/images/placeholder.jpg", alt: null }])
+  assert.deepEqual(catalogPhotos({ image_url: "", media: undefined }), [{ url: "/images/placeholder.jpg", alt: null }])
 })

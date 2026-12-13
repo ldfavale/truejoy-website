@@ -125,7 +125,11 @@
       "closePreview": "Cerrar vista previa",
       "watchVideo": "Ver video",
       "fullDetails": "Ficha completa",
-      "videoTitle": "Video tutorial de {productName}"
+      "videoTitle": "Video tutorial de {productName}",
+      "photoAlt": "{productName} - foto {position} de {total}",
+      "previousPhoto": "Foto anterior",
+      "nextPhoto": "Foto siguiente",
+      "goToPhoto": "Ver foto {position}"
     },
     "pagination": {
       "previousLabel": "Página anterior",
