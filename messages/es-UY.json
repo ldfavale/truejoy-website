@@ -144,11 +144,14 @@
         "seeAll": "Ver todos"
       },
       "hero": {
-        "quoteStart": "\"El corazón alegre es",
-        "quoteEnd": "una buena medicina...\"",
+        "quoteLead": "\"El corazón alegre",
+        "quoteIs": "es",
+        "quoteGood": "una buena",
+        "quoteEnd": "medicina...\"",
         "quoteSource": "PROVERBIOS 17:22",
         "logoAlt": "True Joy - a la mesa con Jesús",
-        "tagline": "Juegos de mesa bíblicos para todos"
+        "taglineStart": "Juegos de mesa",
+        "taglineEnd": "bíblicos para todos"
       },
       "about": {
         "title": "Sobre nosotros",

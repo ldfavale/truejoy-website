@@ -35,5 +35,7 @@ Inline (small, understood edits; delegation skipped deliberately, session tool g
 - Route per task: all inline.
 - Commits: 915f8f3 (T1+T4), 4bb1d80 (T2), a84b356 (T3). Delivery: ~330 authored lines, under the 400 budget → single PR.
 
+- Hero line breaks (user request): mobile quote in 3 lines and h1 in 2 via split i18n keys + `md:` toggles. Measured in Chromium: 360px and 390px → quote ["El corazón alegre","es una buena","medicina..."], h1 ["Juegos de mesa","bíblicos para todos"]; 1280px → quote 2 lines, h1 1 line. typecheck ✓, eslint ✓, build ✓. Native review: medium risk, user declined for this candidate.
+
 ## Next step
 Open PR (user decision), validate JSON-LD in Google Rich Results on the preview, then request indexing in Search Console. Out of scope for now: blog/keyword text block, Facebook in sameAs.

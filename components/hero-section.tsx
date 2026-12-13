@@ -20,12 +20,17 @@ export function HeroSection() {
             >
               <div className="relative inline-block">
                 <blockquote className="m-0">
+                  {/* Celular: 3 líneas parejas. Escritorio: 2 líneas, cortando después de "es" */}
                   <p className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-white font-tt-milks leading-tight">
-                    {t("quoteStart")}
+                    {t("quoteLead")}
+                    <span className="hidden md:inline"> {t("quoteIs")}</span>
                   </p>
                   <p className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-white font-tt-milks leading-tight">
-                    {t("quoteEnd")}
+                    <span className="md:hidden">{t("quoteIs")} </span>
+                    {t("quoteGood")}
+                    <span className="hidden md:inline"> {t("quoteEnd")}</span>
                   </p>
+                  <p className="text-4xl text-white font-tt-milks leading-tight md:hidden">{t("quoteEnd")}</p>
                 </blockquote>
                 <ScrollReveal
                   variant="fadeUp"
@@ -65,9 +70,10 @@ export function HeroSection() {
         delay={0.55}
         className="pointer-events-none absolute bottom-6 left-1/2 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 md:bottom-8"
       >
-        {/* h1 de la home: en pantallas chicas puede partirse en dos líneas */}
-        <h1 className="text-balance text-center text-base font-bold uppercase tracking-[0.12em] text-white font-sans md:whitespace-nowrap md:text-xl md:tracking-[0.2em]">
-          {t("tagline")}
+        {/* h1 de la home: en celular se corta en 2 líneas parejas, en escritorio va en una */}
+        <h1 className="text-center text-base font-bold uppercase tracking-[0.12em] text-white font-sans md:whitespace-nowrap md:text-xl md:tracking-[0.2em]">
+          {t("taglineStart")} <br className="md:hidden" />
+          {t("taglineEnd")}
         </h1>
       </ScrollReveal>
     </section>
