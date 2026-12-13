@@ -63,11 +63,12 @@ export function HeroSection() {
         variant="blur"
         mode="mount"
         delay={0.55}
-        className="pointer-events-none absolute bottom-6 left-1/2 w-max -translate-x-1/2 md:bottom-8"
+        className="pointer-events-none absolute bottom-6 left-1/2 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 md:bottom-8"
       >
-        <p className="text-base font-bold uppercase tracking-[0.2em] text-white font-sans whitespace-nowrap md:text-xl">
+        {/* h1 de la home: en pantallas chicas puede partirse en dos líneas */}
+        <h1 className="text-balance text-center text-base font-bold uppercase tracking-[0.12em] text-white font-sans md:whitespace-nowrap md:text-xl md:tracking-[0.2em]">
           {t("tagline")}
-        </p>
+        </h1>
       </ScrollReveal>
     </section>
   )

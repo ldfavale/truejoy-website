@@ -21,7 +21,7 @@ export default async function ProductosPage() {
 
       <main className="flex-1">
         <div className="bg-true-beige py-4 px-6 text-center border-b border-true-beige-border/30 relative overflow-hidden">
-          <CloudTitle title={t("title")} />
+          <CloudTitle title={t("title")} as="h1" />
         </div>
 
         <Suspense

@@ -5,12 +5,15 @@ interface CloudTitleProps {
   className?: string
   imageClassName?: string
   textClassName?: string
+  /** Nivel del encabezado: la página del catálogo usa h1, las secciones h2 */
+  as?: "h1" | "h2"
 }
 
 export function CloudTitle({
   title,
   className = "",
   imageClassName = "w-[300px] md:w-[400px] lg:w-[500px] h-auto",
+  as: Heading = "h2",
   textClassName = "text-7xl md:text-8xl lg:text-8xl font-manjari font-[1000] tracking-[0.005em] text-true-orange-medium mt-8 md:mt-14",
 }: CloudTitleProps) {
   return (
@@ -24,9 +27,9 @@ export function CloudTitle({
           className={imageClassName}
           priority
         />
-        <h2 className={`absolute inset-0 flex items-center justify-center font-manjari font-[1000] tracking-[0.005em] ${textClassName}`}>
+        <Heading className={`absolute inset-0 flex items-center justify-center font-manjari font-[1000] tracking-[0.005em] ${textClassName}`}>
           {title}
-        </h2>
+        </Heading>
       </div>
     </div>
   )
