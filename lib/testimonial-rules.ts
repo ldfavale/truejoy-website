@@ -79,7 +79,10 @@ export function carouselItems(count: number, activeIndex: number): { index: numb
   })
 }
 
-/** Párrafos separados por una línea en blanco (un testimonio puede firmar varias frases). */
+/**
+ * Voces del testimonio, separadas por una línea en blanco (una pareja puede firmar dos en uno).
+ * Un salto de línea simple no separa: sigue siendo la misma voz. La interfaz pone comillas a cada una.
+ */
 export function quoteParagraphs(quote: string): string[] {
   return quote
     .split(/\n\s*\n/)
