@@ -1,0 +1,26 @@
+# Testimonials: public submissions
+Branch `claude/wizardly-mayer-ku22w6` (from main 61128d7). Delivery: ask-on-risk. TDD: off (no project config); runner `npm test`.
+
+## Objective
+Visitors (no account) can send a testimonial from the home page; it lands unpublished and admins review, publish, sort and delete testimonials.
+
+## Specs (user decisions, 2026-12-14)
+- S1: subtle "Cuéntanos tu testimonio" link in the testimonials section opens a modal.
+- S2: fields: name, text (max 1500), photo OPTIONAL, email optional and never published, consent checkbox (unchecked by default).
+- S3: anyone can submit (no session). Anti-abuse: Cloudflare Turnstile verified server-side, honeypot, per-IP and global rate limits.
+- S4: the database accepts no direct anonymous writes: the insert RPC requires a server-only secret (`TESTIMONIAL_SUBMIT_SECRET`); photos go to a private bucket through single-use upload tickets.
+- S5: the database refuses publishing a testimonial without consent; web consent is immutable.
+- S6: admin list sorted newest first by default; sortable by date, status and consent (table sort only, no manual order).
+- S7: admins can delete any testimonial (web or admin-created), including its photos.
+- S8: user authorized applying SQL through the Supabase MCP and using any MCP/CLI available.
+
+## Tasks
+- T1 SQL file + apply via Supabase MCP + store secret hash - inline (security-critical, one file)
+- T2 Pure rules and tests (zod submission schema, sort parsing, IP hash, Turnstile response check) - delegated writer
+- T3 Submission backend: Turnstile verification, server actions, RPC calls - delegated writer
+- T4 Public UI: link + modal + photo resize/EXIF strip in browser, carousel fallback without photo - delegated writer
+- T5 Admin: sort, consent/date columns, email + private photo, promote photo on publish, delete - delegated writer
+- T6 Docs, env example, verification (typecheck, lint, tests, build, manual dev check) - delegated + parent spot check
+
+## Progress
+- T1 done: SQL applied to production via Supabase MCP (migration `testimonial_submissions`), secret hash stored in `private.settings`. Anonymous checks passed: wrong secret 42501, upload without ticket blocked by RLS, PNG rejected, overwrite rejected, ticket reuse rejected, anon cannot read contacts, pending rows or signed URLs, anon delete no-op; publishing without consent and changing web consent blocked. Leftover: 1px test object `testimonial-submissions/pending/1e949949-5239-4ead-ae20-061ee5025967.jpg` (SQL delete is blocked; remove from Storage dashboard).
