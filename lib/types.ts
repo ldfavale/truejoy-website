@@ -54,4 +54,4 @@ export interface TestimonialContact {
   pending_photo_path: string | null
 }
 
-export type AdminTestimonialRow = Testimonial & { has_pending_photo: boolean }
+export type AdminTestimonialRow = Testimonial & { has_pending_photo: boolean; pending_photo_url: string | null }

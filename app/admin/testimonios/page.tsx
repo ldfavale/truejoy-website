@@ -90,6 +90,10 @@ export default async function AdminTestimonialsPage({ searchParams }: { searchPa
                         <div className="relative h-12 w-12 overflow-hidden rounded-full bg-true-beige">
                           <ProductImage src={testimonial.image_url} alt={testimonial.author} fill sizes="48px" className="object-cover" />
                         </div>
+                      ) : testimonial.pending_photo_url ? (
+                        <div className="relative h-12 w-12 overflow-hidden rounded-full bg-true-beige">
+                          <ProductImage src={testimonial.pending_photo_url} alt={testimonial.author} fill sizes="48px" className="object-cover" />
+                        </div>
                       ) : (
                         <Avatar className="size-12">
                           <AvatarFallback className="bg-true-beige font-bold text-true-navy">
