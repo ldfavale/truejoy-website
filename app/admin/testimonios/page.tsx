@@ -1,18 +1,51 @@
 import Link from "next/link"
-import { getTranslations } from "next-intl/server"
-import { Plus } from "lucide-react"
+import { getFormatter, getTranslations } from "next-intl/server"
+import { ArrowDown, ArrowUp, ArrowUpDown, Plus } from "lucide-react"
+import { TestimonialDeleteButton } from "@/components/admin/testimonial-delete-button"
 import { TestimonialSwitch } from "@/components/admin/testimonial-switch"
 import { ProductImage } from "@/components/product-image"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requireAdmin } from "@/lib/admin/require-admin"
+import { parseTestimonialSort, testimonialInitials, type TestimonialSort, type TestimonialSortKey } from "@/lib/testimonial-rules"
 import { listAdminTestimonials } from "@/lib/testimonials-query"
 
-export default async function AdminTestimonialsPage() {
+type SearchParams = Record<string, string | string[] | undefined>
+
+// Al elegir una columna por primera vez: fecha, publicados y autorizados primero
+const FIRST_DIRECTION = "desc"
+
+function sortHref(column: TestimonialSortKey, current: TestimonialSort): string {
+  const dir = current.sort === column ? (current.dir === "desc" ? "asc" : "desc") : FIRST_DIRECTION
+  return `/admin/testimonios?sort=${column}&dir=${dir}`
+}
+
+export default async function AdminTestimonialsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireAdmin()
   const t = await getTranslations("admin.testimonials")
   const tErrors = await getTranslations("admin.errors")
-  const testimonials = await listAdminTestimonials()
+  const format = await getFormatter()
+  const sort = parseTestimonialSort(await searchParams)
+  const testimonials = await listAdminTestimonials(sort)
+
+  const sortableHead = (column: TestimonialSortKey, label: string) => {
+    const active = sort.sort === column
+    const Icon = !active ? ArrowUpDown : sort.dir === "asc" ? ArrowUp : ArrowDown
+    return (
+      <TableHead aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+        <Link
+          href={sortHref(column, sort)}
+          aria-label={t("sortBy", { column: label })}
+          className="inline-flex items-center gap-1 hover:text-true-orange"
+        >
+          {label}
+          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </TableHead>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,7 +72,10 @@ export default async function AdminTestimonialsPage() {
               <TableRow>
                 <TableHead>{t("photo")}</TableHead>
                 <TableHead>{t("author")}</TableHead>
-                <TableHead>{t("published")}</TableHead>
+                {sortableHead("date", t("date"))}
+                <TableHead>{t("origin")}</TableHead>
+                {sortableHead("consent", t("consent"))}
+                {sortableHead("status", t("published"))}
                 <TableHead>
                   <span className="sr-only">{t("actions")}</span>
                 </TableHead>
@@ -49,22 +85,46 @@ export default async function AdminTestimonialsPage() {
               {testimonials.map((testimonial) => (
                 <TableRow key={testimonial.id}>
                   <TableCell>
-                    <div className="relative h-12 w-12 overflow-hidden rounded-full bg-true-beige">
-                      {testimonial.image_url && <ProductImage src={testimonial.image_url} alt={testimonial.author} fill sizes="48px" className="object-cover" />}
+                    <div className="flex flex-col items-start gap-1">
+                      {testimonial.image_url ? (
+                        <div className="relative h-12 w-12 overflow-hidden rounded-full bg-true-beige">
+                          <ProductImage src={testimonial.image_url} alt={testimonial.author} fill sizes="48px" className="object-cover" />
+                        </div>
+                      ) : (
+                        <Avatar className="size-12">
+                          <AvatarFallback className="bg-true-beige font-bold text-true-navy">
+                            {testimonialInitials(testimonial.author)}
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
+                      {testimonial.has_pending_photo && !testimonial.image_url && <Badge variant="outline">{t("pendingPhoto")}</Badge>}
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-normal font-semibold text-true-navy">{testimonial.author}</TableCell>
+                  <TableCell>{format.dateTime(new Date(testimonial.created_at), "shortDate")}</TableCell>
+                  <TableCell>
+                    <Badge variant="secondary">{testimonial.source === "web" ? t("originWeb") : t("originPanel")}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={testimonial.publication_consent ? "default" : "destructive"}>
+                      {testimonial.publication_consent ? t("consentYes") : t("consentNo")}
+                    </Badge>
+                  </TableCell>
                   <TableCell>
                     <TestimonialSwitch
                       id={testimonial.id}
                       checked={testimonial.is_active}
                       label={t("publishedLabel", { author: testimonial.author })}
+                      disabledReason={testimonial.publication_consent ? undefined : t("cannotPublish")}
                     />
                   </TableCell>
                   <TableCell>
-                    <Link href={`/admin/testimonios/${testimonial.id}`} className="font-bold text-true-orange hover:underline">
-                      {t("edit")}
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Link href={`/admin/testimonios/${testimonial.id}`} className="font-bold text-true-orange hover:underline">
+                        {t("edit")}
+                      </Link>
+                      <TestimonialDeleteButton id={testimonial.id} label={t("deleteLabel", { author: testimonial.author })} />
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

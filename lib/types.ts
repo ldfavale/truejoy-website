@@ -47,3 +47,11 @@ export interface Testimonial {
   created_at: string
   updated_at: string
 }
+
+/** Datos privados del envío web: solo los lee un admin. */
+export interface TestimonialContact {
+  email: string | null
+  pending_photo_path: string | null
+}
+
+export type AdminTestimonialRow = Testimonial & { has_pending_photo: boolean }
