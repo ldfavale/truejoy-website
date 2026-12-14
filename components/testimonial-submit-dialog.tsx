@@ -213,7 +213,6 @@ export function TestimonialSubmitDialog({ open, onOpenChange, turnstileSiteKey }
                 </Button>
               )}
               <input ref={fileInputRef} id={`${ids}-photo`} type="file" accept="image/*" className="sr-only" onChange={handleFile} />
-              <FieldDescription>{t("photoHint")}</FieldDescription>
             </Field>
 
             <Field data-invalid={!!errors.email}>

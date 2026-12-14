@@ -29,6 +29,8 @@ const testimonialSchema = z.object({
     .nullish()
     .transform((value) => value?.trim() || null),
   isActive: z.boolean(),
+  // false = el admin descartó la foto que envió el visitante (la quitó o subió otra)
+  keepPendingPhoto: z.boolean(),
 })
 
 export type TestimonialInput = z.input<typeof testimonialSchema>
@@ -73,6 +75,18 @@ export function parseTestimonialSort(searchParams: SearchParams): TestimonialSor
     sort: sort === "status" || sort === "consent" ? sort : "date",
     dir: dir === "asc" ? "asc" : "desc",
   }
+}
+
+export type PendingPhotoAction = "promote" | "discard" | "keep"
+
+/**
+ * Qué hacer con la foto privada del visitante al guardar desde el formulario.
+ * Solo se publica si el admin la conservó, no hay otra foto pública y el testimonio queda publicado;
+ * si la rechazó (o subió otra) se descarta; si sigue oculto, se deja intacta para decidir después.
+ */
+export function pendingPhotoAction(input: { keepPendingPhoto: boolean; imageUrl: string | null; isActive: boolean }): PendingPhotoAction {
+  if (!input.keepPendingPhoto || input.imageUrl !== null) return "discard"
+  return input.isActive ? "promote" : "keep"
 }
 
 export function buildTestimonialPhotoPath(testimonialId: string, fileId: string, extension: string): string {

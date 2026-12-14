@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache"
 import { adminError, type AdminErrorKey } from "@/lib/i18n/keys"
-import { PENDING_PHOTOS_BUCKET, publishWithPendingPhoto } from "@/lib/admin/testimonial-photo"
+import { discardPendingPhoto, PENDING_PHOTOS_BUCKET, publishWithPendingPhoto } from "@/lib/admin/testimonial-photo"
 import { isAdmin, isUuid, PRODUCT_IMAGES_BUCKET, storagePathFromUrl } from "@/lib/product-rules"
 import { createClient } from "@/lib/supabase/server"
 import { isPendingPhotoPath } from "@/lib/testimonial-request-rules"
-import { isAllowedTestimonialImage, parseTestimonialInput, type TestimonialErrors, type TestimonialInput } from "@/lib/testimonial-rules"
+import { isAllowedTestimonialImage, parseTestimonialInput, pendingPhotoAction, type TestimonialErrors, type TestimonialInput } from "@/lib/testimonial-rules"
 
 export type SaveTestimonialResult =
   | { ok: true }
@@ -33,7 +33,7 @@ export async function saveTestimonial(input: TestimonialInput, expectedUpdatedAt
 
   const parsed = parseTestimonialInput(input)
   if (!parsed.success) return { ok: false, errors: parsed.errors }
-  const { id, author, quote, imageUrl, isActive } = parsed.data
+  const { id, author, quote, imageUrl, isActive, keepPendingPhoto } = parsed.data
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
   if (imageUrl !== null && !isAllowedTestimonialImage(imageUrl, id, supabaseUrl)) {
@@ -81,12 +81,17 @@ export async function saveTestimonial(input: TestimonialInput, expectedUpdatedAt
     return true
   }
 
-  // Al publicar un envío web sin foto pública, su foto privada pasa al bucket público en el mismo guardado
-  const result = isActive ? await publishWithPendingPhoto(supabase, id, imageUrl, update) : { ok: await update(null) }
+  // Al publicar un envío web sin foto pública, su foto privada pasa al bucket público en el mismo guardado,
+  // pero solo si el admin no la rechazó en el formulario
+  const pendingAction = pendingPhotoAction({ keepPendingPhoto, imageUrl, isActive })
+  const result = pendingAction === "promote" ? await publishWithPendingPhoto(supabase, id, imageUrl, update) : { ok: await update(null) }
   if (!result.ok) {
     const message = "photoCopyFailed" in result && result.photoCopyFailed ? "testimonialPhotoCopyFailed" : "testimonialSaveFailed"
     return { ok: false, message: adminError(message) }
   }
+
+  // Rechazada por el admin: se descarta recién después de guardar (la promovida ya se limpió sola)
+  if (pendingAction === "discard") await discardPendingPhoto(supabase, id)
 
   // La foto reemplazada se borra recién después de guardar
   const previousUrl: string | null = current.image_url

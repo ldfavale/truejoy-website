@@ -1,4 +1,3 @@
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getFormatter, getTranslations } from "next-intl/server"
@@ -67,32 +66,17 @@ export default async function AdminTestimonialPage({ params }: { params: Promise
               {testimonial.publication_consent ? t("consentGiven") : t("consentNotGiven")}
             </dd>
           </dl>
-          {pendingPath && (
-            <div className="flex flex-col gap-2">
-              <h3 className="font-semibold">{t("pendingPhotoTitle")}</h3>
-              {pendingPhotoUrl ? (
-                <Image
-                  src={pendingPhotoUrl}
-                  alt={t("pendingPhotoAlt")}
-                  width={160}
-                  height={160}
-                  unoptimized
-                  className="h-40 w-40 rounded-2xl object-cover"
-                />
-              ) : (
-                <p role="alert" className="font-semibold text-red-600">
-                  {t("pendingPhotoUnavailable")}
-                </p>
-              )}
-              <p className="text-xs text-true-gray">{t("pendingPhotoNote")}</p>
-            </div>
-          )}
         </section>
       )}
 
       <div className="rounded-3xl border border-true-beige-border bg-white p-6 md:p-8">
         {/* key: cada testimonio tiene su propio estado de formulario */}
-        <TestimonialForm key={testimonial?.id ?? NEW_TESTIMONIAL_ID} testimonial={testimonial} deleteRedirectTo="/admin/testimonios" />
+        <TestimonialForm
+          key={testimonial?.id ?? NEW_TESTIMONIAL_ID}
+          testimonial={testimonial}
+          pendingPhoto={pendingPath ? { url: pendingPhotoUrl } : null}
+          deleteRedirectTo="/admin/testimonios"
+        />
       </div>
     </div>
   )

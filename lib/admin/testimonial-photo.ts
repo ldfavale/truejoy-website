@@ -1,7 +1,7 @@
 // Solo servidor. Mueve la foto privada de un envío web al bucket público cuando se publica.
 import type { SupabaseClient } from "@supabase/supabase-js"
-import { PRODUCT_IMAGES_BUCKET } from "@/lib/product-rules"
-import { buildTestimonialPhotoPath } from "@/lib/testimonial-rules"
+import { PRODUCT_IMAGES_BUCKET } from "../product-rules.ts"
+import { buildTestimonialPhotoPath } from "../testimonial-rules.ts"
 
 export const PENDING_PHOTOS_BUCKET = "testimonial-submissions"
 
@@ -60,4 +60,30 @@ export async function publishWithPendingPhoto(
   if (clearError) console.error("No se pudo limpiar la foto pendiente:", clearError.code, clearError.message)
   await removeQuietly(supabase, PENDING_PHOTOS_BUCKET, pendingPath, "la foto privada")
   return { ok: true }
+}
+
+/**
+ * Descarta la foto privada de un envío web que el admin rechazó: limpia la referencia y borra el objeto.
+ * Es de mejor esfuerzo: nunca lanza ni cambia el resultado del guardado.
+ */
+export async function discardPendingPhoto(supabase: SupabaseClient, id: string): Promise<void> {
+  const { data: contact, error: readError } = await supabase
+    .from("testimonial_contacts")
+    .select("pending_photo_path")
+    .eq("testimonial_id", id)
+    .maybeSingle()
+  if (readError) {
+    console.error("No se pudo leer la foto pendiente:", readError.code, readError.message)
+    return
+  }
+  const pendingPath: string | null = contact?.pending_photo_path ?? null
+  if (!pendingPath) return
+
+  const { error: clearError } = await supabase.from("testimonial_contacts").update({ pending_photo_path: null }).eq("testimonial_id", id)
+  if (clearError) {
+    // Sin limpiar la referencia, borrar el objeto la dejaría apuntando a nada
+    console.error("No se pudo limpiar la foto pendiente:", clearError.code, clearError.message)
+    return
+  }
+  await removeQuietly(supabase, PENDING_PHOTOS_BUCKET, pendingPath, "la foto privada")
 }

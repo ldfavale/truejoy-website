@@ -5,6 +5,7 @@ import {
   carouselItems,
   isAllowedTestimonialImage,
   parseTestimonialInput,
+  pendingPhotoAction,
   parseTestimonialSort,
   quoteParagraphs,
   testimonialInitials,
@@ -14,7 +15,7 @@ import { t } from "./translate.ts"
 const id = "6c1f0b7e-2d4a-4f19-9b3e-8a5c2e7d1f40"
 const supabaseUrl = "https://example.supabase.co"
 const base = `${supabaseUrl}/storage/v1/object/public/product-images`
-const valid = { id, author: " Ana ", quote: " Hola\r\n\r\nChau ", imageUrl: "/images/a.jpg", isActive: true }
+const valid = { id, author: " Ana ", quote: " Hola\r\n\r\nChau ", imageUrl: "/images/a.jpg", isActive: true, keepPendingPhoto: false }
 
 test("carouselItems centers the selected one in an odd row of up to five", () => {
   for (const [count, size] of [[3, 3], [4, 3], [5, 5], [6, 5], [9, 5]]) {
@@ -101,4 +102,30 @@ test("testimonialInitials takes up to two letters from the first words", () => {
   assert.equal(testimonialInitials("Ana"), "A")
   assert.equal(testimonialInitials("Ana María de la Cruz"), "AM")
   assert.equal(testimonialInitials("   "), "")
+})
+
+test("parseTestimonialInput requires an explicit keepPendingPhoto boolean", () => {
+  const without: Partial<typeof valid> = { ...valid }
+  delete without.keepPendingPhoto
+  assert.equal(parseTestimonialInput(without).success, false)
+  assert.equal(parseTestimonialInput({ ...valid, keepPendingPhoto: "yes" }).success, false)
+  assert.equal(parseTestimonialInput({ ...valid, keepPendingPhoto: true }).success, true)
+})
+
+test("pendingPhotoAction promotes only a kept photo on a published testimonial without a public photo", () => {
+  assert.equal(pendingPhotoAction({ keepPendingPhoto: true, imageUrl: null, isActive: true }), "promote")
+})
+
+test("pendingPhotoAction leaves the photo alone while the testimonial stays hidden", () => {
+  assert.equal(pendingPhotoAction({ keepPendingPhoto: true, imageUrl: null, isActive: false }), "keep")
+})
+
+test("pendingPhotoAction discards a rejected photo, published or not", () => {
+  assert.equal(pendingPhotoAction({ keepPendingPhoto: false, imageUrl: null, isActive: true }), "discard")
+  assert.equal(pendingPhotoAction({ keepPendingPhoto: false, imageUrl: null, isActive: false }), "discard")
+})
+
+test("pendingPhotoAction discards the photo when a public one was uploaded instead", () => {
+  assert.equal(pendingPhotoAction({ keepPendingPhoto: true, imageUrl: "https://x/y.jpg", isActive: true }), "discard")
+  assert.equal(pendingPhotoAction({ keepPendingPhoto: true, imageUrl: "https://x/y.jpg", isActive: false }), "discard")
 })

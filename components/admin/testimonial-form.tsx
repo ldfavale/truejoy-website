@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ChangeEvent, type FormEvent } from "react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
@@ -20,11 +21,13 @@ import type { Testimonial } from "@/lib/types"
 
 type TestimonialFormProps = {
   testimonial: Testimonial | null
+  /** Foto privada enviada por el visitante (solo si la fila no tiene foto pública); url null = no se pudo firmar. */
+  pendingPhoto?: { url: string | null } | null
   /** Destino al borrar; solo se muestra el botón en testimonios ya guardados. */
   deleteRedirectTo?: string
 }
 
-export function TestimonialForm({ testimonial, deleteRedirectTo }: TestimonialFormProps) {
+export function TestimonialForm({ testimonial, pendingPhoto = null, deleteRedirectTo }: TestimonialFormProps) {
   const router = useRouter()
   const t = useTranslations("admin.testimonials")
   const tError = useTranslations()
@@ -33,6 +36,8 @@ export function TestimonialForm({ testimonial, deleteRedirectTo }: TestimonialFo
   const [author, setAuthor] = useState(testimonial?.author ?? "")
   const [quote, setQuote] = useState(testimonial?.quote ?? "")
   const [imageUrl, setImageUrl] = useState(testimonial?.image_url ?? "")
+  // La foto del visitante es la foto actual hasta que el admin la quita o sube otra
+  const [keepPendingPhoto, setKeepPendingPhoto] = useState(pendingPhoto !== null)
   // Sin autorización de quien lo envió no se puede publicar (la base también lo impide)
   const canPublish = testimonial?.publication_consent ?? true
   const [isActive, setIsActive] = useState(canPublish && (testimonial?.is_active ?? true))
@@ -54,6 +59,7 @@ export function TestimonialForm({ testimonial, deleteRedirectTo }: TestimonialFo
     setUploading(true)
     try {
       setImageUrl(await uploadTestimonialPhoto(id, file))
+      setKeepPendingPhoto(false)
     } catch (uploadError) {
       console.error("Error al subir la imagen:", uploadError)
       setErrors((current) => ({ ...current, imageUrl: adminError("uploadFailed") }))
@@ -68,7 +74,7 @@ export function TestimonialForm({ testimonial, deleteRedirectTo }: TestimonialFo
     setFormError(null)
 
     try {
-      const result = await saveTestimonial({ id, author, quote, imageUrl, isActive }, testimonial?.updated_at ?? null)
+      const result = await saveTestimonial({ id, author, quote, imageUrl, isActive, keepPendingPhoto }, testimonial?.updated_at ?? null)
       if (result.ok) {
         toast.success(t("saved"))
         router.push("/admin/testimonios")
@@ -103,6 +109,31 @@ export function TestimonialForm({ testimonial, deleteRedirectTo }: TestimonialFo
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="testimonial-photo">{uploading ? t("uploading") : t("photo")}</Label>
+        {!imageUrl && pendingPhoto && keepPendingPhoto && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-semibold text-true-navy">{t("pendingPhotoLabel")}</p>
+            <div className="flex items-center gap-4">
+              {pendingPhoto.url ? (
+                <Image
+                  src={pendingPhoto.url}
+                  alt={t("pendingPhotoAlt")}
+                  width={128}
+                  height={128}
+                  unoptimized
+                  className="h-32 w-32 rounded-full object-cover"
+                />
+              ) : (
+                <p role="alert" className="text-sm font-semibold text-red-600">
+                  {t("pendingPhotoUnavailable")}
+                </p>
+              )}
+              <Button type="button" variant="outline" size="sm" onClick={() => setKeepPendingPhoto(false)}>
+                {t("photoRemove")}
+              </Button>
+            </div>
+            <p className="text-xs text-true-gray">{t("pendingPhotoNote")}</p>
+          </div>
+        )}
         {imageUrl && (
           <div className="flex items-center gap-4">
             <div className="relative h-32 w-32 overflow-hidden rounded-full bg-true-beige">
