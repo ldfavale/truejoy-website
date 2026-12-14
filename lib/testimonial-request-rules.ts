@@ -24,10 +24,16 @@ export function hashClientIp(ip: string, secret: string): string {
   return createHash("sha256").update(`${ip}:${secret}`).digest("hex")
 }
 
-export function isValidTurnstileResult(json: unknown, expectedAction: string): boolean {
+/**
+ * Las claves de prueba de Cloudflare no devuelven `action`: ese resultado se acepta solo
+ * fuera de producción, donde además la clave real nunca lo produce.
+ */
+export function isValidTurnstileResult(json: unknown, expectedAction: string, nodeEnv?: string): boolean {
   if (typeof json !== "object" || json === null) return false
-  const { success, action } = json as { success?: unknown; action?: unknown }
-  return success === true && action === expectedAction
+  const { success, action, metadata } = json as { success?: unknown; action?: unknown; metadata?: { result_with_testing_key?: unknown } }
+  if (success !== true) return false
+  if (action === expectedAction) return true
+  return nodeEnv !== "production" && metadata?.result_with_testing_key === true
 }
 
 /** Sin clave en producción no hay respuesta: el envío queda cerrado. */

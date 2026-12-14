@@ -58,7 +58,7 @@ async function verifyTurnstile(token: unknown, ip: string): Promise<SubmissionEr
       console.error("Turnstile respondió con error HTTP:", response.status)
       return submissionError("captchaUnavailable")
     }
-    return isValidTurnstileResult(await response.json(), TURNSTILE_ACTION) ? null : submissionError("captchaFailed")
+    return isValidTurnstileResult(await response.json(), TURNSTILE_ACTION, process.env.NODE_ENV) ? null : submissionError("captchaFailed")
   } catch (error) {
     console.error("No se pudo verificar Turnstile:", error instanceof Error ? error.message : error)
     return submissionError("captchaUnavailable")

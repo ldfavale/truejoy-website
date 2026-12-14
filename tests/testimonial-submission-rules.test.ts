@@ -101,6 +101,13 @@ test("isValidTurnstileResult needs success and the expected action", () => {
   assert.ok(!isValidTurnstileResult(null, "testimonial"))
 })
 
+test("isValidTurnstileResult accepts the testing-key result only outside production", () => {
+  const testing = { success: true, metadata: { result_with_testing_key: true } }
+  assert.ok(isValidTurnstileResult(testing, "testimonial", "development"))
+  assert.ok(!isValidTurnstileResult(testing, "testimonial", "production"))
+  assert.ok(!isValidTurnstileResult({ ...testing, success: false }, "testimonial", "development"))
+})
+
 test("Turnstile keys fall back to the test keys only outside production", () => {
   assert.equal(resolveTurnstileSecret("real", "production"), "real")
   assert.equal(resolveTurnstileSecret(undefined, "production"), null)
