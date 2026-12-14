@@ -9,9 +9,8 @@ import {
   isPendingPhotoPath,
   isValidTurnstileResult,
   resolveTurnstileSecret,
-  TURNSTILE_ACTION,
 } from "@/lib/testimonial-request-rules"
-import { isHoneypotFilled, parseSubmissionInput, type SubmissionErrors } from "@/lib/testimonial-submission-rules"
+import { isHoneypotFilled, parseSubmissionInput, TURNSTILE_ACTION, type SubmissionErrors } from "@/lib/testimonial-submission-rules"
 
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 const TURNSTILE_TIMEOUT_MS = 8000

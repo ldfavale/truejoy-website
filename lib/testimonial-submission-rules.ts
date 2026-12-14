@@ -3,6 +3,8 @@ import { z } from "zod"
 import { submissionError, type SubmissionErrorKey } from "./i18n/keys.ts"
 import { MAX_AUTHOR_LENGTH, MAX_QUOTE_LENGTH } from "./testimonial-rules.ts"
 
+// Acción de Turnstile: el servidor exige que el desafío se haya resuelto con esta misma
+export const TURNSTILE_ACTION = "testimonial"
 export const MAX_EMAIL_LENGTH = 254
 export const MAX_INPUT_PHOTO_BYTES = 15 * 1024 * 1024
 export const MAX_OUTPUT_PHOTO_BYTES = 3 * 1024 * 1024

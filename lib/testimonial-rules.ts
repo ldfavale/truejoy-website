@@ -49,6 +49,15 @@ export function parseTestimonialInput(
   return { success: false, errors }
 }
 
+/** Iniciales para el avatar sin foto: hasta dos letras, de las dos primeras palabras. */
+export function testimonialInitials(author: string): string {
+  const words = author.trim().split(/\s+/).filter(Boolean)
+  return words
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0].toLocaleUpperCase("es"))
+    .join("")
+}
+
 export type TestimonialSortKey = "date" | "status" | "consent"
 export type TestimonialSortDir = "asc" | "desc"
 export type TestimonialSort = { sort: TestimonialSortKey; dir: TestimonialSortDir }

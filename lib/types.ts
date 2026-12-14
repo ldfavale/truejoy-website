@@ -39,8 +39,11 @@ export interface Testimonial {
   id: string
   author: string
   quote: string
-  image_url: string
+  // Null: la persona no mandó foto (o todavía está en el bucket privado)
+  image_url: string | null
   is_active: boolean
+  publication_consent: boolean
+  source: "admin" | "web"
   created_at: string
   updated_at: string
 }

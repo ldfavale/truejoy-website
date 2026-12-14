@@ -50,7 +50,7 @@ export default async function AdminTestimonialsPage() {
                 <TableRow key={testimonial.id}>
                   <TableCell>
                     <div className="relative h-12 w-12 overflow-hidden rounded-full bg-true-beige">
-                      <ProductImage src={testimonial.image_url} alt={testimonial.author} fill sizes="48px" className="object-cover" />
+                      {testimonial.image_url && <ProductImage src={testimonial.image_url} alt={testimonial.author} fill sizes="48px" className="object-cover" />}
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-normal font-semibold text-true-navy">{testimonial.author}</TableCell>

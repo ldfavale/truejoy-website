@@ -1,8 +1,6 @@
 // Reglas puras del lado servidor para el envío de testimonios (usan node:crypto: no importar desde el navegador).
 import { createHash } from "node:crypto"
 
-export const TURNSTILE_ACTION = "testimonial"
-
 // Claves de prueba oficiales de Cloudflare: siempre aprueban. Solo fuera de producción.
 const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA"
 const TURNSTILE_TEST_SECRET_KEY = "1x0000000000000000000000000000000AA"

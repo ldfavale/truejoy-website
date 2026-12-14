@@ -7,6 +7,7 @@ import {
   parseTestimonialInput,
   parseTestimonialSort,
   quoteParagraphs,
+  testimonialInitials,
 } from "../lib/testimonial-rules.ts"
 import { t } from "./translate.ts"
 
@@ -92,4 +93,12 @@ test("isAllowedTestimonialImage only accepts repo images and the testimonial fol
   assert.ok(!isAllowedTestimonialImage(`${base}/testimonials/other/abc.jpg`, id, supabaseUrl))
   assert.ok(!isAllowedTestimonialImage(`${base}/testimonials/${id}/../x.jpg`, id, supabaseUrl))
   assert.ok(!isAllowedTestimonialImage("https://evil.example/a.jpg", id, supabaseUrl))
+})
+
+test("testimonialInitials takes up to two letters from the first words", () => {
+  assert.equal(testimonialInitials("Ana Pérez"), "AP")
+  assert.equal(testimonialInitials("  gerardo y yasmir "), "GY")
+  assert.equal(testimonialInitials("Ana"), "A")
+  assert.equal(testimonialInitials("Ana María de la Cruz"), "AM")
+  assert.equal(testimonialInitials("   "), "")
 })
