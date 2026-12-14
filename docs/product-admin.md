@@ -76,7 +76,7 @@ A token that was already issued keeps the role until it expires (one hour by def
 
 **Rollout:** apply `supabase/2026-12-testimonials.sql` in the SQL Editor **before** deploying the code. Preview deployments use the same database. Until it is applied, the home page hides the testimonials section and the panel reports a load error. The script also inserts the testimonial that used to be hardcoded.
 
-**Check after applying** (read-only): the only write policies on `testimonials` must be `testimonials_admin_insert` and `testimonials_admin_update`, and the new Storage policy only allows admins to upload under `testimonials/`.
+**Check after applying** (read-only): the only write policies on `testimonials` must be `testimonials_admin_insert`, `testimonials_admin_update` and `testimonials_admin_delete`, and the new Storage policy only allows admins to upload under `testimonials/`.
 
 ```sql
 select schemaname, tablename, policyname, cmd, roles, qual, with_check
@@ -85,7 +85,43 @@ where (schemaname = 'public' and tablename = 'testimonials')
    or (schemaname = 'storage' and tablename = 'objects');
 ```
 
-**Using it:** open **Testimonios** in the panel. Each testimonial has a name, a text and one photo. For several signed quotes, separate them with a blank line. **Publicado** controls whether it shows on the home page; there is no delete. The home page lists them oldest first. The selected photo is larger and in the middle once there are three or more (with two there is no middle). The row shows up to five photos, three on phones; the rest are reached by tapping the neighbours.
+**Using it:** open **Testimonios** in the panel. Each testimonial has a name, a text and an optional photo (without one, the home page shows the initials). For several signed quotes, separate them with a blank line. **Publicado** controls whether it shows on the home page. The home page lists published ones oldest first. The selected photo is larger and in the middle once there are three or more (with two there is no middle). The row shows up to five photos, three on phones; the rest are reached by tapping the neighbours.
+
+- The list is newest first. The **Fecha**, **Autorización** and **Publicado** headers sort it (click again to reverse); the order is in the URL (`?sort=date|consent|status&dir=asc|desc`).
+- **Delete** (trash icon, with confirmation) removes the testimonial for good, with its public photo, its private photo and its email. It works on any testimonial and also from the edit page.
+
+### Submissions from the website
+
+Anyone can send a testimonial from the link under the avatars on the home page (**Cuéntanos tu testimonio**), without an account. It arrives **unpublished** with origin **Web**; nothing shows on the site until an admin publishes it.
+
+- **What the visitor gives:** name, text (up to 1500 characters), optional photo, optional email and a consent checkbox. The consent is unchecked by default and not required. A testimonial without consent is stored but **cannot be published**: the switch is disabled and the database refuses it too. The consent of a web submission cannot be changed from the panel.
+- **Email:** only admins can read it (edit page, as a `mailto:` link). It is never published.
+- **Photo:** the browser resizes it (longest side 1600 px) and re-encodes it as JPEG, which removes EXIF and GPS data. It goes to the **private** bucket `testimonial-submissions` (JPEG, 3 MB) and shows as **Foto pendiente** in the list. The edit page previews it with a 10-minute signed link.
+- **Publishing a web testimonial with a pending photo** (switch or **Guardar** with **Publicado** on) copies the photo to `product-images/testimonials/<id>/`, sets `image_url` in the same update as `is_active`, then clears the pending path and deletes the private file (cleanup failures are only logged). If the copy fails, it is not published and an error is shown.
+
+**Security model**
+
+- The browser never writes to the tables. The server verifies a Cloudflare Turnstile challenge (action `testimonial`) and then calls two RPCs, `issue_testimonial_upload_ticket` and `submit_testimonial`, passing `TESTIMONIAL_SUBMIT_SECRET`. The database stores only the SHA-256 of that secret (`private.settings`).
+- A photo upload needs a single-use ticket (path `pending/<uuid>.jpg`) tied to the visitor's IP hash; Storage rejects any other path, an existing object or a non-JPEG.
+- Rate limits live in the database, per IP hash (10 tickets and 5 submissions per hour) and global (200 and 100 per day). The IP is stored only as `sha256(ip:secret)`. The form also has a hidden honeypot field; a bot that fills it gets a fake success and nothing is stored.
+- Behind the proxy, all requests with no `x-forwarded-for` or `x-real-ip` share one `unknown` bucket and its limits.
+
+**Environment variables** (Vercel, Production and Preview; read at request time, so a redeploy is enough after changing them):
+
+| Variable | Use |
+| --- | --- |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (public) |
+| `TURNSTILE_SECRET_KEY` | Turnstile secret, server only |
+| `TESTIMONIAL_SUBMIT_SECRET` | Shared secret with the database, server only. No fallback anywhere |
+
+Outside production, missing Turnstile keys fall back to Cloudflare's always-pass test keys. **In production, missing keys close the form** (the visitor sees "no disponible"). Never use `SUPABASE_SERVICE_ROLE_KEY` for this.
+
+**Manual steps**
+
+1. Apply `supabase/2026-12-testimonial-submissions.sql` (already applied to production) and store the secret hash: `insert into private.settings (key, value) values ('testimonial_submit_secret_sha256', '<sha256 hex of the secret>') on conflict (key) do update set value = excluded.value;`
+2. Create the Turnstile widget in Cloudflare (add the production domain and any preview domains you use) and set the three variables.
+3. Remove stray test objects from the private bucket in the Storage dashboard (SQL cannot delete them), e.g. `pending/1e949949-5239-4ead-ae20-061ee5025967.jpg`.
+4. Photos in `testimonial-submissions` that never got a submission (the visitor closed the tab after uploading) are not cleaned up automatically: delete `pending/` objects with no matching `testimonial_contacts.pending_photo_path` from time to time.
 
 ## Varias categorías y rangos de edad
 
