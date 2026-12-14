@@ -5,6 +5,7 @@ import {
   carouselItems,
   isAllowedTestimonialImage,
   parseTestimonialInput,
+  parseTestimonialSort,
   quoteParagraphs,
 } from "../lib/testimonial-rules.ts"
 import { t } from "./translate.ts"
@@ -55,11 +56,26 @@ test("parseTestimonialInput normalizes text and line endings", () => {
 })
 
 test("parseTestimonialInput reports each missing field", () => {
-  const parsed = parseTestimonialInput({ ...valid, author: " ", quote: " ", imageUrl: "" })
+  const parsed = parseTestimonialInput({ ...valid, author: " ", quote: " " })
   assert.ok(!parsed.success)
   assert.equal(t(parsed.errors.author!), "Escribe un nombre")
   assert.equal(t(parsed.errors.quote!), "Escribe el testimonio")
-  assert.equal(t(parsed.errors.imageUrl!), "Agrega una foto")
+})
+
+test("parseTestimonialInput treats the photo as optional", () => {
+  for (const imageUrl of ["", "  ", null, undefined]) {
+    const parsed = parseTestimonialInput({ ...valid, imageUrl })
+    assert.ok(parsed.success)
+    assert.equal(parsed.data.imageUrl, null)
+  }
+})
+
+test("parseTestimonialSort defaults to newest first and ignores invalid values", () => {
+  assert.deepEqual(parseTestimonialSort({}), { sort: "date", dir: "desc" })
+  assert.deepEqual(parseTestimonialSort({ sort: "status", dir: "asc" }), { sort: "status", dir: "asc" })
+  assert.deepEqual(parseTestimonialSort({ sort: "consent", dir: "desc" }), { sort: "consent", dir: "desc" })
+  assert.deepEqual(parseTestimonialSort({ sort: "author; drop", dir: "sideways" }), { sort: "date", dir: "desc" })
+  assert.deepEqual(parseTestimonialSort({ sort: ["status", "date"], dir: ["asc"] }), { sort: "status", dir: "asc" })
 })
 
 test("parseTestimonialInput rejects long texts and a bad id", () => {

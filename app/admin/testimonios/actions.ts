@@ -34,7 +34,7 @@ export async function saveTestimonial(input: TestimonialInput, expectedUpdatedAt
   const { id, author, quote, imageUrl, isActive } = parsed.data
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  if (!isAllowedTestimonialImage(imageUrl, id, supabaseUrl)) {
+  if (imageUrl !== null && !isAllowedTestimonialImage(imageUrl, id, supabaseUrl)) {
     return { ok: false, errors: { imageUrl: adminError("photoInvalidUrl") } }
   }
 

@@ -23,7 +23,11 @@ const testimonialSchema = z.object({
         .min(1, adminError("testimonialQuoteRequired"))
         .max(MAX_QUOTE_LENGTH, adminError("testimonialQuoteTooLong")),
     ),
-  imageUrl: z.string().min(1, adminError("testimonialPhotoRequired")),
+  // La foto es opcional: vacío = sin foto
+  imageUrl: z
+    .string()
+    .nullish()
+    .transform((value) => value?.trim() || null),
   isActive: z.boolean(),
 })
 
@@ -43,6 +47,23 @@ export function parseTestimonialInput(
     errors[field] ??= issue.message as AdminErrorKey
   }
   return { success: false, errors }
+}
+
+export type TestimonialSortKey = "date" | "status" | "consent"
+export type TestimonialSortDir = "asc" | "desc"
+export type TestimonialSort = { sort: TestimonialSortKey; dir: TestimonialSortDir }
+
+type SearchParams = Record<string, string | string[] | undefined>
+
+/** Orden del listado desde la URL; cualquier valor inválido vuelve al orden por defecto. */
+export function parseTestimonialSort(searchParams: SearchParams): TestimonialSort {
+  const pick = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
+  const sort = pick(searchParams.sort)
+  const dir = pick(searchParams.dir)
+  return {
+    sort: sort === "status" || sort === "consent" ? sort : "date",
+    dir: dir === "asc" ? "asc" : "desc",
+  }
 }
 
 export function buildTestimonialPhotoPath(testimonialId: string, fileId: string, extension: string): string {

@@ -12,6 +12,12 @@ export function adminError<Name extends keyof Messages["admin"]["errors"] & stri
   return `admin.errors.${name}` as const
 }
 
+export type SubmissionErrorKey = `storefront.home.testimonials.submit.errors.${keyof Messages["storefront"]["home"]["testimonials"]["submit"]["errors"] & string}`
+
+export function submissionError<Name extends keyof Messages["storefront"]["home"]["testimonials"]["submit"]["errors"] & string>(name: Name) {
+  return `storefront.home.testimonials.submit.errors.${name}` as const
+}
+
 export type ContactErrorKey = `storefront.home.contact.errors.${keyof Messages["storefront"]["home"]["contact"]["errors"] & string}`
 
 export function contactError<Name extends keyof Messages["storefront"]["home"]["contact"]["errors"] & string>(name: Name) {
