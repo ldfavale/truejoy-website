@@ -110,8 +110,8 @@ Anyone can send a testimonial from the link under the avatars on the home page (
 
 | Variable | Use |
 | --- | --- |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (public) |
-| `TURNSTILE_SECRET_KEY` | Turnstile secret, server only |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional override of the Turnstile site key (public). Production defaults to the existing widget `0x4AAAAAAGvAZ4IBoAQ9STD-` |
+| `TURNSTILE_SECRET_KEY` | Turnstile secret, server only. The server also requires the response `action` (`testimonial`) and `hostname` (the request host) to match |
 | `TESTIMONIAL_SUBMIT_SECRET` | Shared secret with the database, server only. No fallback anywhere |
 
 Outside production, missing Turnstile keys fall back to Cloudflare's always-pass test keys. **In production, missing keys close the form** (the visitor sees "no disponible"). Never use `SUPABASE_SERVICE_ROLE_KEY` for this.

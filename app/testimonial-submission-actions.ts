@@ -8,19 +8,20 @@ import {
   hashClientIp,
   isPendingPhotoPath,
   isValidTurnstileResult,
+  requestHostname,
   resolveTurnstileSecret,
 } from "@/lib/testimonial-request-rules"
 import { isHoneypotFilled, parseSubmissionInput, TURNSTILE_ACTION, type SubmissionErrors } from "@/lib/testimonial-submission-rules"
 
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
-const TURNSTILE_TIMEOUT_MS = 8000
+const TURNSTILE_TIMEOUT_MS = 10_000
 const TOKEN_MAX_LENGTH = 2048
 
 export type UploadRequestResult = { ok: true; path: string } | { ok: false; message: SubmissionErrorKey }
 export type SubmitResult = { ok: true } | { ok: false; message?: SubmissionErrorKey; errors?: SubmissionErrors }
 export type SubmitAuth = { captchaToken: string } | { photoPath: string }
 
-type RequestContext = { ipHash: string; ip: string; secret: string }
+type RequestContext = { ipHash: string; ip: string; hostname: string | null; secret: string }
 
 /** null = el servidor no está configurado (falta el secreto): se cierra, nunca se improvisa uno. */
 async function requestContext(): Promise<RequestContext | null> {
@@ -31,10 +32,11 @@ async function requestContext(): Promise<RequestContext | null> {
   }
   const requestHeaders = await headers()
   const ip = clientIpFromHeaders(requestHeaders.get("x-forwarded-for"), requestHeaders.get("x-real-ip"))
-  return { ip, ipHash: hashClientIp(ip, secret), secret }
+  const hostname = requestHostname(requestHeaders.get("x-forwarded-host"), requestHeaders.get("host"))
+  return { ip, ipHash: hashClientIp(ip, secret), hostname, secret }
 }
 
-async function verifyTurnstile(token: unknown, ip: string): Promise<SubmissionErrorKey | null> {
+async function verifyTurnstile(token: unknown, context: RequestContext): Promise<SubmissionErrorKey | null> {
   const secret = resolveTurnstileSecret(process.env.TURNSTILE_SECRET_KEY, process.env.NODE_ENV)
   if (!secret) {
     console.error("Falta TURNSTILE_SECRET_KEY: los envíos de testimonios están cerrados")
@@ -45,7 +47,7 @@ async function verifyTurnstile(token: unknown, ip: string): Promise<SubmissionEr
   }
 
   const body = new URLSearchParams({ secret, response: token })
-  if (ip !== "unknown") body.set("remoteip", ip)
+  if (context.ip !== "unknown") body.set("remoteip", context.ip)
 
   try {
     const response = await fetch(TURNSTILE_VERIFY_URL, {
@@ -58,7 +60,9 @@ async function verifyTurnstile(token: unknown, ip: string): Promise<SubmissionEr
       console.error("Turnstile respondió con error HTTP:", response.status)
       return submissionError("captchaUnavailable")
     }
-    return isValidTurnstileResult(await response.json(), TURNSTILE_ACTION, process.env.NODE_ENV) ? null : submissionError("captchaFailed")
+    return isValidTurnstileResult(await response.json(), TURNSTILE_ACTION, context.hostname, process.env.NODE_ENV)
+      ? null
+      : submissionError("captchaFailed")
   } catch (error) {
     console.error("No se pudo verificar Turnstile:", error instanceof Error ? error.message : error)
     return submissionError("captchaUnavailable")
@@ -76,7 +80,7 @@ export async function requestTestimonialPhotoUpload(captchaToken: string): Promi
   const context = await requestContext()
   if (!context) return { ok: false, message: submissionError("captchaUnavailable") }
 
-  const captchaError = await verifyTurnstile(captchaToken, context.ip)
+  const captchaError = await verifyTurnstile(captchaToken, context)
   if (captchaError) return { ok: false, message: captchaError }
 
   const supabase = await createClient()
@@ -109,7 +113,7 @@ export async function submitTestimonial(input: unknown, auth: SubmitAuth): Promi
 
   if (photoPath === null) {
     const token = typeof auth === "object" && auth !== null && "captchaToken" in auth ? auth.captchaToken : null
-    const captchaError = await verifyTurnstile(token, context.ip)
+    const captchaError = await verifyTurnstile(token, context)
     if (captchaError) return { ok: false, message: captchaError }
   }
 

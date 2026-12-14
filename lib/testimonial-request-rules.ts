@@ -28,12 +28,30 @@ export function hashClientIp(ip: string, secret: string): string {
  * Las claves de prueba de Cloudflare no devuelven `action`: ese resultado se acepta solo
  * fuera de producción, donde además la clave real nunca lo produce.
  */
-export function isValidTurnstileResult(json: unknown, expectedAction: string, nodeEnv?: string): boolean {
+export function isValidTurnstileResult(
+  json: unknown,
+  expectedAction: string,
+  expectedHostname: string | null,
+  nodeEnv?: string,
+): boolean {
   if (typeof json !== "object" || json === null) return false
-  const { success, action, metadata } = json as { success?: unknown; action?: unknown; metadata?: { result_with_testing_key?: unknown } }
+  const { success, action, hostname, metadata } = json as {
+    success?: unknown
+    action?: unknown
+    hostname?: unknown
+    metadata?: { result_with_testing_key?: unknown }
+  }
   if (success !== true) return false
-  if (action === expectedAction) return true
-  return nodeEnv !== "production" && metadata?.result_with_testing_key === true
+  if (nodeEnv !== "production" && metadata?.result_with_testing_key === true) return true
+  // El token tiene que haberse resuelto en este mismo sitio y para este formulario
+  return action === expectedAction && expectedHostname !== null && hostname === expectedHostname
+}
+
+/** Host de la petición sin puerto; en Vercel x-forwarded-host trae el dominio público. */
+export function requestHostname(forwardedHost: string | null, host: string | null): string | null {
+  const value = (forwardedHost?.split(",")[0] || host || "").trim().toLowerCase()
+  const hostname = value.replace(/:\d+$/, "")
+  return hostname || null
 }
 
 /** Sin clave en producción no hay respuesta: el envío queda cerrado. */
@@ -42,7 +60,10 @@ export function resolveTurnstileSecret(secret: string | undefined, nodeEnv: stri
   return nodeEnv === "production" ? null : TURNSTILE_TEST_SECRET_KEY
 }
 
-export function resolveTurnstileSiteKey(siteKey: string | undefined, nodeEnv: string | undefined): string | null {
+// La site key es pública (viaja al navegador): se deja como valor por defecto de producción
+const TURNSTILE_PRODUCTION_SITE_KEY = "0x4AAAAAAGvAZ4IBoAQ9STD-"
+
+export function resolveTurnstileSiteKey(siteKey: string | undefined, nodeEnv: string | undefined): string {
   if (siteKey) return siteKey
-  return nodeEnv === "production" ? null : TURNSTILE_TEST_SITE_KEY
+  return nodeEnv === "production" ? TURNSTILE_PRODUCTION_SITE_KEY : TURNSTILE_TEST_SITE_KEY
 }

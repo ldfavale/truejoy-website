@@ -6,6 +6,7 @@ import {
   hashClientIp,
   isPendingPhotoPath,
   isValidTurnstileResult,
+  requestHostname,
   resolveTurnstileSecret,
   resolveTurnstileSiteKey,
 } from "../lib/testimonial-request-rules.ts"
@@ -92,20 +93,30 @@ test("hashClientIp is a stable 64-char hex that depends on the secret", () => {
   assert.notEqual(hash, hashClientIp("1.2.3.5", "secreto"))
 })
 
-test("isValidTurnstileResult needs success and the expected action", () => {
-  assert.ok(isValidTurnstileResult({ success: true, action: "testimonial" }, "testimonial"))
-  assert.ok(!isValidTurnstileResult({ success: true, action: "login" }, "testimonial"))
-  assert.ok(!isValidTurnstileResult({ success: true }, "testimonial"))
-  assert.ok(!isValidTurnstileResult({ success: false, action: "testimonial" }, "testimonial"))
-  assert.ok(!isValidTurnstileResult({ success: "true", action: "testimonial" }, "testimonial"))
-  assert.ok(!isValidTurnstileResult(null, "testimonial"))
+test("isValidTurnstileResult needs success, the expected action and this site's hostname", () => {
+  const ok = { success: true, action: "testimonial", hostname: "truejoy.com" }
+  assert.ok(isValidTurnstileResult(ok, "testimonial", "truejoy.com", "production"))
+  assert.ok(!isValidTurnstileResult({ ...ok, action: "login" }, "testimonial", "truejoy.com", "production"))
+  assert.ok(!isValidTurnstileResult({ ...ok, hostname: "evil.example" }, "testimonial", "truejoy.com", "production"))
+  assert.ok(!isValidTurnstileResult(ok, "testimonial", null, "production"))
+  assert.ok(!isValidTurnstileResult({ success: true, hostname: "truejoy.com" }, "testimonial", "truejoy.com", "production"))
+  assert.ok(!isValidTurnstileResult({ ...ok, success: false }, "testimonial", "truejoy.com", "production"))
+  assert.ok(!isValidTurnstileResult({ ...ok, success: "true" }, "testimonial", "truejoy.com", "production"))
+  assert.ok(!isValidTurnstileResult(null, "testimonial", "truejoy.com", "production"))
 })
 
 test("isValidTurnstileResult accepts the testing-key result only outside production", () => {
-  const testing = { success: true, metadata: { result_with_testing_key: true } }
-  assert.ok(isValidTurnstileResult(testing, "testimonial", "development"))
-  assert.ok(!isValidTurnstileResult(testing, "testimonial", "production"))
-  assert.ok(!isValidTurnstileResult({ ...testing, success: false }, "testimonial", "development"))
+  const testing = { success: true, hostname: "example.com", metadata: { result_with_testing_key: true } }
+  assert.ok(isValidTurnstileResult(testing, "testimonial", "localhost", "development"))
+  assert.ok(!isValidTurnstileResult(testing, "testimonial", "localhost", "production"))
+  assert.ok(!isValidTurnstileResult({ ...testing, success: false }, "testimonial", "localhost", "development"))
+})
+
+test("requestHostname prefers the forwarded host and drops the port", () => {
+  assert.equal(requestHostname("Truejoy.com", "internal:3000"), "truejoy.com")
+  assert.equal(requestHostname(null, "localhost:3123"), "localhost")
+  assert.equal(requestHostname("a.com, b.com", null), "a.com")
+  assert.equal(requestHostname(null, null), null)
 })
 
 test("Turnstile keys fall back to the test keys only outside production", () => {
@@ -113,7 +124,7 @@ test("Turnstile keys fall back to the test keys only outside production", () => 
   assert.equal(resolveTurnstileSecret(undefined, "production"), null)
   assert.equal(resolveTurnstileSecret("", "production"), null)
   assert.equal(resolveTurnstileSecret(undefined, "development"), "1x0000000000000000000000000000000AA")
-  assert.equal(resolveTurnstileSiteKey(undefined, "production"), null)
+  assert.equal(resolveTurnstileSiteKey(undefined, "production"), "0x4AAAAAAGvAZ4IBoAQ9STD-")
   assert.equal(resolveTurnstileSiteKey(undefined, undefined), "1x00000000000000000000AA")
   assert.equal(resolveTurnstileSiteKey("site", "development"), "site")
 })
