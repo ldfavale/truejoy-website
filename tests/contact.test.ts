@@ -101,7 +101,7 @@ test("E5: error de Resend o clave ausente lanza, y el mensaje de error es el aco
   assert.equal(calls.length, 0, "sin configuración no se llama a Resend")
   assert.equal(
     t("storefront.home.contact.errors.sendFailed"),
-    "No pudimos enviar tu mensaje. Prueba de nuevo en un rato o escríbenos a truejoyproject@gmail.com",
+    "No pudimos enviar tu mensaje. Prueba de nuevo en un rato o escríbenos a contacto@truejoyhome.com",
   )
 })
 

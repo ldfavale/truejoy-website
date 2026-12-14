@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { parseContactInput } from "@/lib/contact-schema"
 import { sendContactMessage } from "@/app/contacto/actions"
 import { whatsappUrl } from "@/lib/whatsapp"
+import { INSTAGRAM_URL } from "@/lib/seo"
 import { ScrollReveal, StaggerContainer, StaggerItem } from "./scroll-reveal"
 
 export function ContactSection() {
@@ -77,12 +78,12 @@ export function ContactSection() {
                   </div>
                   <div>
                     <p className="text-xs text-white/60 uppercase tracking-wider">{t("emailLabel")}</p>
-                    <a href="mailto:truejoyproject@gmail.com" className="text-base text-white hover:underline">{t("email")}</a>
+                    <a href="mailto:contacto@truejoyhome.com" className="text-base text-white hover:underline">{t("email")}</a>
                   </div>
                 </div>
               </StaggerItem>
               <StaggerItem variant="slideLeft">
-                <a href="https://www.instagram.com/truejoyproject" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 group">
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 group">
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 group-hover:bg-white/30 transition-colors">
                     <Instagram className="h-5 w-5" />
                   </div>

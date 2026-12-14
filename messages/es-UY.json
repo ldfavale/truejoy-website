@@ -166,9 +166,9 @@
         "title": "CONTACTO",
         "intro": "Nos encantaría saber de ti. Si tienes preguntas sobre nuestros juegos o quieres colaborar con nosotros, no dudes en escribirnos.",
         "emailLabel": "Email",
-        "email": "truejoyproject@gmail.com",
+        "email": "contacto@truejoyhome.com",
         "instagramLabel": "Instagram",
-        "instagram": "@truejoyproject",
+        "instagram": "@truejoyhome",
         "locationLabel": "Ubicación",
         "location": "Maldonado, Uruguay",
         "name": "Nombre",
@@ -195,7 +195,7 @@
           "messageTooShort": "El mensaje debe tener al menos 10 caracteres",
           "messageTooLong": "El mensaje no puede superar los 5000 caracteres",
           "missingFields": "Por favor completa todos los campos",
-          "sendFailed": "No pudimos enviar tu mensaje. Prueba de nuevo en un rato o escríbenos a truejoyproject@gmail.com"
+          "sendFailed": "No pudimos enviar tu mensaje. Prueba de nuevo en un rato o escríbenos a contacto@truejoyhome.com"
         }
       },
       "testimonials": {

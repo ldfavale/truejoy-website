@@ -36,7 +36,7 @@ export function robotsRules(): MetadataRoute.Robots {
   }
 }
 
-export const INSTAGRAM_URL = "https://www.instagram.com/truejoyproject"
+export const INSTAGRAM_URL = "https://www.instagram.com/truejoyhome"
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`
 
