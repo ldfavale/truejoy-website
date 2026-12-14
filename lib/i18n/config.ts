@@ -13,6 +13,8 @@ export const formats = {
   },
   dateTime: {
     monthYear: { year: "numeric", month: "long" },
+    shortDate: { year: "numeric", month: "2-digit", day: "2-digit" },
+    longDateTime: { dateStyle: "long", timeStyle: "short" },
   },
 } as const
 

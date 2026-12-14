@@ -11,6 +11,7 @@ import { ContactSection } from "@/components/contact-section"
 import TestimonialCarousel from "@/components/testimonial-carousel"
 import { queryProducts } from "@/lib/products-query"
 import { HOME_PRODUCTS_QUERY, pickTutorialProducts, TUTORIAL_PRODUCTS_QUERY } from "@/lib/storefront-rules"
+import { resolveTurnstileSiteKey } from "@/lib/testimonial-request-rules"
 import { listPublicTestimonials } from "@/lib/testimonials-query"
 
 export default async function Home() {
@@ -30,7 +31,11 @@ export default async function Home() {
       <TutorialsSection products={pickTutorialProducts(featured)} />
       <AboutSection />
       <GozateSection />
-      <TestimonialCarousel testimonials={testimonials} />
+      {/* Se lee acá, en cada pedido, y no en el build: así la clave puede cambiar sin recompilar */}
+      <TestimonialCarousel
+        testimonials={testimonials}
+        turnstileSiteKey={resolveTurnstileSiteKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, process.env.NODE_ENV)}
+      />
       <ContactSection />
     </main>
   )

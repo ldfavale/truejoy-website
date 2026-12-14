@@ -23,8 +23,14 @@ const testimonialSchema = z.object({
         .min(1, adminError("testimonialQuoteRequired"))
         .max(MAX_QUOTE_LENGTH, adminError("testimonialQuoteTooLong")),
     ),
-  imageUrl: z.string().min(1, adminError("testimonialPhotoRequired")),
+  // La foto es opcional: vacío = sin foto
+  imageUrl: z
+    .string()
+    .nullish()
+    .transform((value) => value?.trim() || null),
   isActive: z.boolean(),
+  // false = el admin descartó la foto que envió el visitante (la quitó o subió otra)
+  keepPendingPhoto: z.boolean(),
 })
 
 export type TestimonialInput = z.input<typeof testimonialSchema>
@@ -43,6 +49,44 @@ export function parseTestimonialInput(
     errors[field] ??= issue.message as AdminErrorKey
   }
   return { success: false, errors }
+}
+
+/** Iniciales para el avatar sin foto: hasta dos letras, de las dos primeras palabras. */
+export function testimonialInitials(author: string): string {
+  const words = author.trim().split(/\s+/).filter(Boolean)
+  return words
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0].toLocaleUpperCase("es"))
+    .join("")
+}
+
+export type TestimonialSortKey = "date" | "status" | "consent"
+export type TestimonialSortDir = "asc" | "desc"
+export type TestimonialSort = { sort: TestimonialSortKey; dir: TestimonialSortDir }
+
+type SearchParams = Record<string, string | string[] | undefined>
+
+/** Orden del listado desde la URL; cualquier valor inválido vuelve al orden por defecto. */
+export function parseTestimonialSort(searchParams: SearchParams): TestimonialSort {
+  const pick = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
+  const sort = pick(searchParams.sort)
+  const dir = pick(searchParams.dir)
+  return {
+    sort: sort === "status" || sort === "consent" ? sort : "date",
+    dir: dir === "asc" ? "asc" : "desc",
+  }
+}
+
+export type PendingPhotoAction = "promote" | "discard" | "keep"
+
+/**
+ * Qué hacer con la foto privada del visitante al guardar desde el formulario.
+ * Solo se publica si el admin la conservó, no hay otra foto pública y el testimonio queda publicado;
+ * si la rechazó (o subió otra) se descarta; si sigue oculto, se deja intacta para decidir después.
+ */
+export function pendingPhotoAction(input: { keepPendingPhoto: boolean; imageUrl: string | null; isActive: boolean }): PendingPhotoAction {
+  if (!input.keepPendingPhoto || input.imageUrl !== null) return "discard"
+  return input.isActive ? "promote" : "keep"
 }
 
 export function buildTestimonialPhotoPath(testimonialId: string, fileId: string, extension: string): string {

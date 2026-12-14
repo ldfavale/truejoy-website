@@ -8,9 +8,10 @@ E-commerce storefront for Truejoy's official games (11 titles): catalog with sea
 - Read the version-matched docs in `node_modules/next/dist/docs/` before writing Next.js code.
 - `next dev` upserts agent blocks into `AGENTS.md` (imported at the end of this file); keep project rules in this file and commit those blocks when they change.
 - `proxy.ts` is Next 16's middleware: refreshes the session and protects `/perfil`. There is no `middleware.ts`.
-- Supabase clients: `lib/supabase/server.ts` for Server Components, route handlers and server actions; `lib/supabase/client.ts` only inside `context/auth-context.tsx` and `lib/admin/upload-photo.ts` (photos upload browser → Storage).
+- Supabase clients: `lib/supabase/server.ts` for Server Components, route handlers and server actions; `lib/supabase/client.ts` only inside `context/auth-context.tsx`, `lib/admin/upload-photo.ts` and `lib/testimonial-upload.ts` (photos upload browser → Storage).
 - Admin panel (`app/admin/`): role is `app_metadata.role = 'admin'`, enforced by RLS, `proxy.ts` and `requireAdmin`; writes go through the `save_product` RPC. See `docs/product-admin.md`.
 - Products: server code calls `queryProducts` (`lib/products-query.ts`) directly; client components fetch `/api/products`, which wraps it. Reuse its accent-insensitive search; do not write a second query path.
+- Testimonials: visitors submit from the home page (`components/testimonial-submit-dialog.tsx`) through server actions in `app/testimonial-submission-actions.ts` (Turnstile + `TESTIMONIAL_SUBMIT_SECRET` + RPCs); rows arrive unpublished and admins publish them in `app/admin/testimonios`. `supabase/2026-12-testimonial-submissions.sql` is already applied to production. Env vars (request time): `TURNSTILE_SECRET_KEY`, `TESTIMONIAL_SUBMIT_SECRET` (server only); the public site key defaults to the production widget and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` only overrides it. See `docs/product-admin.md`.
 - Cart is client-only (localStorage, `context/cart-context.tsx`); there is no orders table yet.
 - `app/globals.css` is the live stylesheet; `styles/globals.css` is an unused v0 leftover.
 

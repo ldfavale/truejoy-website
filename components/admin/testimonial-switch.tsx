@@ -6,8 +6,17 @@ import { toast } from "sonner"
 import { setTestimonialPublished } from "@/app/admin/testimonios/actions"
 import { Switch } from "@/components/ui/switch"
 
-export function TestimonialSwitch({ id, checked, label }: { id: string; checked: boolean; label: string }) {
+type TestimonialSwitchProps = {
+  id: string
+  checked: boolean
+  label: string
+  /** Si está, el interruptor queda bloqueado y esto explica por qué. */
+  disabledReason?: string
+}
+
+export function TestimonialSwitch({ id, checked, label, disabledReason }: TestimonialSwitchProps) {
   const t = useTranslations("admin.errors")
+  const tKey = useTranslations()
   const [pending, startTransition] = useTransition()
   // Al terminar la acción vuelve al valor del servidor: si falló, queda el anterior
   const [value, setValue] = useOptimistic(checked)
@@ -16,12 +25,13 @@ export function TestimonialSwitch({ id, checked, label }: { id: string; checked:
     <Switch
       checked={value}
       aria-label={label}
-      disabled={pending}
+      title={disabledReason}
+      disabled={pending || !!disabledReason}
       onCheckedChange={(next) =>
         startTransition(async () => {
           setValue(next)
-          const result = await setTestimonialPublished(id, next).catch(() => ({ ok: false }))
-          if (!result.ok) toast.error(t("quickSaveFailed"))
+          const result = await setTestimonialPublished(id, next).catch(() => ({ ok: false as const, message: undefined }))
+          if (!result.ok) toast.error(result.message ? tKey(result.message) : t("quickSaveFailed"))
         })
       }
     />
