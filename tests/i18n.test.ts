@@ -31,12 +31,12 @@ test("D13: WhatsApp prefilled text keeps its exact wording", () => {
   const price = formatPrice(format, 18900)
   assert.equal(
     t("storefront.whatsapp.message", { productName: "Pregunta Te Ti", price, url: "https://x.test/p" }),
-    `¡Hola True Joy! 🎲 Me interesa consultar/solicitar el juego:\n\n*Pregunta Te Ti*\nPrecio: ${price}\n\nEnlace: https://x.test/p`,
+    `¡Hola True Joy! ☁️ Me interesa consultar/solicitar el juego:\n\n*Pregunta Te Ti*\nPrecio: ${price}\n\nEnlace: https://x.test/p`,
   )
   const line = t("cart.whatsappItem", { quantity: "2", productName: "Pregunta Te Ti", price })
   assert.equal(line, `• 2x *Pregunta Te Ti* (${price})`)
   assert.equal(
     t("cart.whatsappMessage", { items: `${line}\n`, total: price }),
-    `¡Hola True Joy! 🎲 Me interesa encargar los siguientes juegos:\n\n${line}\n\n*Total:* ${price}\n\n¿Me indican cómo coordinar el pago (Transferencia / Mercado Pago) y el envío en Uruguay?`,
+    `¡Hola True Joy! ☁️ Me interesa encargar los siguientes juegos:\n\n${line}\n\n*Total:* ${price}\n\n¿Me indican cómo coordinar el pago y el envío en Uruguay?`,
   )
 })
