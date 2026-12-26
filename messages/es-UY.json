@@ -91,7 +91,7 @@
     },
     "whatsapp": {
       "label": "Consultar por WhatsApp",
-      "message": "¡Hola True Joy! 🎲 Me interesa consultar/solicitar el juego:\n\n*{productName}*\nPrecio: {price}\n\nEnlace: {url}"
+      "message": "¡Hola True Joy! ☁️ Me interesa consultar/solicitar el juego:\n\n*{productName}*\nPrecio: {price}\n\nEnlace: {url}"
     },
     "catalog": {
       "metadata": {
@@ -484,6 +484,6 @@
     "keepShopping": "Seguir comprando →",
     "subjectToStock": "Sujeto a stock",
     "whatsappItem": "• {quantity}x *{productName}* ({price})",
-    "whatsappMessage": "¡Hola True Joy! 🎲 Me interesa encargar los siguientes juegos:\n\n{items}\n*Total:* {total}\n\n¿Me indican cómo coordinar el pago (Transferencia / Mercado Pago) y el envío en Uruguay?"
+    "whatsappMessage": "¡Hola True Joy! ☁️ Me interesa encargar los siguientes juegos:\n\n{items}\n*Total:* {total}\n\n¿Me indican cómo coordinar el pago y el envío en Uruguay?"
   }
 }
